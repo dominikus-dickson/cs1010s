@@ -5,9 +5,11 @@ import {stop} from './motion.js';
  * 100% = pas satu layar, berapa pun ukuran layarnya. base = ukuran bawaan yang dipilih Dickson (31 Des 2026).
  * fit = ruang paling sempit yang masih muat. di layar pendek tulisannya berhenti mengecil di .75, isinya yang dirapetin.
  * Ctrl + scroll = zoom ke arah kursor. scroll biasa = geser isi. kalau jadi lebih besar dari layar, geser dengan menahan klik. */
-export const VIEW={baseW:1702,baseH:847,fitW:1366,fitH:680,minW:1180,lo:.8,hi:2.7,notch:.0011,ease:.24,u:1,to:1,z:1,raf:0,x:0,y:0};
+export const VIEW={baseW:1702,baseH:847,fitW:1366,fitH:680,minW:1180,phone:.84,lo:.8,hi:2.7,notch:.0011,ease:.24,u:1,to:1,z:1,raf:0,x:0,y:0};
+/* iPhone nge-zoom sendiri kalau huruf di kotak ketik di bawah 16px. dimatiin, cubit buat zoom tetap bisa */
+if(/iPhone|iPad/.test(navigator.userAgent))$('meta[name=viewport]').content+=',maximum-scale=1';
 function view(){const W=innerWidth,H=innerHeight,big=!matchMedia('(max-width:900px)').matches,D=document.documentElement,st=$('#app').style;
- const fit=big?Math.min(1.8,Math.max(.75,Math.min(W/VIEW.baseW,H/VIEW.baseH)),Math.max(.75,Math.min(W/VIEW.fitW,H/VIEW.fitH))):1,z=VIEW.z=fit*VIEW.u;
+ const fit=big?Math.min(1.8,Math.max(.75,Math.min(W/VIEW.baseW,H/VIEW.baseH)),Math.max(.75,Math.min(W/VIEW.fitW,H/VIEW.fitH))):VIEW.phone,z=VIEW.z=fit*VIEW.u;
  const w=big?Math.max(W/z,VIEW.minW):W/z,h=Math.max(H/z,big?VIEW.fitH:0);
  st.setProperty('--z',z);
  /* layar kecil: lebar ikut CSS. kalau dikunci pakai px, lebarnya nyangkut waktu HP diputer */

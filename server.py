@@ -78,6 +78,8 @@ class App(SimpleHTTPRequestHandler):
 
 class Server(ThreadingHTTPServer):
     allow_reuse_address = False
+    # browser minta belasan file sekaligus. bawaannya cuma 5 antrean, sisanya ditolak dan app bisa kebuka kosong
+    request_queue_size = 128
     daemon_threads = True
 
 

@@ -28,4 +28,15 @@ test('laptop dan HP saling nyambung',async()=>{const L={},H={};
  assert(!JSON.stringify(gist).includes('kunci'));assert(!JSON.stringify(d.data()).includes('kunci'));
  /* hapus di satu perangkat, yang lain ikut kosong */
  await nap();d.wipe();await d.flush();const e=await device({...H});assert.equal(e.unit(0).done.some(Boolean),false)});
+test('lampu: LIVE cuma kalau semua udah naik ke GitHub',async()=>{const M={},a=await device(M);net.up=true;
+ assert.equal(a.cloudState(),'off');await a.connect('kunci');assert.equal(a.cloudState(),'live');
+ a.unit(3).done[0]=true;a.save();assert.equal(a.cloudState(),'saving');
+ net.up=false;await a.flush();assert.equal(a.cloudState(),'offline');
+ /* internet balik: dicoba lagi sendiri tanpa ngerjain apa apa, dan datanya beneran sampai */
+ net.up=true;await a.tick();assert.equal(a.cloudState(),'live');
+ const b=await device({...M});assert.equal(b.cloudState(),'live');assert.equal(b.unit(3).done[0],true);
+ /* internet putus waktu lagi nganggur juga ketauan */
+ net.up=false;await b.tick();assert.equal(b.cloudState(),'offline');net.up=true;await b.tick();assert.equal(b.cloudState(),'live');
+ /* token dicabut */
+ net.auth='baru';await b.tick();assert.equal(b.cloudState(),'denied');net.auth='kunci'});
 test.after(()=>{dirs.forEach(d=>rmSync(d,{recursive:true,force:true}));setTimeout(()=>process.exit(),50)});

@@ -137,14 +137,15 @@ function term(){const r=res(),s=at(),c=S.tr?cur():null;if(!r)return'<div class="
 
 /* ---------- kerangka ---------- */
 const phases=[...new Set(UNITS.map(u=>u.phase))];
-function shell(){$('#app').innerHTML=`<nav class="nav card low" lang="en" aria-label="Main menu"><div class="brand">${LOGO}<div class="name"><span role="img" aria-label="CS1010S"><b aria-hidden="true">CS1010S</b></span><p class="made">${CREDIT} · ${APP_VERSION}</p></div></div>
+const MENU='<path d="M4 7h16M4 12h16M4 17h16"/>';
+function shell(){$('#app').innerHTML=`<nav class="nav card low" lang="en" aria-label="Main menu"><button class="shut" data-a="rail" aria-label="Close menu">${ic(I.x.replace(/pathLength="1" /g,''),22,2.2)}</button><div class="brand">${LOGO}<div class="name"><span role="img" aria-label="CS1010S"><b aria-hidden="true">CS1010S</b></span><p class="made">${CREDIT} · ${APP_VERSION}</p></div></div>
  ${[['learn','Learn','Main'],['play','Visualizer','Practice']].map(([i,t,h])=>`<h2>${h}</h2><button data-tip="${t}" aria-label="${t}" data-a="page" data-i="${i}">${ic(I[i])}<span>${t}</span></button>`).join('')}
  <div class="units">${phases.map(p=>`<h2>${p}</h2>${UNITS.map((u,i)=>u.phase==p?`<button data-a="unit" data-i="${i}"><b>${u.n}</b>${u.title}<em hidden>${ic(I.ok,16,2.6)}</em></button>`:'').join('')}`).join('')}</div>
  <div class="foot"><button data-tip="Settings" aria-label="Settings" data-a="set">${ic(I.set)}<span>Settings</span></button><p id="msg" role="status"></p><button class="fold" data-a="rail">${ic(I.fold)}</button></div></nav>
-<main><header class="top card"><div><h1></h1><p data-r="sub"></p></div><p class="short" data-r="short"></p><ol class="steps" aria-label="Progres pelajaran">${STEPS.map(x=>`<li><i aria-hidden="true"><svg width="13" height="13" viewBox="0 0 13 13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 7l2.8 2.8 5.200-6"/></svg></i>${x}</li>`).join('')}<li class="bar" aria-hidden="true"></li></ol></header>
+<main><header class="top card"><button class="burger" data-a="rail" aria-label="Open menu" aria-expanded="false">${ic(MENU)}</button><div class="ttl"><div class="ttl-r"><h1></h1><button class="live-p" data-a="cloud"><i class="ss-dot" aria-hidden="true"></i><span></span></button></div><p data-r="sub"></p><p class="short" data-r="short"></p></div><ol class="steps" aria-label="Progres pelajaran">${STEPS.map(x=>`<li><i aria-hidden="true"><svg width="13" height="13" viewBox="0 0 13 13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 7l2.8 2.8 5.200-6"/></svg></i>${x}</li>`).join('')}<li class="bar" aria-hidden="true"></li></ol></header>
  <div class="desk"><div class="grip col g-col" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Lebar kode dan tutor"></div><div class="grip row g-code" role="separator" tabindex="0" aria-orientation="horizontal" aria-label="Tinggi kode dan output"></div><div class="grip row g-memo" role="separator" tabindex="0" aria-orientation="horizontal" aria-label="Tinggi output dan variabel"></div>
  <section class="vs card" aria-label="Kode"><div class="tabs"><div class="tab"><span class="py">py</span>latihan.py</div><div class="ver" role="group" aria-label="Versi kode"><button data-a="pick" data-i="0"></button><button data-a="pick" data-i="1"></button></div></div><div class="lines"></div></section>
- <section class="out card" aria-label="Output"><h2>Output</h2><div class="term well" data-r="term"></div></section><section class="memo card"><h2>Isi variabel sekarang</h2><div data-r="zones"></div></section>
+ <div class="see" role="group" aria-label="Hasil"><button data-a="see" data-i="out">Output</button><button data-a="see" data-i="memo">Variabel</button></div><section class="out card" aria-label="Output"><h2>Output</h2><div class="term well" data-r="term"></div></section><section class="memo card"><h2>Isi variabel sekarang</h2><div data-r="zones"></div></section>
  <section class="tutor card" aria-label="Tutor"><header class="here" data-r="here"></header><div class="box" data-r="box"><div class="body" data-r="body" aria-live="polite"></div><div data-r="acts"></div></div><div class="dock" data-r="dock"></div></section></div></main>${settings.html()}`}
 
 /* baris kode: dibikin ulang cuma kalau kodenya atau caranya dipakai berubah */
@@ -155,10 +156,11 @@ function lines(text,edit,build){const L=$('.lines'),sig=JSON.stringify([edit||te
  L.innerHTML='<div class="hl"></div><div class="rows">'+rows(text)+'</div>';
  if(edit){const e=editor(text,t=>{const had=S.msg||S.ran,ask=nanya();keepDraft(t);$('.rows',L).innerHTML=rows(t);if(had||ask!=nanya())paint()});L.append(e)}}
 
-let adv=false;
+let adv=false,seenAt=null;
+const see=x=>{$('.desk').dataset.see=x;$$('.see button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.i==x))};
 function paint(){const k=kindOf(),c=cur(),act=document.activeElement?.dataset?.a,inBox=$('[data-r=box]').contains(document.activeElement),inAns=document.activeElement?.matches?.('.ans')&&document.activeElement.selectionEnd,play=S.page=='play';
  const t=play?'Visualizer':U().title;put($('h1'),t);document.title='CS1010S: '+t;put($('[data-r=sub]'),play?'Tempel kode, jalanin per baris':`Unit ${U().n}, ${U().phase}`);
- $('.steps').hidden=play;put($('[data-r=short]'),play?'':`Langkah ${Math.min(S.step+1,8)} dari 8: ${STEPS[S.step]||'Selesai'}`);
+ $('.steps').hidden=play;put($('[data-r=short]'),play?'Jalanin kode per baris':S.step>7?`Unit ${U().n}, selesai`:`Langkah ${Math.min(S.step+1,8)} dari 8: ${STEPS[S.step]||'Selesai'}`);
  $$('.steps li:not(.bar)').forEach((e,i)=>{e.className=i==S.step?'cur':P().now[i]?'done':'';i==S.step?e.setAttribute('aria-current','step'):e.removeAttribute('aria-current')});
  $('.steps .bar').style.transform=`scaleX(${Math.min(S.step,7)/7})`;
  $$('.nav [data-a=page]').forEach(b=>b.dataset.i==S.page?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
@@ -171,12 +173,14 @@ function paint(){const k=kindOf(),c=cur(),act=document.activeElement?.dataset?.a
  const L=$('.lines'),sl=k=='liat'?U().sw.l:0;$$('.ln').forEach(e=>e.classList.toggle('swl',+e.dataset.l==sl));L.classList.toggle('changed',k=='liat'&&!!S.ver);
  const H=box(),cut=H.lastIndexOf('<div class="row">'),B=$('[data-r=body]');if(put(B,cut<0?H:H.slice(0,cut))){if(c)$$('.at,.txt').forEach(e=>fadeIn(e,{d:180}));B.scrollTop=$('.verdict',B)?B.scrollHeight:0}
  put($('[data-r=acts]'),cut<0?'':H.slice(cut));put($('[data-r=here]'),here());const was=!!$('.dock .ready');put($('[data-r=dock]'),dock());
- if(!was&&!turning&&$('.dock .ready')&&!calm())$('.dock .ready').animate([{transform:'scale(1)'},{transform:'scale(1.06)',offset:.4},{transform:'scale(1)'}],{duration:480,delay:260,easing:'ease-out'});put($('[data-r=term]'),term());
+ if(!was&&!turning&&$('.dock .ready')&&!calm())$('.dock .ready').animate([{transform:'scale(1)'},{transform:'scale(1.06)',offset:.4},{transform:'scale(1)'}],{duration:480,delay:260,easing:'ease-out'});const said=put($('[data-r=term]'),term());
  const T=$('.term');T.scrollTop=T.scrollHeight;
  /* isi variabel */
  const Z=zones(),zb=$('[data-r=zones]');while(zb.children.length>Z.length)zb.lastChild.remove();
  while(zb.children.length<Z.length)zb.insertAdjacentHTML('beforeend','<div class="zone"><p class="who"></p><div class="cells"></div><p class="st"></p></div>');
  $$('.zone').forEach((e,i)=>{const z=Z[i],st=$('.st',e);e.dataset.z=z.key;e.classList.toggle('live',z.st=='live');put($('.who',e),`${z.who[0]}<small>${z.who[1]}</small>`);st.className='st '+z.st;put(st,ST[z.st]);if(put($('.cells',e),z.body))$$('.cell',e).forEach(x=>fadeIn(x))});
+ /* HP: output dan variabel gantian di satu tempat. yang muncul = yang barusan berubah. bisa diganti sendiri */
+ if(said)see(!c||$('[data-m=out],.err',$('.term'))?'out':'memo');else if(c&&seenAt!==c)see('memo');seenAt=c;
  const lv=$('.zone.live'),M=$('.memo');if(c&&lv){const a=lv.offsetTop-M.offsetTop,b=a+lv.offsetHeight;if(a<M.scrollTop)M.scrollTop=a-8;else if(b>M.scrollTop+M.clientHeight)M.scrollTop=b-M.clientHeight+12}
  $('.tutor').classList.toggle('up',!c&&!writes());$('.vs').classList.toggle('up',!!c||writes());
  /* sorotan baris */
@@ -191,7 +195,7 @@ function paint(){const k=kindOf(),c=cur(),act=document.activeElement?.dataset?.a
 function fly(){const c=cur();if(!c?.fly||calm())return;c.fly.forEach((f,i)=>{if(f.text.length>30)return;
  const ex=f.from=='exit'&&$(`[data-z="${f.exit}"] .exit`),from=ex?{el:ex,rect:ex.getBoundingClientRect()}:Array.isArray(f.from)?spot(f.from):null;
  const to=f.out?$('[data-m=out] span'):$$(`[data-z="${f.f}"] .cell`).find(e=>e.dataset.var==f.v)?.querySelector('[data-val]');
- if(from&&to)glide(from,to,f.text,f.same,i)})}
+ if(from&&to?.getClientRects().length&&(!ex||ex.getClientRects().length))glide(from,to,f.text,f.same,i)})}
 
 /* ---------- aksi ---------- */
 let token_=0;
@@ -270,13 +274,17 @@ const ACT={
   const ok=S.win;return()=>verdict(ok,null)},
  page(b){if(b.dataset.i==S.page)return;if(b.dataset.i=='learn')return openUnit(S.u);if(phone.matches)rail(true);token_++;Object.assign(S,fresh(),{page:'play'})},
  unit(b){const i=+b.dataset.i;if(S.page=='learn'&&i==S.u&&S.step<8)return;if(phone.matches)rail(true);return moveUnit(i)},
- set(){settings.open()},
+ cloud(){settings.open(true)},
+ see(b){see(b.dataset.i)},
+ set(b){settings.open(b.classList.contains('alert'))},
  rail(){const f=$('.fold'),open=$('#app').classList.contains('rail');f.classList.add('moving');clearTimeout(f._t);f._t=setTimeout(()=>f.classList.remove('moving'),calm()?0:open?520:430);rail(!open);hideTip()}};
 const phone=matchMedia('(max-width:900px)');
 let last=0;
 async function act(a,b){if(turning)return;stop();swapEnd();const now=performance.now(),fast=now-last<220;last=now;const was=S.tr&&S.tr.s;
  let go=ACT[a](b);if(go?.then)go=await go;adv=go===fly&&!fast&&!calm()&&S.tr?.s!==was;paint();if((S.win||S.told)&&document.activeElement?.matches('.ed,.ans'))document.activeElement.blur();if(typeof go=='function'&&(!fast||go!==fly))go()}
-const rail=x=>{$('#app').classList.toggle('rail',x);const f=$('.fold'),t=x?'Expand sidebar':'Collapse sidebar';f.dataset.tip=t;f.setAttribute('aria-label',t);f.setAttribute('aria-expanded',!x)};
+const rail=x=>{$('#app').classList.toggle('rail',x);const f=$('.fold'),t=x?'Expand sidebar':'Collapse sidebar';f.dataset.tip=t;f.setAttribute('aria-label',t);f.setAttribute('aria-expanded',!x);
+ /* HP: menunya nutupin layar penuh, jadi yang di belakangnya dimatiin dulu */
+ const m=phone.matches&&!x,b=$('.burger'),had=$('main').inert;b.setAttribute('aria-expanded',m);$('main').inert=m;if(m)$('.shut').focus({preventScroll:true});else if(had&&phone.matches)b.focus({preventScroll:true})};
 function release(main){const c=$(`[data-r=box] .btn${main?':not(.s)':'.s'} .cap`);if(c&&!calm())c.animate([{transform:'translateY(4px)',filter:'brightness(.88)'},{}],{duration:200,easing:token('--out')})}
 /* ---------- keyboard ----------
  * satu pintu buat semua tombol, ditangkap paling dulu di seluruh halaman, jadi gak tergantung lagi fokus di mana.
@@ -322,6 +330,7 @@ function key(e){if(e.isComposing)return;
   else if(z=='z'||z=='y'){const back=z=='z'&&!e.shiftKey,f=field();if(kindOf()=='susun'){eat();if(!S.win&&!S.told)act(back?'unset':'reset')}else if(f){eat();undoText(f,back)}}
   else if((z=='v'||z=='a')&&!ty&&field())type();
   return}
+ if(phone.matches&&!$('#app').classList.contains('rail')){if(k=='Escape'){eat();rail(true)}else if(k=='Tab')tabbed=true;else if(tabbed&&(k=='Enter'||k==' ')&&on?.matches?.('[data-a]')){eat();if(!e.repeat)on.click()}return}
  if(k=='Escape'){if(ty){eat();ty.blur()}else if($('[data-a=leave]')){eat();press('[data-a=leave]')}return}
  if(ty){if(k=='Enter'&&e.shiftKey&&writes()){eat();if(!e.repeat)press('[data-a=try]:not(:disabled)')}
   else if(k=='ArrowDown'&&!e.shiftKey&&!e.repeat&&ty.selectionStart==ty.value.length){eat();ty.blur();sel=0;mark()}
@@ -354,9 +363,15 @@ function listen(){
 
 /* titik merah di Settings kalau progres gak aman: token ditolak, atau di web sinkronnya belum nyala */
 let unsaved=false;const health=()=>{if(!$('#msg'))return;const s=sync.status(),t=unsaved?'Progress not saved to file.':s=='denied'?'Sync stopped. Get a new token in Settings.':s=='off'&&!store.onLaptop?'Saved on this device only. Turn on sync in Settings.':'';
- $('#msg').textContent=t;const b=$('.foot [data-a=set]');b.classList.toggle('alert',!!t);b.setAttribute('aria-label',t?'Settings. '+t:'Settings')};
+ $('#msg').textContent=t;const b=$('.foot [data-a=set]');b.classList.toggle('alert',!!t);$('.burger').classList.toggle('alert',!!t);$('.burger').setAttribute('aria-label',t?'Open menu. '+t:'Open menu');b.setAttribute('aria-label',t?'Settings. '+t:'Settings')};
+/* lampu di samping judul. LIVE = semua progres udah ada di GitHub. kedip tiap GitHub beneran ngejawab */
+const LAMP={live:['LIVE','Progres kesimpen ke GitHub'],saving:['SAVING','Lagi nyimpen ke GitHub'],offline:['OFFLINE','Gak kesambung ke GitHub. Progres aman di perangkat ini, nanti nyusul sendiri'],denied:['OFFLINE','Token ditolak GitHub. Pasang token baru di Settings'],off:['OFFLINE','Belum disambungin ke GitHub. Pasang token di Settings']};
+function lamp(){const b=$('.live-p');if(!b)return;const s=store.cloudState(),[t,why]=LAMP[s];b.dataset.state=s;put($('span',b),t);b.title=why;b.setAttribute('aria-label',`${t}. ${why}`);
+ if(s=='live'){const d=$('.ss-dot',b);d.classList.remove('blink');void d.offsetWidth;d.classList.add('blink')}settings.refresh()}
 store.onFail(x=>{unsaved=x;health()});sync.onStatus(health);
 await store.load();settings.apply();
 /* langsung ke unit paling awal yang belum selesai */
 S.u=Math.max(0,UNITS.findIndex(u=>!store.finished(u.n)));S.step=Math.min(P().at||0,8);
-shell();health();listen();start();settings.start();paint();spinLogo();warm();
+shell();health();listen();start();settings.start();paint();
+store.onCloud(lamp);lamp();
+spinLogo();warm();

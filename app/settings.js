@@ -24,16 +24,16 @@ export const html=()=>`<dialog class="set card" aria-labelledby="set-t"><header>
  <div class="set-keys"><h3>Tombol keyboard</h3>${KEYS.map(([h,L])=>`<h4>${h}</h4><dl>${L.map(([k,t])=>`<div><dt>${caps(k)}</dt><dd>${t}</dd></div>`).join('')}</dl>`).join('')}</div></div></dialog><dialog class="set ask card" aria-labelledby="ask-t" aria-describedby="ask-d"></dialog>`;
 
 /* sinkron: tokennya diketik sendiri di tiap perangkat */
-const SAY={ok:'Nyala. Progres kesimpen di Gist kamu',offline:'Lagi gak kesambung. Nanti dicoba lagi sendiri',denied:'Token ditolak GitHub. Putusin, terus pasang token baru'};
+const SAY={live:'LIVE. Semua progres udah ada di GitHub',saving:'Lagi nyimpen ke GitHub',offline:'Lagi gak kesambung. Nanti dicoba lagi sendiri',denied:'Token ditolak GitHub. Putusin, terus pasang token baru'};
 function drawSync(){const e=$('.sync');if(!e)return;const on=sync.on();
- e.innerHTML=on?row('Sinkron antar perangkat','<button data-s="unsync" data-ask="Putusin?">Putusin</button>')+`<p>${SAY[sync.status()]||SAY.ok}</p>`
+ e.innerHTML=on?row('Sinkron antar perangkat','<button data-s="unsync" data-ask="Putusin?">Putusin</button>')+`<p>${SAY[store.cloudState()]}${store.cloudAt()?`. Terakhir kesimpen ${new Date(store.cloudAt()).toTimeString().slice(0,5)}`:''}</p>`
  :row('Sinkron antar perangkat','<input type="password" aria-label="Token GitHub" placeholder="Token GitHub" autocomplete="off" spellcheck="false"><button data-s="sync">Sambungin</button>')
- +'<p>Bikin token di <a href="https://github.com/settings/tokens/new?scopes=gist&description=CS1010S" target="_blank" rel="noopener">GitHub</a>, centang <code>gist</code> aja. Tempel token yang sama di tiap perangkat</p>'}
-sync.onStatus(()=>{if(isOpen()&&sync.on())drawSync()});
+ +'<p>Bikin token di <a href="https://github.com/settings/tokens/new?scopes=gist&description=CS1010S" target="_blank" rel="noopener">GitHub</a>, centang <code>gist</code> aja. Tiap perangkat dipasangin sendiri, HP juga</p>'}
+export const refresh=()=>{if(isOpen()&&sync.on()&&!$('.sync [data-was]'))drawSync()};
 const box=()=>$('.set'),ask=()=>$('.ask'),say=t=>{$('.set-msg').textContent=t};
 function marks(){$$('.set [data-k]').forEach(b=>b.setAttribute('aria-pressed',get(b.dataset.k)==b.dataset.v))}
 export const isOpen=()=>!!box()?.open;
-export function open(){if(isOpen())return;say('');drawSync();calmAsk();marks();box().showModal();$('.set [aria-pressed=true]').focus()}
+export function open(sync){if(isOpen())return;say('');drawSync();calmAsk();marks();box().showModal();$('.set [aria-pressed=true]').focus();if(sync)$('.sync').scrollIntoView({block:'center'})}
 /* hapus progres: dua pop up. yang pertama ngingetin apa yang ilang, yang kedua peringatan terakhir.
    fokus selalu mulai di Batal, jadi Enter dua kali gak ngapus apa apa */
 function wipeAsk(n){const U=Object.values(store.data().units),done=U.filter(u=>u.done.every(Boolean)).length,steps=U.reduce((s,u)=>s+u.done.filter(Boolean).length,0),a=ask();
