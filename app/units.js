@@ -1,0 +1,628 @@
+/* Isi pelajaran. Semua soal dibuat baru. Semua kode, kunci, dan jawaban salah dijalanin di tests/units.test.mjs.
+   Teks: [inti, alasan]. Opsi: [teks, [pancingan 1, pancingan 2], kenapa]. hints: pertanyaan, baris yang dilihat, contoh mirip. */
+export const STEPS=['Tebak','Liat','Paham','Susun','Ubah','Benerin','Bikin','Kertas'];
+export const ABOUT=['Tebak hasilnya sebelum dijalanin','Jalanin kodenya baris demi baris','Kenapa hasilnya bisa begitu','Urutin potongan kodenya','Ganti kode yang udah jalan','Cari dan benerin bug-nya','Tulis sendiri dari nol','Tebak output-nya tanpa Run','Rangkuman unit ini'];
+export const UNITS=[
+{n:0,title:'First run',phase:'Phase A: Python basics',
+ ver:[
+  {label:'"Mandi"',code:'print("Pakai sepatu")\nprint("Mandi")\nprint("Berangkat")',notes:[
+   ['Python mulai dari baris paling atas','<code>print</code> nulis teks di dalam kutip ke output'],
+   ['Baris 1 selesai, baru baris 2 jalan','Python gak peduli urutannya aneh'],
+   ['Baris terakhir selesai, program selesai','Tiga baris kode, tiga baris output']]},
+  {label:'Mandi',code:'print("Pakai sepatu")\nprint(Mandi)\nprint("Berangkat")',ask:['Baris 3 masih jalan gak?','Tebak di kepala dulu, baru jalanin'],notes:[
+   ['Baris 1 jalan kayak tadi','Python belum tau ada masalah di baris 2'],
+   ['Python berhenti di baris 2','Tanpa kutip, <code>Mandi</code> dikira nama, dan nama itu belum pernah dibikin. Baris 3 gak pernah jalan']]}],
+ sw:{l:2,btn:['Buang kutipnya','Pasang lagi kutipnya'],pre:['print(','print('],old:'"Mandi"',nw:'Mandi',post:[')',')']},
+ ask:{q:'Teks mana yang muncul paling atas?',r:0,opts:[
+  ['Pakai sepatu',['Python jalan dari atas ke bawah','Urutan di output ikut urutan di kode'],''],
+  ['Mandi',['Buat manusia, mandi memang duluan','Python tau gak mana yang masuk akal?'],'Python gak ngerti arti teksnya. Dia cuma ngikutin urutan baris.'],
+  ['Berangkat',['Itu ada di baris paling bawah','Python mulai baca dari mana?'],'Python mulai dari atas, jadi baris paling bawah dijalanin terakhir.'],
+  ['Muncul bareng',['Tiap baris dikerjain sendiri-sendiri','Baris mana yang dikerjain duluan?'],'Python ngerjain satu baris sampai selesai, baru pindah ke baris berikutnya.']]},
+ points:[
+  ['Python jalan dari atas ke bawah','Satu baris sampai selesai, baru baris berikutnya. Masuk akal atau enggak, urutannya tetap itu.'],
+  ['Teks harus dibungkus kutip','<code>"Mandi"</code> itu teks. <code>Mandi</code> tanpa kutip itu nama, dan Python bakal nyari isinya.'],
+  ['Error bikin program berhenti','Baris sebelum error udah terlanjur jalan. Baris sesudahnya gak pernah jalan.']],
+ quiz:{q:'Apa yang muncul sebelum error?',code:'print("Satu")\nprint("Dua")\nprint(Tiga)\nprint("Empat")',r:1,opts:[
+  ['Gak ada',['Python gak ngecek semua nama di awal','Baris 1 aman gak?'],''],
+  ['Satu, Dua',['Baris 1 dan 2 udah terlanjur jalan','Berhentinya baru di baris 3'],''],
+  ['Satu, Dua, Empat',['Error bukan berarti baris itu dilewatin','Habis error, program masih jalan gak?'],''],
+  ['Satu, Dua, Tiga',['Baris 3 beda dari yang lain','Tiga di situ pakai kutip gak?'],'']]},
+ susun:[
+  {out:'Masak air\nMasukin teh\nMinum',lines:['print("Masak air")','print("Masukin teh")','print("Minum")'],extra:['print(Minum)'],hints:['Baris mana yang harus jalan duluan?','Ada dua potongan yang mirip. Cek kutipnya']},
+  {out:'Tiga\nDua\nSatu',lines:['print("Tiga")','print("Dua")','print("Satu")'],extra:['print(Satu)'],hints:['Teks paling atas di output datang dari baris berapa?','Ada dua potongan yang mirip. Cek kutipnya']}],
+ ubah:[
+  {task:['Tambahin <code>Sikat gigi</code> di antara Bangun dan Sarapan','Output-nya jadi tiga baris'],code:'print("Bangun")\nprint("Sarapan")',sol:'print("Bangun")\nprint("Sikat gigi")\nprint("Sarapan")',out:'Bangun\nSikat gigi\nSarapan',
+   hints:['Mau muncul di tengah, berarti barisnya ditaruh di mana?','Bikin baris kosong di bawah baris 1','Bentuknya sama kayak baris lain: <code>print("teksnya")</code>']},
+  {task:['Tuker urutannya: Mendung dulu, baru Hujan','Terus tambahin <code>Banjir</code> di paling bawah'],code:'print("Hujan")\nprint("Mendung")',sol:'print("Mendung")\nprint("Hujan")\nprint("Banjir")',out:'Mendung\nHujan\nBanjir',
+   hints:['Output ngikutin urutan apa?','Baris 1 dan 2 perlu tukar tempat','Baris baru bentuknya <code>print("teksnya")</code>']}],
+ benerin:[
+  {task:['Kode ini error. Benerin biar dua barisnya muncul','Kalau tulisannya rusak, Python nolak dari awal. Gak ada satu baris pun yang jalan'],code:'print("Pintu dibuka")\nprint("Masuk)',sol:'print("Pintu dibuka")\nprint("Masuk")',out:'Pintu dibuka\nMasuk',
+   hints:['Jalanin dulu. Pesan errornya nunjuk baris berapa?','Bandingin baris 2 sama baris 1, huruf demi huruf','Teks selalu dibuka dan ditutup kutip: <code>"Halo"</code>']},
+  {task:['Kode ini error. Benerin biar dua barisnya muncul','Besar kecil huruf ngaruh di Python'],code:'print("Lampu nyala")\nPrint("Terang")',sol:'print("Lampu nyala")\nprint("Terang")',out:'Lampu nyala\nTerang',
+   hints:['Jalanin dulu. Nama apa yang gak dikenal Python?','Bandingin huruf pertama di baris 1 dan 2','<code>print</code> selalu ditulis huruf kecil semua']}],
+ bikin:[
+  {task:['Tulis program yang output-nya tiga baris: <code>Siap</code>, <code>Mulai</code>, <code>Selesai</code>','Ketik sendiri dari nol'],code:'',sol:'print("Siap")\nprint("Mulai")\nprint("Selesai")',out:'Siap\nMulai\nSelesai',
+   hints:['Tiga baris output butuh berapa <code>print</code>?','Mulai dari satu baris dulu, terus jalanin','Satu barisnya kayak gini: <code>print("Halo")</code>']},
+  {task:['Tulis program yang output-nya tiga baris: <code>Merah</code>, <code>Kuning</code>, <code>Hijau</code>','Ketik sendiri dari nol'],code:'',sol:'print("Merah")\nprint("Kuning")\nprint("Hijau")',out:'Merah\nKuning\nHijau',
+   hints:['Tiap warna muncul di baris sendiri. Butuh berapa <code>print</code>?','Mulai dari satu baris dulu, terus jalanin','Satu barisnya kayak gini: <code>print("Biru")</code>']}],
+ kertas:[
+  {code:'print("Buka laptop")\nprint("Login")\nprint(Password)\nprint("Masuk")',hints:['Baris mana yang beda sendiri?','Baris 3 gak pakai kutip. Habis itu programnya gimana?','Yang udah jalan tetap muncul, terus tulis Error']},
+  {code:'print("Dua")\nprint("Satu")\nprint("Mulai")\nprint(Selesai)',hints:['Urutannya ikut arti teksnya, atau ikut baris?','Cek kutip di baris 4','Yang udah jalan tetap muncul, terus tulis Error']}]},
+
+{n:1,title:'Values and types',phase:'Phase A: Python basics',
+ ver:[
+  {label:'teks',code:'print("2" + "3")\nprint("Selesai")',notes:[
+   ['Dua teks ditempel jadi <code>23</code>','Ada kutipnya, jadi <code>"2"</code> itu teks. Buat teks, <code>+</code> artinya tempel'],
+   ['Lanjut ke baris berikutnya','Python gak protes, soalnya nempelin teks memang boleh']]},
+  {label:'angka',code:'print(2 + 3)\nprint("Selesai")',ask:['Sekarang output-nya apa?','Yang ilang cuma kutipnya. Tebak di kepala dulu'],notes:[
+   ['Dua angka dijumlahin jadi 5','Tanpa kutip, <code>2</code> itu angka. Buat angka, <code>+</code> artinya tambah'],
+   ['Tandanya sama, hasilnya beda','Yang nentuin itu tipe nilainya, bukan tandanya']]}],
+ sw:{l:1,btn:['Buang kutipnya','Pasang lagi kutipnya'],pre:['print(','print('],old:'"2" + "3"',nw:'2 + 3',post:[')',')']},
+ ask:{q:'Baris pertama output-nya apa?',r:1,opts:[
+  ['5',['Itu bener kalau 2 dan 3 angka','Di sini dua-duanya dibungkus apa?'],'Pakai kutip, "2" dan "3" itu teks. Python nempelin teks, gak ngejumlahin.'],
+  ['23',['Dua-duanya teks','Teks ditambah teks artinya ditempel'],''],
+  ['2 + 3',['Kutipnya ada dua pasang, bukan satu','Tanda + ada di dalam atau di luar kutip?'],'Tanda + ada di luar kutip, jadi Python ngerjain dulu baru di-print. Kalau semuanya di dalam satu kutip, baru muncul apa adanya.'],
+  ['Error',['Teks boleh ditambah teks','Kira-kira jadinya apa?'],'Yang error itu teks ditambah angka. Teks ditambah teks boleh, hasilnya ditempel.']]},
+ points:[
+  ['Tipe nentuin arti <code>+</code>','Angka dijumlahin, teks ditempel. Teks ditambah angka langsung error, Python gak mau nebak maksudmu.'],
+  ['Ada kutip berarti teks, tipenya <code>str</code>','<code>"19"</code> itu teks walaupun isinya angka. Kalau ragu, tanya Python: <code>type("19")</code>.'],
+  ['Angka ada dua: <code>int</code> dan <code>float</code>','<code>19</code> itu <code>int</code>, <code>19.5</code> itu <code>float</code>. Kalau dicampur hasilnya <code>float</code>: <code>1 + 2.0</code> jadi <code>3.0</code>.'],
+  ['Masih ada <code>bool</code> dan <code>None</code>','<code>bool</code> isinya cuma <code>True</code> atau <code>False</code>. <code>None</code> artinya gak ada nilai. Huruf depannya besar dan gak pakai kutip.']],
+ quiz:{q:'Tipe apa yang muncul?',code:'print(type("3.5"))',r:2,opts:[
+  ['float',['3.5 tanpa kutip memang float','Di sini ada kutipnya gak?'],''],
+  ['int',['int itu bilangan bulat tanpa kutip','Yang ini dibungkus apa?'],''],
+  ['str',['Ada kutip berarti teks','Isinya mau angka atau huruf, tetap str'],''],
+  ['Error',['type boleh dipakai ke nilai apa pun','Liat kutipnya'],'']]},
+ susun:[
+  {out:'5\n23\n2 + 3',lines:['print(2 + 3)','print("2" + "3")','print("2 + 3")'],extra:['print("2" + 3)'],hints:['Baris mana yang dijumlahin, mana yang ditempel, mana yang muncul apa adanya?','Teks gak bisa ditambah angka. Ada potongan yang nyampur dua-duanya']},
+  {out:'46\n10\n4 + 6',lines:['print("4" + "6")','print(4 + 6)','print("4 + 6")'],extra:['print(4 + "6")'],hints:['Baris mana yang ditempel, mana yang dijumlahin, mana yang muncul apa adanya?','Teks gak bisa ditambah angka. Ada potongan yang nyampur dua-duanya']}],
+ ubah:[
+  {task:['Kodenya nempelin teks. Ubah biar dijumlahin, jadi 20','Biarin Python yang ngitung, jangan tulis 20'],code:'print("15" + "5")',sol:'print(15 + 5)',out:'20',no:['20',"'20'"],
+   hints:['Apa yang bikin <code>15</code> dianggap teks?','Angka gak pakai kutip','Contoh buat angka lain: <code>print(7 + 1)</code>']},
+  {task:['Kodenya ngejumlahin angka. Ubah biar ditempel, jadi 85','Biarin Python yang nempelin, jangan tulis 85'],code:'print(8 + 5)',sol:'print("8" + "5")',out:'85',no:['85',"'85'"],
+   hints:['Buat apa <code>+</code> artinya tempel?','Teks selalu dibungkus kutip, masing-masing','Contoh buat teks lain: <code>print("7" + "1")</code>']}],
+ benerin:[
+  {task:['Harusnya output-nya <code>Umur: 19</code>, tapi malah error','Baca pesan errornya, dia nyebut dua tipe'],code:'print("Umur: " + 19)',sol:'print("Umur: " + "19")',out:'Umur: 19',
+   hints:['Yang kiri tipe apa, yang kanan tipe apa?','<code>19</code> masih angka, padahal mau ditempel ke teks','Teks ketemu teks: <code>"Lantai " + "3"</code>']},
+  {task:['Harusnya output-nya 10, tapi malah error','Baca pesan errornya, dia nyebut dua tipe'],code:'print(5 + "5")',sol:'print(5 + 5)',out:'10',no:['10',"'10'"],
+   hints:['Yang kiri tipe apa, yang kanan tipe apa?','Mau dijumlahin, berarti dua-duanya harus angka','Angka ketemu angka: <code>3 + 3</code>']}],
+ bikin:[
+  {task:['Tulis dua baris kode. Baris pertama ngitung 12 + 30, baris kedua nulis <code>12 + 30</code> apa adanya','Output-nya 42, terus 12 + 30'],code:'',sol:'print(12 + 30)\nprint("12 + 30")',out:'42\n12 + 30',no:['42',"'42'"],
+   hints:['Yang satu dihitung, yang satu cuma teks. Bedanya di apa?','Baris pertama tanpa kutip, baris kedua pakai kutip','Contoh buat angka lain: <code>print(1 + 1)</code> dan <code>print("1 + 1")</code>']},
+  {task:['Tulis dua baris kode. Baris pertama nulis <code>25 + 8</code> apa adanya, baris kedua ngitung 25 + 8','Output-nya 25 + 8, terus 33'],code:'',sol:'print("25 + 8")\nprint(25 + 8)',out:'25 + 8\n33',no:['33',"'33'"],
+   hints:['Yang satu cuma teks, yang satu dihitung. Bedanya di apa?','Baris pertama pakai kutip, baris kedua tanpa kutip','Contoh buat angka lain: <code>print("1 + 1")</code> dan <code>print(1 + 1)</code>']}],
+ kertas:[
+  {code:'print(3 + 1.0)\nprint("3" + "1")\nprint(True)\nprint(1 + "1")\nprint("Beres")',hints:['Tulis dulu tipe tiap nilai di pinggir kertas','<code>int</code> ditambah <code>float</code> hasilnya <code>float</code>, jadi ada komanya','Baris 4 nyampur angka sama teks. Habis itu programnya gimana?']},
+  {code:'print("1" + "0")\nprint(1 + 0)\nprint(2.5 + 2.5)\nprint("None")\nprint("Umur" + 5)',hints:['Tulis dulu tipe tiap nilai di pinggir kertas','<code>float</code> tetap <code>float</code> walaupun hasilnya bulat','Baris 5 nyampur teks sama angka. Habis itu programnya gimana?']}]},
+
+{n:2,title:'Variables',phase:'Phase A: Python basics',
+ ver:[
+  {label:'saldo',code:'saldo = 10\nsaldo = saldo + 5\nprint(saldo)',notes:[
+   ['10 disimpan dengan nama <code>saldo</code>','Tanda <code>=</code> artinya simpan ke nama di kiri'],
+   ['Kanan dihitung dulu: 10 + 5','Hasilnya 15 disimpan ke <code>saldo</code>, jadi 10 ketimpa'],
+   ['<code>print</code> nulis isi <code>saldo</code> yang sekarang','Isi yang lama udah gak ada']]},
+  {label:'hasil',code:'saldo = 10\nhasil = saldo + 5\nprint(saldo)',ask:['Sekarang output-nya berapa?','Baris 3 masih print saldo. Tebak di kepala dulu'],notes:[
+   ['10 disimpan dengan nama <code>saldo</code>','Sama kayak tadi'],
+   ['Kanan dihitung dulu: 10 + 5','Tapi sekarang 15 disimpan ke <code>hasil</code>. <code>saldo</code> cuma dibaca'],
+   ['<code>saldo</code> masih 10','Variabel cuma berubah kalau namanya ada di kiri <code>=</code>']]}],
+ sw:{l:2,btn:['Simpan ke hasil aja','Balik ke saldo'],pre:['',''],old:'saldo',nw:'hasil',post:[' = saldo + 5',' = saldo + 5']},
+ ask:{q:'Apa output-nya?',r:1,opts:[
+  ['10',['10 itu isi awalnya','Baris 2 ngapain ke saldo?'],'Baris 2 nyimpen nilai baru ke saldo, jadi 10 udah ketimpa sebelum di-print.'],
+  ['15',['Isi lama dipakai buat ngitung isi baru','Terus isi barunya nimpa yang lama'],''],
+  ['saldo + 5',['Python gak nyimpen rumusnya','10 + 5 dihitung dulu jadi berapa?'],'Python ngitung sisi kanan sampai jadi satu nilai, baru disimpan. Rumusnya gak ikut kesimpen.'],
+  ['Error',['Di matematika memang mustahil','Di Python, = itu artinya sama dengan atau simpan?'],'Di Python tanda = bukan persamaan. Artinya: hitung yang kanan, simpan ke yang kiri.']]},
+ points:[
+  ['Kanan dihitung dulu, baru disimpan ke kiri','<code>saldo = saldo + 5</code> dibaca: ambil isi <code>saldo</code>, tambah 5, simpan lagi ke <code>saldo</code>.'],
+  ['Satu nama cuma nyimpen satu nilai','Begitu diisi yang baru, yang lama hilang. Python gak nyimpen riwayatnya.'],
+  ['Variabel berubah cuma kalau ada di kiri <code>=</code>','Kalau namanya di kanan, dia cuma dibaca. Isinya tetap.']],
+ quiz:{q:'Di akhir, b isinya berapa?',code:'a = 3\nb = a\na = 7',r:0,opts:[
+  ['3',['b nyimpen nilai 3, bukan nyimpen a','Baris 3 cuma ngubah a'],''],
+  ['7',['b gak nyambung terus ke a','Waktu baris 2 jalan, a isinya berapa?'],''],
+  ['a',['Kanan selalu dihitung jadi nilai dulu','Waktu baris 2 jalan, a isinya berapa?'],''],
+  ['Error',['Tiga baris ini valid','Coba baca baris 2 dari kanan ke kiri'],'']]},
+ susun:[
+  {out:'12',lines:['pulsa = 20','pulsa = pulsa - 8','print(pulsa)'],extra:['pulsa - 8'],hints:['Sebelum dikurangi, <code>pulsa</code> harus udah punya apa?','Ada potongan yang ngitung doang tapi gak nyimpen hasilnya']},
+  {out:'30',lines:['skor = 10','skor = skor * 3','print(skor)'],extra:['skor * 3'],hints:['Sebelum dikali, <code>skor</code> harus udah punya apa?','Ada potongan yang ngitung doang tapi gak nyimpen hasilnya']}],
+ ubah:[
+  {task:['Belinya jadi 5, terus tambah ongkir 4','Output-nya jadi 64. Biarin Python yang ngitung, jangan tulis 64'],code:'harga = 12\njumlah = 3\ntotal = harga * jumlah\nprint(total)',sol:'harga = 12\njumlah = 5\ntotal = harga * jumlah + 4\nprint(total)',out:'64',vars:{jumlah:'5',total:'64'},no:['64','60'],
+   hints:['Angka mana yang nentuin banyaknya barang?','Jumlah ada di baris 2, hitungannya di baris 3','Nambahin sesuatu ke hitungan: <code>total = harga * jumlah + 1</code>']},
+  {task:['Tiketnya jadi 4 orang, terus dipotong diskon 10','Output-nya jadi 70. Biarin Python yang ngitung, jangan tulis 70'],code:'tiket = 20\norang = 2\nbayar = tiket * orang\nprint(bayar)',sol:'tiket = 20\norang = 4\nbayar = tiket * orang - 10\nprint(bayar)',out:'70',vars:{orang:'4',bayar:'70'},no:['70','80'],
+   hints:['Angka mana yang nentuin banyaknya orang?','Orang ada di baris 2, hitungannya di baris 3','Ngurangin hasil hitungan: <code>bayar = tiket * orang - 1</code>']}],
+ benerin:[
+  {task:['Harusnya output-nya 30, tapi malah error','Isinya udah bener semua. Yang salah bukan angkanya'],code:'uang = 50\nsisa = uang - belanja\nbelanja = 20\nprint(sisa)',sol:'uang = 50\nbelanja = 20\nsisa = uang - belanja\nprint(sisa)',out:'30',no:['30'],
+   hints:['Waktu baris 2 jalan, <code>belanja</code> udah ada belum?','Liat baris 2 dan 3. Mana yang harus duluan?','Isi dulu, baru dipakai: <code>a = 1</code> lalu <code>b = a + 1</code>']},
+  {task:['Harusnya output-nya 3, tapi malah error','Baca pesan errornya pelan-pelan'],code:'5 = stok\nstok = stok - 2\nprint(stok)',sol:'stok = 5\nstok = stok - 2\nprint(stok)',out:'3',no:['3'],
+   hints:['Yang nyimpen itu sisi kiri atau kanan <code>=</code>?','Baris 1 kebalik','Nama di kiri, nilai di kanan: <code>umur = 19</code>']}],
+ bikin:[
+  {task:['Simpan 30 di <code>suhu</code>, naikin 4, terus print','Naikinnya pakai isi <code>suhu</code> yang lama. Output-nya 34'],code:'',sol:'suhu = 30\nsuhu = suhu + 4\nprint(suhu)',out:'34',vars:{suhu:'34'},no:['34'],self:'suhu',
+   hints:['Butuh tiga baris: simpan, naikin, print. Mulai dari mana?','Baris kedua: kiri <code>suhu</code>, kanannya hitungan yang pakai <code>suhu</code>','Contoh buat nama lain: <code>umur = umur + 1</code>']},
+  {task:['Simpan 80 di <code>baterai</code>, kurangi 25, terus print','Nguranginnya pakai isi <code>baterai</code> yang lama. Output-nya 55'],code:'',sol:'baterai = 80\nbaterai = baterai - 25\nprint(baterai)',out:'55',vars:{baterai:'55'},no:['55'],self:'baterai',
+   hints:['Butuh tiga baris: simpan, kurangi, print. Mulai dari mana?','Baris kedua: kiri <code>baterai</code>, kanannya hitungan yang pakai <code>baterai</code>','Contoh buat nama lain: <code>umur = umur - 1</code>']}],
+ kertas:[
+  {code:'a = 4\nb = a\na = a + 3\nb = b + a\nprint(a)\nprint(b)',hints:['Tulis dua kolom di kertas: a dan b. Coret isi lama tiap ketimpa','Di baris 4, <code>a</code> yang dipakai itu isi yang baru atau lama?','Habis baris 3: a isinya 7, b masih 4']},
+  {code:'x = 2\ny = x * 5\nx = y - 1\ny = y + x\nprint(x)\nprint(y)',hints:['Tulis dua kolom di kertas: x dan y. Coret isi lama tiap ketimpa','Di baris 4, <code>x</code> yang dipakai itu isi yang baru atau lama?','Habis baris 3: x isinya 9, y masih 10']}]},
+
+{n:3,title:'Operators',phase:'Phase A: Python basics',
+ ver:[
+  {label:'//',code:'menit = 135\nhasil = menit // 60\nprint(hasil)',notes:[
+   ['135 disimpan dengan nama <code>menit</code>','Sekarang mau dibagi per 60 menit'],
+   ['<code>//</code> ngitung ada berapa 60 yang utuh','Di dalam 135 muat dua kali 60. Sisanya dibuang'],
+   ['Dua jam penuh','Bulatnya selalu ke bawah, walaupun lebihnya banyak']]},
+  {label:'%',code:'menit = 135\nhasil = menit % 60\nprint(hasil)',ask:['Kalau diganti jadi <code>%</code>, berapa?','Ini bukan persen. Tebak di kepala dulu'],notes:[
+   ['135 disimpan dengan nama <code>menit</code>','Sama kayak tadi'],
+   ['<code>%</code> ngambil sisanya','Dua kali 60 itu 120. Dari 135 masih sisa 15'],
+   ['Lebih 15 menit','Jadi 135 menit itu 2 jam 15 menit. <code>//</code> dan <code>%</code> sering dipakai berpasangan']]}],
+ sw:{l:2,btn:['Ganti jadi %','Balik ke //'],pre:['hasil = menit ','hasil = menit '],old:'//',nw:'%',post:[' 60',' 60']},
+ ask:{q:'Apa output-nya?',r:0,opts:[
+  ['2',['Yang dihitung cuma yang utuh','Sisa 15 menitnya dibuang'],''],
+  ['2.25',['Itu hasil bagi biasa, pakai satu garis miring','Di sini garis miringnya ada dua'],'2.25 itu hasil dari / biasa. Kalau // yang dipakai, angka di belakang koma dibuang.'],
+  ['3',['135 menit itu udah nyampe 3 jam belum?','// bulatnya ke atas atau ke bawah?'],'// selalu ngebuletin ke bawah. Jam ketiganya belum penuh, jadi gak dihitung.'],
+  ['15',['15 itu sisanya','Yang ditanya sisa, atau berapa kali muat?'],'15 itu sisa baginya. Yang ngambil sisa itu %, sedangkan // ngitung berapa kali muat.']]},
+ points:[
+  ['<code>//</code> ngitung berapa kali muat','<code>17 // 5</code> itu 3, soalnya 5 muat tiga kali di 17. Hasilnya dibuletin ke bawah.'],
+  ['<code>%</code> ngambil sisanya','<code>17 % 5</code> itu 2. Kalau sisanya 0, berarti habis dibagi. Ini cara ngecek genap: <code>n % 2</code>.'],
+  ['<code>/</code> selalu ngasih <code>float</code>','<code>6 / 2</code> hasilnya <code>3.0</code>, bukan <code>3</code>. Walaupun pas dibagi.'],
+  ['Ada urutan ngitungnya','Kurung dulu, terus <code>**</code> (pangkat), terus <code>* / // %</code>, terakhir <code>+ -</code>. Kalau setingkat, dari kiri ke kanan.']],
+ quiz:{q:'Apa output-nya?',code:'print(10 - 7 % 4 * 2)',r:0,opts:[
+  ['4',['7 % 4 itu 3, dikali 2 jadi 6','Terakhir baru 10 - 6'],''],
+  ['6',['Itu hasilnya kalau dikerjain lurus dari kiri','- setingkat sama % gak?'],''],
+  ['3',['Kamu ngerjain 4 * 2 duluan','% dan * itu setingkat. Mana yang lebih kiri?'],''],
+  ['4.0',['Angkanya udah bener','Dari operator di sini, ada yang ngasih float gak?'],'']]},
+ susun:[
+  {out:'3\n1',lines:['permen = 10','print(permen // 3)','print(permen % 3)'],extra:['print(permen / 3)'],hints:['10 permen buat 3 anak. Baris pertama output itu jatah atau sisanya?','Ada potongan yang ngasih angka di belakang koma']},
+  {out:'3\n20',lines:['detik = 200','print(detik // 60)','print(detik % 60)'],extra:['print(detik / 60)'],hints:['200 detik itu 3 menit lebih 20 detik. Baris mana yang keluar duluan?','Ada potongan yang ngasih angka di belakang koma']}],
+ ubah:[
+  {task:['50 stiker buat 4 orang. Print jatah tiap orang yang bulat, terus print sisanya','Biarin Python yang ngitung'],code:'stiker = 50\norang = 4\nprint(stiker / orang)',sol:'stiker = 50\norang = 4\nprint(stiker // orang)\nprint(stiker % orang)',out:'12\n2',no:['12','2'],
+   hints:['Sekarang keluarnya 12.5. Operator mana yang ngebuang komanya?','Baris 3 diganti, terus tambah satu baris lagi buat sisanya','Contoh buat angka lain: <code>9 // 2</code> dan <code>9 % 2</code>']},
+  {task:['Bukunya 95 halaman, sehari baca 10. Print berapa hari penuh, terus print sisa halamannya','Biarin Python yang ngitung'],code:'halaman = 95\nsehari = 10\nprint(halaman / sehari)',sol:'halaman = 95\nsehari = 10\nprint(halaman // sehari)\nprint(halaman % sehari)',out:'9\n5',no:['9','5'],
+   hints:['Sekarang keluarnya 9.5. Operator mana yang ngebuang komanya?','Baris 3 diganti, terus tambah satu baris lagi buat sisanya','Contoh buat angka lain: <code>9 // 2</code> dan <code>9 % 2</code>']}],
+ benerin:[
+  {task:['Rata-rata 80 dan 60 harusnya 70.0, tapi keluarnya 110.0','Gak ada error. Yang salah urutan ngitungnya'],code:'a = 80\nb = 60\nrata = a + b / 2\nprint(rata)',sol:'a = 80\nb = 60\nrata = (a + b) / 2\nprint(rata)',out:'70.0',no:['70','70.0'],
+   hints:['Mana yang dikerjain Python duluan, <code>+</code> atau <code>/</code>?','Sekarang yang dibagi 2 cuma <code>b</code>','Kurung dikerjain duluan: <code>(1 + 2) * 3</code>']},
+  {task:['Beli 2 paket. Tiap paket bayar harga dan ongkir, jadi harusnya 50, tapi keluarnya 30','Gak ada error. Yang salah urutan ngitungnya'],code:'harga = 20\nongkir = 5\ntotal = harga + ongkir * 2\nprint(total)',sol:'harga = 20\nongkir = 5\ntotal = (harga + ongkir) * 2\nprint(total)',out:'50',no:['50'],
+   hints:['Mana yang dikerjain Python duluan, <code>+</code> atau <code>*</code>?','Sekarang yang dikali 2 cuma <code>ongkir</code>','Kurung dikerjain duluan: <code>(1 + 2) * 3</code>']}],
+ bikin:[
+  {task:['Simpan 500 di <code>detik</code>. Print menitnya, terus print sisa detiknya','Satu menit 60 detik. Output-nya 8, terus 20'],code:'',sol:'detik = 500\nprint(detik // 60)\nprint(detik % 60)',out:'8\n20',vars:{detik:'500'},no:['8','20'],
+   hints:['Butuh tiga baris: simpan, print menit, print sisa. Mulai dari mana?','Yang utuh pakai <code>//</code>, sisanya pakai <code>%</code>','Contoh buat jam: <code>print(menit // 60)</code>']},
+  {task:['Simpan 47 di <code>telur</code>. Print jumlah kotak yang penuh, terus print sisa telurnya','Satu kotak isi 6. Output-nya 7, terus 5'],code:'',sol:'telur = 47\nprint(telur // 6)\nprint(telur % 6)',out:'7\n5',vars:{telur:'47'},no:['7','5'],
+   hints:['Butuh tiga baris: simpan, print kotak, print sisa. Mulai dari mana?','Yang utuh pakai <code>//</code>, sisanya pakai <code>%</code>','Contoh buat jam: <code>print(menit // 60)</code>']}],
+ kertas:[
+  {code:'print(7 // 2)\nprint(7 % 2)\nprint(8 / 2)\nprint(2 + 3 * 2)\nprint(2 ** 3)',hints:['Kerjain satu baris satu. Tulis dulu operatornya artinya apa','<code>/</code> selalu ngasih <code>float</code>, walaupun pas dibagi','<code>**</code> itu pangkat: 2 dikali 2 dikali 2']},
+  {code:'x = 17 % 5\nprint(x)\nprint(x * 2 - 1)\nprint(9 / 3)\nprint((1 + 2) * 3)\nprint(4 // 5)',hints:['Hitung isi <code>x</code> dulu, tulis di pinggir kertas','<code>/</code> selalu ngasih <code>float</code>, walaupun pas dibagi','Di baris 6: 5 muat berapa kali di dalam 4?']}]},
+
+{n:4,title:'Strings and input',phase:'Phase A: Python basics',
+ ver:[
+  {label:'input()',inp:['19'],code:'umur = input("Umur? ")\nprint(umur)\nprint(umur * 2)',notes:[
+   ['Programnya nanya, kamu ngetik 19','Yang kesimpen <code>\'19\'</code>, pakai kutip. Jadi itu teks'],
+   ['Di output keliatannya kayak angka','<code>print</code> gak nampilin kutipnya, makanya gampang ketipu'],
+   ['Teksnya diulang dua kali','Teks dikali 2 artinya ditulis dua kali, jadi <code>1919</code>']]},
+  {label:'int(input())',inp:['19'],code:'umur = int(input("Umur? "))\nprint(umur)\nprint(umur * 2)',ask:['Kamu ngetik 19 lagi. Baris terakhir jadi apa?','Tebak di kepala dulu, baru jalanin'],notes:[
+   ['Ketikannya langsung diubah jadi angka','<code>int()</code> nerima teks <code>\'19\'</code>, ngasih balik angka <code>19</code>'],
+   ['Output baris ini sama persis kayak tadi','Dari output doang, teks dan angka gak bisa dibedain'],
+   ['Sekarang beneran dikali: 38','Mau ngitung dari <code>input()</code>? Ubah dulu jadi angka']]}],
+ sw:{l:1,btn:['Bungkus pakai int()','Balik ke input() aja'],pre:['umur = ','umur = '],old:'input("Umur? ")',nw:'int(input("Umur? "))',post:['','']},
+ ask:{q:'Kamu ngetik 19. Baris terakhir nulis apa?',r:3,opts:[
+  ['38',['Itu bener kalau umur isinya angka','input() ngasih angka atau teks?'],'input() selalu ngasih teks, walaupun yang diketik angka. Teks dikali 2 artinya diulang dua kali.'],
+  ['19',['umur memang 19, tapi ada * 2','Teks dikali 2 jadinya gimana?'],'Ada * 2 di baris itu. Buat teks, artinya teksnya ditulis dua kali.'],
+  ['Error',['Teks ditambah angka memang error','Kalau teks dikali angka?'],'Yang error itu teks ditambah angka. Teks dikali angka boleh, hasilnya diulang.'],
+  ['1919',['input() selalu ngasih teks','Teks dikali 2 berarti diulang dua kali'],'']]},
+ points:[
+  ['<code>input()</code> selalu ngasih teks','Kamu ngetik 19, yang diterima program <code>"19"</code>. Selalu <code>str</code>, apa pun yang diketik.'],
+  ['Ubah tipe pakai <code>int()</code>, <code>float()</code>, <code>str()</code>','<code>int("19")</code> jadi angka 19. <code>str(19)</code> jadi teks <code>"19"</code>. <code>int(3.8)</code> jadi 3, komanya dibuang, bukan dibuletin.'],
+  ['Tiap huruf punya nomor, mulai dari 0','Kalau <code>kata = "kopi"</code>, maka <code>kata[0]</code> itu <code>k</code>. Nomor ini namanya index.'],
+  ['<code>kata[-1]</code> itu huruf terakhir','Nomor minus ngitung dari belakang. Kalau nomornya kelewatan, misalnya <code>kata[4]</code>, langsung error.']],
+ quiz:{q:'Apa output-nya?',code:'kata = "kopi"\nprint(kata[1])',r:1,opts:[
+  ['k',['k itu huruf pertama','Nomor huruf pertama itu 0 atau 1?'],''],
+  ['o',['Nomornya mulai dari 0','Jadi nomor 1 itu huruf kedua'],''],
+  ['kopi',['Itu isi seluruh kata','Kurung siku ngambil satu huruf aja'],''],
+  ['Error',['Nomor 1 masih ada di dalam kata','Huruf ke berapa itu?'],'']]},
+ susun:[
+  {inp:['18'],out:'19',lines:['umur = input("Umur? ")','umur = int(umur)','print(umur + 1)'],extra:['print(umur + "1")'],hints:['Sebelum ditambah 1, <code>umur</code> harus jadi apa dulu?','Tanya dulu, ubah jadi angka, baru dihitung']},
+  {inp:['7'],out:'21',lines:['angka = input("Angka? ")','angka = int(angka)','print(angka * 3)'],extra:['print("angka" * 3)'],hints:['Sebelum dikali 3, <code>angka</code> harus jadi apa dulu?','Tanya dulu, ubah jadi angka, baru dihitung']}],
+ ubah:[
+  {task:['Print huruf pertama dari <code>nama</code>, terus huruf terakhirnya','Ambil dari <code>nama</code> pakai nomornya, jangan ketik hurufnya'],code:'nama = "Raka"\nprint(nama)',sol:'nama = "Raka"\nprint(nama[0])\nprint(nama[-1])',out:'R\na',vars:{nama:"'Raka'"},no:["'R'","'a'"],
+   hints:['Huruf pertama nomornya berapa?','Butuh dua <code>print</code>, masing-masing pakai kurung siku','Huruf terakhir itu nomor -1: <code>kata[-1]</code>']},
+  {task:['Print huruf terakhir dari <code>kota</code>, terus huruf pertamanya','Ambil dari <code>kota</code> pakai nomornya, jangan ketik hurufnya'],code:'kota = "Medan"\nprint(kota)',sol:'kota = "Medan"\nprint(kota[-1])\nprint(kota[0])',out:'n\nM',vars:{kota:"'Medan'"},no:["'M'","'n'"],
+   hints:['Huruf pertama nomornya berapa? Yang terakhir?','Butuh dua <code>print</code>, masing-masing pakai kurung siku','Huruf terakhir itu nomor -1: <code>kata[-1]</code>']}],
+ benerin:[
+  {inp:['20'],tes:[[['7'],'12']],task:['Harusnya harga ditambah ongkir 5, tapi malah error','Dicoba juga pakai harga lain'],code:'harga = input("Harga? ")\ntotal = harga + 5\nprint(total)',sol:'harga = int(input("Harga? "))\ntotal = harga + 5\nprint(total)',out:'25',
+   hints:['Jalanin dulu. Isi <code>harga</code> pakai kutip gak?','<code>input()</code> ngasih teks, padahal mau dihitung','Teks jadi angka: <code>int("8")</code>']},
+  {inp:['3','4'],tes:[[['10','5'],'15']],task:['Harusnya dua angkanya dijumlahin, tapi malah ditempel jadi 34','Gak ada error, dan justru itu yang bikin susah ketauan'],code:'a = input("Angka 1? ")\nb = input("Angka 2? ")\nprint(a + b)',sol:'a = int(input("Angka 1? "))\nb = int(input("Angka 2? "))\nprint(a + b)',out:'7',
+   hints:['Kapan <code>+</code> artinya nempel?','<code>a</code> dan <code>b</code> dua-duanya masih teks','Teks jadi angka: <code>int("8")</code>']}],
+ bikin:[
+  {inp:['2007'],tes:[[['1990'],'37'],[['2027'],'0']],must:['input'],task:['Tanya tahun lahir, terus print umurnya di tahun 2027','Kalau diketik 2007, output-nya 20. Teks pertanyaannya bebas'],code:'',sol:'lahir = int(input("Tahun lahir? "))\nprint(2027 - lahir)',out:'20',
+   hints:['Butuh dua langkah: tanya, terus hitung. Yang diketik disimpan di mana?','<code>input()</code> ngasih teks, jadi harus lewat <code>int()</code> dulu','Contoh buat hal lain: <code>berat = int(input("Berat? "))</code>']},
+  {inp:['6'],tes:[[['10'],'40'],[['1'],'4']],must:['input'],task:['Tanya panjang sisi kotak, terus print kelilingnya','Keliling itu 4 kali sisi. Kalau diketik 6, output-nya 24. Teks pertanyaannya bebas'],code:'',sol:'sisi = int(input("Sisi? "))\nprint(4 * sisi)',out:'24',
+   hints:['Butuh dua langkah: tanya, terus hitung. Yang diketik disimpan di mana?','<code>input()</code> ngasih teks, jadi harus lewat <code>int()</code> dulu','Contoh buat hal lain: <code>berat = int(input("Berat? "))</code>']}],
+ kertas:[
+  {code:'kata = "roti"\nprint(kata[0])\nprint(kata[-1])\nprint("4" * 3)\nprint(int("4") * 3)\nprint(kata[4])',hints:['Tulis nomor di bawah tiap huruf, mulai dari 0','<code>"4"</code> itu teks. Dikali 3 jadinya diulang','Huruf terakhir di <code>roti</code> itu nomor berapa? Nomor 4 ada gak?']},
+  {code:'a = "10"\nb = 5\nprint(a + "5")\nprint(int(a) + b)\nprint(str(b) + a)\nprint(a[1])',hints:['Tulis tipe <code>a</code> dan <code>b</code> di pinggir kertas','Di tiap baris, cek dulu: dua-duanya angka atau dua-duanya teks?','<code>a[1]</code> itu huruf kedua dari teks <code>10</code>']}]},
+
+{n:5,title:'Conditions',phase:'Phase A: Python basics',
+ ver:[
+  {label:'elif',code:'nilai = 85\nif nilai >= 50:\n    print("Lulus")\nelif nilai >= 80:\n    print("Bagus")',notes:[
+   ['85 disimpan dengan nama <code>nilai</code>','Habis ini ada dua syarat yang nunggu'],
+   ['85 lebih dari 50, syaratnya bener','Jadi Python masuk ke baris yang menjorok di bawahnya'],
+   ['<code>Lulus</code> ditulis, terus selesai','<code>elif</code> cuma dicek kalau yang di atasnya salah. 85 lebih dari 80 pun gak pernah dicek']]},
+  {label:'if',code:'nilai = 85\nif nilai >= 50:\n    print("Lulus")\nif nilai >= 80:\n    print("Bagus")',ask:['Sekarang apa yang muncul?','Baris 4 jadi <code>if</code> biasa. Tebak di kepala dulu'],notes:[
+   ['85 disimpan dengan nama <code>nilai</code>','Sama kayak tadi'],
+   ['85 lebih dari 50, syaratnya bener','Sama kayak tadi, Python masuk ke dalam'],
+   ['<code>Lulus</code> ditulis','Tapi kali ini belum selesai'],
+   ['<code>if</code> baru selalu dicek lagi','Dia gak peduli <code>if</code> yang di atas kejadian atau enggak'],
+   ['<code>Bagus</code> ikut ditulis','Dua <code>if</code> itu dua pertanyaan terpisah. <code>if</code> sama <code>elif</code> itu satu pertanyaan']]}],
+ sw:{l:4,btn:['Ganti jadi if','Balik ke elif'],pre:['',''],old:'elif',nw:'if',post:[' nilai >= 80:',' nilai >= 80:']},
+ ask:{q:'Apa output-nya?',r:0,opts:[
+  ['Lulus',['Syarat pertama udah bener','elif di bawahnya jadi gak dicek'],''],
+  ['Bagus',['85 memang lebih dari 80','Tapi syarat mana yang dicek duluan?'],'Python gak nyari syarat yang paling cocok. Dia ngecek dari atas, dan ngambil yang pertama bener.'],
+  ['Lulus, lalu Bagus',['Dua syaratnya memang bener','elif masih dicek gak kalau if-nya udah bener?'],'Dalam satu rangkaian if dan elif, cuma satu cabang yang jalan. Begitu ada yang bener, sisanya dilewatin.'],
+  ['Error',['Tulisannya valid semua','Coba cek syaratnya dari atas'],'Gak harus ada else. if dan elif tanpa else itu boleh.']]},
+ points:[
+  ['Dicek dari atas, yang pertama bener yang jalan','Sisanya dilewatin. <code>else</code> itu cadangan: jalan kalau semua syarat di atasnya salah.'],
+  ['<code>if</code> baru berarti pertanyaan baru','Dua <code>if</code> dicek dua-duanya. Kalau pilihannya cuma boleh satu, pakai <code>elif</code>.'],
+  ['Syarat itu hasilnya <code>True</code> atau <code>False</code>','<code>==</code> nanya sama atau enggak, <code>!=</code> nanya beda atau enggak. Satu <code>=</code> itu nyimpen, bukan nanya.'],
+  ['Gabungin syarat pakai <code>and</code>, <code>or</code>, <code>not</code>','<code>and</code> butuh dua-duanya bener. <code>or</code> cukup salah satu. <code>not</code> ngebalik.']],
+ quiz:{q:'Apa output-nya?',code:'umur = 15\nkartu = True\nif umur >= 17 or kartu:\n    print("Masuk")\nelse:\n    print("Tunggu")',r:0,opts:[
+  ['Masuk',['Umurnya kurang, tapi kartu isinya True','or cukup salah satu yang bener'],''],
+  ['Tunggu',['Itu bener kalau pakai and','or butuh berapa yang bener?'],''],
+  ['Masuk, lalu Tunggu',['if dan else gak pernah jalan bareng','Syaratnya bener atau salah?'],''],
+  ['Gak ada',['Kalau ada else, pasti salah satu jalan','Syaratnya bener atau salah?'],'']]},
+ susun:[
+  {out:'Dingin',lines:['suhu = 15','if suhu < 20:','    print("Dingin")','else:','    print("Panas")'],extra:['if suhu > 20:'],hints:['Isi <code>suhu</code> dulu, baru ditanya','Ada dua syarat yang mirip. 15 masuk ke yang mana?']},
+  {out:'Nabung',lines:['saldo = 5','if saldo >= 10:','    print("Beli")','else:','    print("Nabung")'],extra:['if saldo <= 10:'],hints:['Isi <code>saldo</code> dulu, baru ditanya','Ada dua syarat yang mirip. Mana yang bikin 5 masuk ke <code>else</code>?']}],
+ ubah:[
+  {inp:['65'],tes:[[['90'],'A'],[['80'],'A'],[['60'],'B'],[['30'],'C']],task:['Tambahin <code>B</code> buat nilai 60 sampai 79','Nilai 80 ke atas tetap A, di bawah 60 tetap C. Nanti dicoba pakai beberapa nilai'],code:'nilai = int(input("Nilai? "))\nif nilai >= 80:\n    print("A")\nelse:\n    print("C")',sol:'nilai = int(input("Nilai? "))\nif nilai >= 80:\n    print("A")\nelif nilai >= 60:\n    print("B")\nelse:\n    print("C")',out:'B',
+   hints:['B ada di antara A dan C. Cabangnya ditaruh di mana?','Pakai <code>elif</code>, sebelum <code>else</code>','Bentuknya: <code>elif umur >= 13:</code> lalu baris yang menjorok']},
+  {inp:['10'],tes:[[['3'],'Gratis'],[['5'],'Murah'],[['13'],'Normal'],[['30'],'Normal']],task:['Tambahin <code>Murah</code> buat umur 5 sampai 12','Di bawah 5 tetap Gratis, 13 ke atas tetap Normal. Nanti dicoba pakai beberapa umur'],code:'umur = int(input("Umur? "))\nif umur < 5:\n    print("Gratis")\nelse:\n    print("Normal")',sol:'umur = int(input("Umur? "))\nif umur < 5:\n    print("Gratis")\nelif umur < 13:\n    print("Murah")\nelse:\n    print("Normal")',out:'Murah',
+   hints:['Murah ada di antara Gratis dan Normal. Cabangnya ditaruh di mana?','Pakai <code>elif</code>, sebelum <code>else</code>','Bentuknya: <code>elif nilai < 60:</code> lalu baris yang menjorok']}],
+ benerin:[
+  {inp:['90'],tes:[[['80'],'Bagus'],[['60'],'Lulus'],[['30'],'Ngulang']],task:['Nilai 90 harusnya Bagus, tapi keluarnya Lulus','Bagus itu 80 ke atas, Lulus 50 sampai 79'],code:'nilai = int(input("Nilai? "))\nif nilai >= 50:\n    print("Lulus")\nelif nilai >= 80:\n    print("Bagus")\nelse:\n    print("Ngulang")',sol:'nilai = int(input("Nilai? "))\nif nilai >= 80:\n    print("Bagus")\nelif nilai >= 50:\n    print("Lulus")\nelse:\n    print("Ngulang")',out:'Bagus',
+   hints:['90 berhenti di cabang mana?','Syarat yang paling ketat harus dicek duluan','Tuker dua cabangnya, sekalian sama isinya']},
+  {inp:['250'],tes:[[['200'],'25'],[['120'],'10'],[['40'],'0']],task:['Belanja 250 harusnya diskon 25, tapi keluarnya 10','Diskon 25 buat 200 ke atas, 10 buat 100 sampai 199'],code:'belanja = int(input("Belanja? "))\nif belanja >= 100:\n    print(10)\nelif belanja >= 200:\n    print(25)\nelse:\n    print(0)',sol:'belanja = int(input("Belanja? "))\nif belanja >= 200:\n    print(25)\nelif belanja >= 100:\n    print(10)\nelse:\n    print(0)',out:'25',
+   hints:['250 berhenti di cabang mana?','Syarat yang paling ketat harus dicek duluan','Tuker dua cabangnya, sekalian sama isinya']}],
+ bikin:[
+  {inp:['7'],tes:[[['4'],'Genap'],[['0'],'Genap'],[['13'],'Ganjil']],must:['if'],task:['Tanya satu angka, terus print <code>Genap</code> atau <code>Ganjil</code>','Kalau diketik 7, output-nya Ganjil. Nanti dicoba pakai beberapa angka'],code:'',sol:'n = int(input("Angka? "))\nif n % 2 == 0:\n    print("Genap")\nelse:\n    print("Ganjil")',out:'Ganjil',
+   hints:['Angka genap dibagi 2 sisanya berapa?','Baris pertama nanya angka, lewat <code>int()</code>. Habis itu <code>if</code> dan <code>else</code>','Contoh ngecek kelipatan 5: <code>if n % 5 == 0:</code>']},
+  {inp:['12'],tes:[[['9'],'Buka'],[['17'],'Buka'],[['18'],'Tutup'],[['8'],'Tutup']],must:['if'],task:['Tanya jam sekarang, terus print <code>Buka</code> kalau jam 9 sampai 17, selain itu <code>Tutup</code>','Kalau diketik 12, output-nya Buka. Nanti dicoba pakai beberapa jam'],code:'',sol:'jam = int(input("Jam? "))\nif jam >= 9 and jam <= 17:\n    print("Buka")\nelse:\n    print("Tutup")',out:'Buka',
+   hints:['Syarat buat Buka ada dua. Harus bener dua-duanya, atau cukup salah satu?','Baris pertama nanya jam, lewat <code>int()</code>. Habis itu <code>if</code> dan <code>else</code>','Contoh dua syarat: <code>if n > 0 and n < 10:</code>']}],
+ kertas:[
+  {code:'x = 7\nif x > 5:\n    print("A")\nif x > 6:\n    print("B")\nelif x > 3:\n    print("C")\nelse:\n    print("D")\nprint(x > 5 and x < 7)',hints:['Kasih garis di kiri kode: mana yang satu rangkaian, mana yang pertanyaan baru?','Baris 2 dan baris 4 itu dua pertanyaan terpisah','Baris 10 nge-print hasil syaratnya: <code>True</code> atau <code>False</code>. 7 kurang dari 7 gak?']},
+  {code:'a = 4\nb = 9\nif a > b or b == 9:\n    print("Satu")\n    a = 10\nif not a > b:\n    print("Dua")\nelse:\n    print("Tiga")\nprint(a)',hints:['Tulis isi <code>a</code> dan <code>b</code>. Coret kalau ketimpa','Waktu baris 6 dicek, isi <code>a</code> udah berubah belum?','<code>a > b</code> sekarang bener, terus dibalik sama <code>not</code>']}]},
+
+{n:6,title:'Functions',phase:'Phase B: Functions',
+ ver:[
+  {label:'sapa',code:'def sapa(nama):\n    print("Halo " + nama)\n\nsapa\nprint("Selesai")',notes:[
+   ['Python kenalan sama <code>sapa</code>','Isinya disimpan dulu, belum dijalanin'],
+   ['Cuma nyebut nama fungsinya','Gak ada kurung, jadi gak dipanggil. Gak error juga, makanya susah ketauan'],
+   ['Yang muncul cuma <code>Selesai</code>','Baris 2 gak pernah jalan']]},
+  {label:'sapa("Ayu")',code:'def sapa(nama):\n    print("Halo " + nama)\n\nsapa("Ayu")\nprint("Selesai")',ask:['Sekarang apa yang muncul?','Baris 4 dikasih kurung dan nilai. Tebak di kepala dulu'],notes:[
+   ['Python kenalan sama <code>sapa</code>','Sama kayak tadi, isinya belum dijalanin'],
+   ['Dipanggil, jadi Python lompat ke sini','<code>"Ayu"</code> masuk ke <code>nama</code>. <code>nama</code> ini disebut parameter'],
+   ['Baru sekarang isinya jalan','<code>nama</code> isinya <code>"Ayu"</code>, jadi yang ditulis <code>Halo Ayu</code>'],
+   ['Fungsinya selesai, balik ke baris 4','Python lanjut dari tempat dia lompat tadi'],
+   ['Lanjut ke bawah kayak biasa','Mau nyapa orang lain? Tinggal panggil lagi']]}],
+ sw:{l:4,btn:['Panggil beneran','Balik ke namanya aja'],pre:['',''],old:'sapa',nw:'sapa("Ayu")',post:['','']},
+ ask:{q:'Apa output-nya?',r:3,opts:[
+  ['Halo, lalu Selesai',['Halo ditulis di dalam fungsi','Ada yang manggil fungsinya gak?'],'Isi fungsi cuma jalan kalau dipanggil. Manggil itu harus pakai kurung, dan di sini gak ada kurungnya.'],
+  ['Halo nama, lalu Selesai',['nama itu parameter, bukan teks','Lagian, fungsinya dipanggil gak?'],'Fungsinya gak pernah dipanggil, jadi baris 2 gak jalan sama sekali.'],
+  ['Error',['Nyebut nama fungsi tanpa kurung itu boleh','Cuma, jadinya ngapain?'],'Python gak protes. Dia cuma nyebut fungsinya, terus lanjut. Justru itu yang bikin susah ketauan.'],
+  ['Selesai',['def cuma nyimpen isinya','Tanpa kurung, gak ada yang dipanggil'],'']]},
+ points:[
+  ['<code>def</code> cuma bikin fungsinya','Isinya disimpan, belum jalan. Baru jalan waktu dipanggil.'],
+  ['Manggil fungsi selalu pakai kurung','<code>sapa("Ayu")</code> itu manggil. <code>sapa</code> doang cuma nyebut namanya, gak ngapa-ngapain.'],
+  ['Nilai di kurung masuk ke parameter','Urutannya sama: nilai pertama ke parameter pertama, kedua ke kedua. Jumlahnya juga harus pas.'],
+  ['Bikin sekali, panggil berkali-kali','Tiap panggilan boleh pakai nilai yang beda. Tapi <code>def</code> harus udah jalan sebelum dipanggil.']],
+ quiz:{q:'Apa output-nya?',code:'def hitung(a, b):\n    print(a - b)\n\nhitung(3, 10)',r:2,opts:[
+  ['7',['Itu 10 - 3','Nilai pertama masuk ke parameter yang mana?'],''],
+  ['a - b',['Gak ada kutipnya, jadi bukan teks','a dan b isinya apa?'],''],
+  ['-7',['3 masuk ke a, 10 masuk ke b','3 - 10 itu -7'],''],
+  ['Error',['Dua parameter, dua nilai, udah pas','Tinggal dimasukin sesuai urutan'],'']]},
+ susun:[
+  {out:'Halo Ayu\nHalo Budi',lines:['def sapa(nama):','    print("Halo " + nama)','sapa("Ayu")','sapa("Budi")'],extra:['sapa(Ayu)'],hints:['Fungsinya dibikin dulu atau dipanggil dulu?','Ada dua potongan yang mirip. Cek kutipnya']},
+  {out:'10\n14',lines:['def dobel(n):','    print(n * 2)','dobel(5)','dobel(7)'],extra:['dobel'],hints:['Fungsinya dibikin dulu atau dipanggil dulu?','Ada potongan yang nyebut nama fungsinya doang']}],
+ ubah:[
+  {task:['Tambahin parameter <code>jumlah</code> di <code>total</code>, biar yang di-print harga kali jumlah','Terus panggil buat harga 5 dan jumlah 3. Output-nya 15'],code:'def total(harga):\n    print(harga * 2)\n\ntotal(5)',sol:'def total(harga, jumlah):\n    print(harga * jumlah)\n\ntotal(5, 3)',out:'15',says:{'total(4, 2)':'8','total(10, 7)':'70'},no:['15'],
+   hints:['Ada tiga tempat yang berubah: baris 1, 2, dan 4','Parameter kedua dipisah koma','Dua parameter itu bentuknya <code>def luas(p, l):</code>']},
+  {task:['Tambahin parameter <code>potong</code> di <code>bayar</code>, biar yang di-print harga dikurangi potong','Terus panggil buat harga 50 dan potong 8. Output-nya 42'],code:'def bayar(harga):\n    print(harga - 5)\n\nbayar(50)',sol:'def bayar(harga, potong):\n    print(harga - potong)\n\nbayar(50, 8)',out:'42',says:{'bayar(20, 3)':'17','bayar(9, 9)':'0'},no:['42'],
+   hints:['Ada tiga tempat yang berubah: baris 1, 2, dan 4','Parameter kedua dipisah koma','Dua parameter itu bentuknya <code>def luas(p, l):</code>']}],
+ benerin:[
+  {task:['Harusnya output-nya 40, tapi malah error','Tiap barisnya udah bener. Yang salah tempatnya'],code:'kali10(4)\n\ndef kali10(n):\n    print(n * 10)',sol:'def kali10(n):\n    print(n * 10)\n\nkali10(4)',out:'40',says:{'kali10(7)':'70'},no:['40'],
+   hints:['Waktu baris 1 jalan, <code>kali10</code> udah ada belum?','Python jalan dari atas ke bawah, termasuk <code>def</code>','Bikin dulu, baru panggil']},
+  {task:['Harusnya ngitung luas 6 kali 4, jadi 24, tapi malah error','Fungsinya udah bener. Cek cara manggilnya'],code:'def luas(p, l):\n    print(p * l)\n\nluas(6)',sol:'def luas(p, l):\n    print(p * l)\n\nluas(6, 4)',out:'24',says:{'luas(3, 5)':'15'},no:['24'],
+   hints:['<code>luas</code> butuh berapa nilai? Yang dikirim berapa?','<code>l</code> belum kebagian nilai','Dua parameter, dua nilai: <code>tambah(1, 2)</code>']}],
+ bikin:[
+  {task:['Tulis fungsi <code>kuadrat(n)</code> yang nge-print n kali n, terus panggil buat 5','Output-nya 25'],code:'',sol:'def kuadrat(n):\n    print(n * n)\n\nkuadrat(5)',out:'25',says:{'kuadrat(4)':'16','kuadrat(0)':'0'},no:['25'],
+   hints:['Kata pertama buat bikin fungsi apa?','Baris 1 diakhiri titik dua, baris 2 menjorok 4 spasi. Yang manggil mepet kiri lagi','Contoh fungsi lain: <code>def dobel(n):</code> lalu <code>print(n * 2)</code>']},
+  {task:['Tulis fungsi <code>selisih(a, b)</code> yang nge-print a dikurangi b, terus panggil buat 10 dan 4','Output-nya 6'],code:'',sol:'def selisih(a, b):\n    print(a - b)\n\nselisih(10, 4)',out:'6',says:{'selisih(9, 2)':'7','selisih(1, 5)':'-4'},no:['6'],
+   hints:['Kata pertama buat bikin fungsi apa?','Baris 1 diakhiri titik dua, baris 2 menjorok 4 spasi. Yang manggil mepet kiri lagi','Contoh fungsi lain: <code>def kali(a, b):</code> lalu <code>print(a * b)</code>']}],
+ kertas:[
+  {code:'def f(a, b):\n    print(a + b)\n\nx = 3\nf(x, 2)\nx = 10\nf(2, x)\nprint(x)',hints:['Baris 1 dan 2 gak ngapa-ngapain sebelum dipanggil','Tiap panggilan, tulis dulu isi <code>a</code> dan <code>b</code>','Waktu baris 7 jalan, isi <code>x</code> udah 10']},
+  {code:'def g(n):\n    print(n)\n    print(n * 2)\n\nprint("Mulai")\ng(4)\ng\ng(1)',hints:['Baris mana yang jalan pertama kali dan nulis ke output?','Satu panggilan <code>g</code> nulis dua baris','Baris 7 gak pakai kurung. Itu manggil gak?']}]},
+
+{n:7,title:'return vs print',phase:'Phase B: Functions',
+ ver:[
+  {label:'print',code:'def tambah(a, b):\n    print(a + b)\n\ntotal = tambah(2, 3)\nprint(total)',ask:['Berapa kali 5 bakal muncul?','Tebak di kepala dulu, baru jalanin'],notes:[
+   ['Python kenalan sama <code>tambah</code>','Isinya belum dijalanin'],
+   ['2 masuk ke <code>a</code>, 3 masuk ke <code>b</code>','Python lompat ke sini karena dipanggil baris 4'],
+   ['<code>print</code> nulis 5 ke output','Gak ada yang dikirim balik ke baris 4'],
+   ['Yang balik ke baris 4 itu <code>None</code>','Soalnya fungsinya gak punya <code>return</code>'],
+   ['<code>None</code> ikut muncul di output','Soalnya itu isi <code>total</code>']]},
+  {label:'return',code:'def tambah(a, b):\n    return a + b\n\ntotal = tambah(2, 3)\nprint(total)',ask:['Berapa kali 5 bakal muncul?','Tebak di kepala dulu, baru jalanin'],notes:[
+   ['Python kenalan sama <code>tambah</code>','Sama kayak tadi, isinya belum dijalanin'],
+   ['2 masuk ke <code>a</code>, 3 masuk ke <code>b</code>','Baris 4 nunggu hasilnya'],
+   ['<code>return</code> nyiapin 5 buat dikirim balik','Output-nya masih kosong'],
+   ['5 sampai di baris 4','Sekarang disimpan di <code>total</code>'],
+   ['Output-nya cuma satu angka','<code>print</code> buat dilihat orang, <code>return</code> buat dipakai program']]}],
+ sw:{l:2,btn:['Ganti jadi return','Bandingin sama print'],pre:['    ','    '],old:'print',nw:'return',post:['(a + b)',' a + b']},
+ ask:{q:'Apa output-nya?',r:2,opts:[
+  ['5',['Baris 5 juga nulis ke output','Isi total itu apa?'],'Ada dua print yang jalan: satu di dalam fungsi, satu di baris 5.'],
+  ['5, lalu 5',['5 memang muncul sekali','Baris mana yang ngirim 5 balik ke total?'],'5 cuma ditulis ke output. Yang disimpan di total itu yang di-return, dan fungsinya gak punya return.'],
+  ['5, lalu None',['Jalanin per baris','Liat None-nya datang dari mana'],''],
+  ['Error',['Semua barisnya valid','Fungsi tanpa return ngasih balik apa?'],'Fungsi tanpa return gak bikin error. Python ngasih balik None.']]},
+ points:[
+  ['<code>print</code> nulis ke output','Cuma buat dilihat orang. Bagian program lain gak bisa makai nilainya.'],
+  ['<code>return</code> ngirim nilai ke yang manggil','Nilainya bisa disimpan, dihitung lagi, atau di-print belakangan.'],
+  ['Tanpa <code>return</code>, yang balik itu <code>None</code>','<code>None</code> artinya gak ada nilai. Kalau dihitung, misalnya <code>None + 1</code>, langsung error.']],
+ quiz:{q:'Di akhir, x isinya apa?',code:'def sapa():\n    print("Halo")\n\nx = sapa()',r:1,opts:[
+  ['Halo',['Halo muncul di output','Tapi ada yang ngirim dia balik gak?'],''],
+  ['None',['sapa cuma nulis ke output','Tanpa return, yang balik None'],''],
+  ['Error',['Nyimpen hasil fungsi tanpa return itu boleh','Terus yang kesimpen apa?'],''],
+  ['x gak dibikin',['Baris 4 tetap nyimpen sesuatu ke x','Fungsi tanpa return ngasih balik apa?'],'']]},
+ susun:[
+  {out:'21',lines:['def kali(a, b):','    return a * b','hasil = kali(4, 5)','print(hasil + 1)'],extra:['    print(a * b)'],hints:['<code>hasil</code> mau ditambah 1. Fungsinya harus ngirim balik atau cuma nulis?','Fungsi harus dibikin dulu sebelum dipanggil']},
+  {out:'22',lines:['def tambah_dua(n):','    return n + 2','tinggi = tambah_dua(9)','print(tinggi * 2)'],extra:['    print(n + 2)'],hints:['<code>tinggi</code> masih mau dihitung lagi. Fungsinya harus ngirim balik atau cuma nulis?','Fungsi harus dibikin dulu sebelum dipanggil']}],
+ ubah:[
+  {task:['Ubah <code>luas</code> biar ngasih balik hasilnya','Terus print jumlah dari luas(3, 4) dan luas(2, 5). Output-nya cuma 22'],code:'def luas(p, l):\n    print(p * l)\n\nluas(3, 4)',sol:'def luas(p, l):\n    return p * l\n\nprint(luas(3, 4) + luas(2, 5))',out:'22',calls:{'luas(3, 4)':'12','luas(7, 2)':'14'},no:['22'],use:'luas',
+   hints:['Biar hasilnya bisa dijumlahin, <code>luas</code> harus print atau return?','Ganti baris 2 dulu, baru baris 4','Hasil dua fungsi bisa langsung dijumlah: <code>print(f(1) + f(2))</code>']},
+  {task:['Ubah <code>ongkir</code> biar ngasih balik hasilnya','Terus print jumlah dari ongkir(2) dan ongkir(5). Output-nya cuma 21'],code:'def ongkir(km):\n    print(km * 3)\n\nongkir(2)',sol:'def ongkir(km):\n    return km * 3\n\nprint(ongkir(2) + ongkir(5))',out:'21',calls:{'ongkir(2)':'6','ongkir(10)':'30'},no:['21'],use:'ongkir',
+   hints:['Biar hasilnya bisa dijumlahin, <code>ongkir</code> harus print atau return?','Ganti baris 2 dulu, baru baris 4','Hasil dua fungsi bisa langsung dijumlah: <code>print(f(1) + f(2))</code>']}],
+ benerin:[
+  {task:['Harusnya output-nya 9, tapi malah error','Satu baris aja yang perlu ditambah'],code:'def dobel(n):\n    hasil = n * 2\n\ntotal = dobel(4) + 1\nprint(total)',sol:'def dobel(n):\n    hasil = n * 2\n    return hasil\n\ntotal = dobel(4) + 1\nprint(total)',out:'9',calls:{'dobel(4)':'8','dobel(10)':'20'},
+   hints:['Error-nya nyebut <code>NoneType</code>. Siapa yang ngasih <code>None</code>?','Baris 2 udah ngitung. Hasilnya dikirim balik gak?','Habis ngitung, kirim balik: <code>return hasil</code>']},
+  {task:['Harusnya output-nya cuma 34, tapi malah error','Satu baris aja yang perlu diganti'],code:'def bungkus(harga):\n    print(harga + 2)\n\ntotal = bungkus(10) + bungkus(20)\nprint(total)',sol:'def bungkus(harga):\n    return harga + 2\n\ntotal = bungkus(10) + bungkus(20)\nprint(total)',out:'34',calls:{'bungkus(10)':'12','bungkus(5)':'7'},
+   hints:['12 dan 22 sempat muncul. Tapi baris 4 dapetnya apa?','Liat baris 2: nilainya ditulis atau dikirim balik?','Ngirim balik nilai: <code>return n + 1</code>']}],
+ bikin:[
+  {task:['Tulis fungsi <code>kembalian(uang, harga)</code>','Fungsinya ngasih balik uang dikurangi harga, tanpa nulis apa pun ke output'],code:'',sol:'def kembalian(uang, harga):\n    return uang - harga',calls:{'kembalian(50, 20)':'30','kembalian(10, 10)':'0','kembalian(5, 8)':'-3'},
+   hints:['Kata pertama buat bikin fungsi apa?','Baris 1 diakhiri titik dua, baris 2 menjorok 4 spasi','Bentuknya: <code>def nama(a, b):</code> lalu <code>return a + b</code>']},
+  {task:['Tulis fungsi <code>keliling(p, l)</code>','Fungsinya ngasih balik 2 kali (p + l), tanpa nulis apa pun ke output'],code:'',sol:'def keliling(p, l):\n    return 2 * (p + l)',calls:{'keliling(3, 4)':'14','keliling(1, 1)':'4','keliling(10, 0)':'20'},
+   hints:['Kata pertama buat bikin fungsi apa?','Baris 1 diakhiri titik dua, baris 2 menjorok 4 spasi','Bentuknya: <code>def nama(a, b):</code> lalu <code>return a + b</code>']}],
+ kertas:[
+  {code:'def f(x):\n    print(x)\n    return x + 1\n\ny = f(2)\nprint(y)\nprint(f(y))',hints:['Fungsi ini nulis dan ngirim balik. Mana yang mana?','<code>f</code> dipanggil dua kali: di baris 5 dan baris 7','Di baris 7, <code>f(y)</code> jalan dulu sampai selesai, baru hasilnya di-print']},
+  {code:'def g(x):\n    return x * 2\n    print(x)\n\ndef h(x):\n    print(x * 2)\n\nprint(g(3))\nprint(h(3))',hints:['Habis <code>return</code>, fungsinya masih lanjut gak?','<code>h</code> punya <code>return</code> gak? Yang di-print baris 9 apa?','Baris 3 gak pernah jalan']}]},
+
+{n:8,title:'Scope',phase:'Phase B: Functions',
+ ver:[
+  {label:'x = 5',code:'x = 10\n\ndef coba():\n    x = 5\n    print(x)\n\ncoba()\nprint(x)',notes:[
+   ['<code>x</code> di luar fungsi isinya 10','Liat kotak "Kode utama"'],
+   ['Python kenalan sama <code>coba</code>','Isinya belum dijalanin'],
+   ['Dipanggil, jadi dapet kotak variabel sendiri','Kotaknya masih kosong, soalnya gak ada parameter'],
+   ['Bikin <code>x</code> baru di kotak <code>coba</code>','Namanya sama, tapi <code>x</code> yang di luar tetap 10'],
+   ['<code>print</code> nyari <code>x</code> di dalam dulu','Ketemu, isinya 5'],
+   ['Fungsinya selesai, kotaknya dibuang','<code>x</code> yang isinya 5 ikut ilang'],
+   ['<code>x</code> yang di luar masih 10','Dari tadi gak ada yang nyentuh dia']]},
+  {label:'y = 5',code:'x = 10\n\ndef coba():\n    y = 5\n    print(x)\n\ncoba()\nprint(x)',ask:['Sekarang apa yang muncul?','Di dalam fungsi udah gak ada <code>x</code>. Tebak di kepala dulu'],notes:[
+   ['<code>x</code> di luar fungsi isinya 10','Sama kayak tadi'],
+   ['Python kenalan sama <code>coba</code>','Sama kayak tadi'],
+   ['Dipanggil, dapet kotak variabel sendiri','Masih kosong'],
+   ['Yang dibikin di dalam sekarang <code>y</code>','Jadi di kotak <code>coba</code> gak ada <code>x</code>'],
+   ['<code>x</code> gak ada di dalam, jadi dicari ke luar','Ketemu di kode utama, isinya 10'],
+   ['Fungsinya selesai, <code>y</code> ikut dibuang','Dari luar, <code>y</code> gak bisa dipakai'],
+   ['<code>x</code> yang di luar masih 10','Baca dari dalam boleh, dan gak ngubah apa-apa']]}],
+ sw:{l:4,btn:['Ganti jadi y','Balik ke x'],pre:['    ','    '],old:'x',nw:'y',post:[' = 5',' = 5']},
+ ask:{q:'Apa output-nya?',r:1,opts:[
+  ['5, lalu 5',['x di dalam memang jadi 5','x yang di luar ikut berubah gak?'],'Fungsi punya kotak variabel sendiri. x = 5 bikin x baru di dalam, yang di luar gak kesentuh.'],
+  ['5, lalu 10',['x di dalam dan x di luar itu dua variabel','Namanya aja yang sama'],''],
+  ['10, lalu 10',['Di dalam fungsi ada x = 5','print(x) di dalam nyari x di mana dulu?'],'Python nyari di dalam fungsi dulu. Di situ ada x yang isinya 5, jadi yang itu yang dipakai.'],
+  ['Error',['Nama yang sama di dalam dan di luar itu boleh','Berarti ada berapa x?'],'Boleh kok namanya sama. Python nganggep itu dua variabel yang beda.']]},
+ points:[
+  ['Tiap panggilan punya kotak variabel sendiri','Parameter dan variabel yang dibikin di dalam cuma ada di situ. Begitu fungsinya selesai, ilang.'],
+  ['Nyarinya dari dalam dulu, baru ke luar','Kalau di dalam ada, itu yang dipakai. Kalau gak ada, Python nyari di kode utama.'],
+  ['Ngisi variabel di dalam gak ngubah yang di luar','Walaupun namanya sama persis. Istilahnya: yang di dalam <code>local</code>, yang di luar <code>global</code>.'],
+  ['Mau ngubah yang di luar? <code>return</code>, terus simpan','<code>skor = tambah(skor)</code>. Hasilnya dikirim balik, terus disimpan lagi di luar.']],
+ quiz:{q:'Apa output-nya?',code:'def naik(a):\n    a = a + 1\n    return a\n\na = 5\nnaik(a)\nprint(a)',r:0,opts:[
+  ['5',['naik ngirim balik 6, tapi gak ada yang nyimpen','a yang di luar gak kesentuh'],''],
+  ['6',['6 memang dikirim balik','Baris 6 nyimpen hasilnya gak?'],''],
+  ['None',['Yang di-print itu a, bukan hasil fungsinya','a yang di luar isinya apa?'],''],
+  ['Error',['Semua barisnya valid','Hasil fungsi boleh gak disimpan'],'']]},
+ susun:[
+  {out:'15',lines:['poin = 10','def bonus(poin):','    return poin + 5','poin = bonus(poin)','print(poin)'],extra:['bonus(poin)'],hints:['<code>poin</code> yang di luar berubahnya di baris mana?','Ada potongan yang manggil doang, tapi hasilnya gak disimpan']},
+  {out:'30',lines:['uang = 50','def belanja(uang):','    return uang - 20','uang = belanja(uang)','print(uang)'],extra:['belanja(uang)'],hints:['<code>uang</code> yang di luar berubahnya di baris mana?','Ada potongan yang manggil doang, tapi hasilnya gak disimpan']}],
+ ubah:[
+  {task:['Harusnya <code>skor</code> di luar ikut naik jadi 10, tapi masih 0','Bikin <code>menang</code> ngasih balik hasilnya, terus simpan di luar'],code:'skor = 0\n\ndef menang(skor):\n    skor = skor + 10\n\nmenang(skor)\nprint(skor)',sol:'skor = 0\n\ndef menang(skor):\n    skor = skor + 10\n    return skor\n\nskor = menang(skor)\nprint(skor)',out:'10',calls:{'menang(0)':'10','menang(25)':'35'},vars:{skor:'10'},
+   hints:['<code>skor</code> di baris 4 itu yang di dalam atau yang di luar?','Dua hal yang kurang: <code>return</code> di dalam, dan <code>=</code> di baris yang manggil','Bentuknya: <code>nilai = tambah(nilai)</code>']},
+  {task:['Harusnya <code>suhu</code> di luar ikut turun jadi 26, tapi masih 30','Bikin <code>dinginin</code> ngasih balik hasilnya, terus simpan di luar'],code:'suhu = 30\n\ndef dinginin(suhu):\n    suhu = suhu - 4\n\ndinginin(suhu)\nprint(suhu)',sol:'suhu = 30\n\ndef dinginin(suhu):\n    suhu = suhu - 4\n    return suhu\n\nsuhu = dinginin(suhu)\nprint(suhu)',out:'26',calls:{'dinginin(30)':'26','dinginin(10)':'6'},vars:{suhu:'26'},no:['26'],
+   hints:['<code>suhu</code> di baris 4 itu yang di dalam atau yang di luar?','Dua hal yang kurang: <code>return</code> di dalam, dan <code>=</code> di baris yang manggil','Bentuknya: <code>nilai = tambah(nilai)</code>']}],
+ benerin:[
+  {task:['Harusnya output-nya 20, tapi malah error','<code>luas</code> udah dihitung, kok dibilang gak dikenal?'],code:'def hitung(p, l):\n    luas = p * l\n\nhitung(4, 5)\nprint(luas)',sol:'def hitung(p, l):\n    luas = p * l\n    return luas\n\nluas = hitung(4, 5)\nprint(luas)',out:'20',calls:{'hitung(4, 5)':'20','hitung(2, 3)':'6'},no:['20'],
+   hints:['<code>luas</code> dibikinnya di kotak yang mana?','Begitu fungsinya selesai, <code>luas</code> ikut ilang. Hasilnya harus dikirim balik','<code>return</code> di dalam, terus di luar disimpan: <code>x = f(1)</code>']},
+  {task:['Harusnya output-nya 70, tapi malah error','Kirim <code>total</code> ke <code>bayar</code> sebagai parameter pertama'],code:'total = 100\n\ndef bayar(harga):\n    total = total - harga\n    return total\n\nprint(bayar(30))',sol:'total = 100\n\ndef bayar(total, harga):\n    total = total - harga\n    return total\n\nprint(bayar(total, 30))',out:'70',calls:{'bayar(100, 30)':'70','bayar(50, 5)':'45'},no:['70'],
+   hints:['Baris 4 bikin <code>total</code> di dalam. Waktu sisi kanannya dihitung, isinya udah ada belum?','Fungsinya butuh dua nilai: <code>total</code> dan <code>harga</code>','Dua parameter: <code>def f(a, b):</code>, manggilnya <code>f(1, 2)</code>']}],
+ bikin:[
+  {task:['Tulis fungsi <code>naik(level)</code> yang ngasih balik level tambah 1. Di luar, simpan 3 di <code>level</code>, naikin dua kali lewat fungsi itu, terus print','Output-nya 5'],code:'',sol:'def naik(level):\n    return level + 1\n\nlevel = 3\nlevel = naik(level)\nlevel = naik(level)\nprint(level)',out:'5',calls:{'naik(3)':'4','naik(10)':'11'},vars:{level:'5'},no:['5'],use:'naik',
+   hints:['Bikin fungsinya dulu, baru kode di luarnya','Tiap kali manggil, hasilnya disimpan lagi ke <code>level</code>','Bentuknya: <code>uang = potong(uang)</code>']},
+  {task:['Tulis fungsi <code>isi(air)</code> yang ngasih balik air tambah 25. Di luar, simpan 10 di <code>air</code>, isi dua kali lewat fungsi itu, terus print','Output-nya 60'],code:'',sol:'def isi(air):\n    return air + 25\n\nair = 10\nair = isi(air)\nair = isi(air)\nprint(air)',out:'60',calls:{'isi(10)':'35','isi(0)':'25'},vars:{air:'60'},no:['60'],use:'isi',
+   hints:['Bikin fungsinya dulu, baru kode di luarnya','Tiap kali manggil, hasilnya disimpan lagi ke <code>air</code>','Bentuknya: <code>uang = potong(uang)</code>']}],
+ kertas:[
+  {code:'x = 1\n\ndef f(x):\n    x = x + 1\n    print(x)\n    return x * 2\n\ny = f(5)\nprint(x)\nprint(y)',hints:['Gambar dua kotak: kode utama dan <code>f</code>. Tulis <code>x</code> di masing-masing','Waktu <code>f(5)</code> jalan, <code>x</code> di dalam mulai dari berapa?','Habis <code>f</code> selesai, <code>x</code> di kode utama masih 1']},
+  {code:'a = 2\nb = 3\n\ndef g(a):\n    b = a * 10\n    return b\n\nprint(g(b))\nprint(a)\nprint(b)',hints:['Gambar dua kotak: kode utama dan <code>g</code>. Tulis <code>a</code> dan <code>b</code> di masing-masing','Yang dikirim ke <code>g</code> itu isi <code>b</code>, dan masuknya ke <code>a</code>','Baris 5 ngisi <code>b</code> yang di dalam. Yang di luar gimana?']}]},
+
+{n:9,title:'Small functions',phase:'Phase B: Functions',
+ ver:[
+  {label:'dobel(a) + b',code:'def dobel(n):\n    return n * 2\n\ndef paket(a, b):\n    return dobel(a) + b\n\nprint(paket(3, 4))',notes:[
+   ['Python kenalan sama <code>dobel</code>','Tugasnya satu: ngali 2'],
+   ['Python kenalan sama <code>paket</code>','Di dalamnya ada yang manggil <code>dobel</code>'],
+   ['Masuk ke <code>paket</code> dulu','3 masuk ke <code>a</code>, 4 masuk ke <code>b</code>'],
+   ['<code>paket</code> butuh <code>dobel(a)</code>, jadi masuk lagi','Yang dikirim cuma isi <code>a</code>, yaitu 3. <code>paket</code> nunggu'],
+   ['<code>dobel</code> ngirim balik 6','Ngirimnya ke <code>paket</code>, bukan ke output'],
+   ['6 + 4 jadi 10, dikirim balik','<code>paket</code> baru bisa lanjut setelah <code>dobel</code> selesai'],
+   ['Baru sekarang ada yang ditulis','Fungsi kecilnya selesai duluan, yang manggil belakangan']]},
+  {label:'dobel(a + b)',code:'def dobel(n):\n    return n * 2\n\ndef paket(a, b):\n    return dobel(a + b)\n\nprint(paket(3, 4))',ask:['Sekarang output-nya berapa?','Liat apa aja yang ada di dalam kurung <code>dobel</code>'],notes:[
+   ['Python kenalan sama <code>dobel</code>','Sama kayak tadi'],
+   ['Python kenalan sama <code>paket</code>','Sekarang <code>b</code> ikut masuk ke kurung'],
+   ['Masuk ke <code>paket</code>','3 masuk ke <code>a</code>, 4 masuk ke <code>b</code>'],
+   ['Yang di dalam kurung dihitung dulu: 7','Baru 7 itu dikirim ke <code>dobel</code>'],
+   ['<code>dobel</code> ngirim balik 14','Fungsinya gak berubah, yang dikirim yang beda'],
+   ['<code>paket</code> tinggal nerusin 14','Gak ada lagi yang ditambahin'],
+   ['Output-nya 14','Beda letak kurung, beda hasil']]}],
+ sw:{l:5,btn:['Masukin b ke kurung','Keluarin lagi b-nya'],pre:['    return ','    return '],old:'dobel(a) + b',nw:'dobel(a + b)',post:['','']},
+ ask:{q:'Apa output-nya?',r:2,opts:[
+  ['14',['Itu kalau dua-duanya didobel','Yang ada di dalam kurung dobel apa aja?'],'Yang dikirim ke dobel cuma a. b baru ditambahin setelah dobel selesai.'],
+  ['7',['Itu 3 + 4','dobel(a) ngasih balik berapa?'],'a gak dipakai apa adanya. Dia lewat dobel dulu, jadi 6.'],
+  ['10',['dobel(3) ngasih balik 6','6 + 4 jadi 10'],''],
+  ['Error',['Fungsi boleh manggil fungsi lain','dobel udah dibikin sebelum dipakai?'],'Fungsi boleh manggil fungsi lain, asal yang dipanggil udah dibikin.']]},
+ points:[
+  ['Dikerjain dari yang paling dalam','Di <code>f(g(2))</code>, <code>g(2)</code> selesai dulu, hasilnya baru masuk ke <code>f</code>.'],
+  ['Yang manggil nunggu sampai yang dipanggil selesai','<code>paket</code> berhenti sebentar, <code>dobel</code> kerja, baru <code>paket</code> lanjut dari tempat tadi.'],
+  ['Satu fungsi, satu tugas','Fungsi kecil gampang dites sendiri. Kalau hasil akhirnya salah, kamu tau harus ngecek yang mana.'],
+  ['Bingung mulai dari mana? Cari bagian yang berulang','Kasih nama, jadiin fungsi, tes dulu. Baru pakai buat nyusun yang besar. Mission 1 isinya persis latihan ini, tapi pakai gambar.']],
+ quiz:{q:'Apa output-nya?',code:'def kotak(n):\n    return "#" * n\n\nprint(kotak(2) + "." + kotak(1))',r:1,opts:[
+  ['###.',['Titiknya ditaruh di antara dua panggilan','Tempelin dari kiri ke kanan'],''],
+  ['##.#',['kotak(2) jadi ##, kotak(1) jadi #','Titiknya nempel di tengah'],''],
+  ['2.1',['kotak gak ngasih balik angkanya','Teks # dikali 2 jadi apa?'],''],
+  ['Error',['Teks dikali angka itu boleh','Hasilnya teks juga, jadi bisa ditempel'],'']]},
+ susun:[
+  {out:'+----+',lines:['def garis(n):','    return "-" * n','def bingkai(n):','    return "+" + garis(n) + "+"','print(bingkai(4))'],extra:['    return "+" + garis + "+"'],hints:['Bagian yang berulang itu garisnya. Fungsi mana yang ngurus itu?','Ada dua potongan yang mirip. Mana yang beneran manggil <code>garis</code>?']},
+  {out:'<ooo>',lines:['def isi(n):','    return "o" * n','def sate(n):','    return "<" + isi(n) + ">"','print(sate(3))'],extra:['    return "<" + isi + ">"'],hints:['Bagian yang berulang itu isinya. Fungsi mana yang ngurus itu?','Ada dua potongan yang mirip. Mana yang beneran manggil <code>isi</code>?']}],
+ ubah:[
+  {task:['Tambahin fungsi <code>tutup(n)</code> yang ngasih balik <code>+</code>, garis sebanyak n, terus <code>+</code>','Pakai buat ngeprint baris atas dan bawah kotaknya'],code:'def tengah(n):\n    return "|" + "o" * n + "|"\n\nprint(tengah(3))',sol:'def tengah(n):\n    return "|" + "o" * n + "|"\n\ndef tutup(n):\n    return "+" + "-" * n + "+"\n\nprint(tutup(3))\nprint(tengah(3))\nprint(tutup(3))',out:'+---+\n|ooo|\n+---+',calls:{'tutup(3)':"'+---+'",'tutup(1)':"'+-+'"},use:'tutup',
+   hints:['Baris atas dan bawah sama persis. Cukup berapa fungsi?','<code>tutup</code> bentuknya mirip <code>tengah</code>, beda tandanya aja','Ngulang teks: <code>"=" * n</code>']},
+  {task:['Tambahin fungsi <code>ujung(n)</code> yang ngasih balik <code>*</code>, tanda <code>=</code> sebanyak n, terus <code>*</code>','Pakai buat ngeprint baris atas dan bawah papannya'],code:'def tengah(n):\n    return "[" + "." * n + "]"\n\nprint(tengah(4))',sol:'def tengah(n):\n    return "[" + "." * n + "]"\n\ndef ujung(n):\n    return "*" + "=" * n + "*"\n\nprint(ujung(4))\nprint(tengah(4))\nprint(ujung(4))',out:'*====*\n[....]\n*====*',calls:{'ujung(4)':"'*====*'",'ujung(1)':"'*=*'"},use:'ujung',
+   hints:['Baris atas dan bawah sama persis. Cukup berapa fungsi?','<code>ujung</code> bentuknya mirip <code>tengah</code>, beda tandanya aja','Ngulang teks: <code>"o" * n</code>']}],
+ benerin:[
+  {task:['Diskon 10 berlaku buat tiap barang, jadi 3 barang harga 50 harusnya 120, tapi keluarnya 140','<code>diskon</code> udah bener. Cek cara <code>bayar</code> makainya'],code:'def diskon(harga):\n    return harga - 10\n\ndef bayar(harga, jumlah):\n    return diskon(harga * jumlah)\n\nprint(bayar(50, 3))',sol:'def diskon(harga):\n    return harga - 10\n\ndef bayar(harga, jumlah):\n    return diskon(harga) * jumlah\n\nprint(bayar(50, 3))',out:'120',calls:{'bayar(50, 3)':'120','bayar(20, 2)':'20','diskon(30)':'20'},no:['120'],
+   hints:['Sekarang diskonnya kepotong berapa kali?','Harga satu barang didiskon dulu, baru dikali jumlah','Kali di luar kurung: <code>f(a) * b</code>']},
+  {task:['<code>empat(n)</code> harusnya n kali 4 lewat <code>dobel</code> dua kali, tapi malah error','Harusnya output-nya 12'],code:'def dobel(n):\n    return n * 2\n\ndef empat(n):\n    return dobel(dobel)\n\nprint(empat(3))',sol:'def dobel(n):\n    return n * 2\n\ndef empat(n):\n    return dobel(dobel(n))\n\nprint(empat(3))',out:'12',calls:{'empat(3)':'12','empat(5)':'20'},no:['12'],
+   hints:['Yang dikirim ke <code>dobel</code> yang luar itu angka atau fungsinya?','<code>dobel</code> yang di dalam belum dikasih kurung dan nilai','Fungsi di dalam fungsi: <code>f(f(1))</code>']}],
+ bikin:[
+  {task:['Tulis <code>menit(jam)</code> yang ngasih balik jam kali 60. Terus tulis <code>lama(mulai, selesai)</code> yang ngasih balik selisih menitnya','<code>lama</code> wajib manggil <code>menit</code> dua kali. Contoh: lama(9, 11) itu 120'],code:'',sol:'def menit(jam):\n    return jam * 60\n\ndef lama(mulai, selesai):\n    return menit(selesai) - menit(mulai)',calls:{'menit(2)':'120','lama(9, 11)':'120','lama(1, 2)':'60'},use:'menit',
+   hints:['Mana yang lebih kecil dan bisa dites duluan?','Tulis <code>menit</code> dulu. Di <code>lama</code>, ubah dua-duanya jadi menit, baru dikurangi','Contoh gabungin dua panggilan: <code>return f(b) - f(a)</code>']},
+  {task:['Tulis <code>harga(kg)</code> yang ngasih balik kg kali 8. Terus tulis <code>dua(a, b)</code> yang ngasih balik total harga dua karung','<code>dua</code> wajib manggil <code>harga</code> dua kali. Contoh: dua(1, 2) itu 24'],code:'',sol:'def harga(kg):\n    return kg * 8\n\ndef dua(a, b):\n    return harga(a) + harga(b)',calls:{'harga(3)':'24','dua(1, 2)':'24','dua(5, 0)':'40'},use:'harga',
+   hints:['Mana yang lebih kecil dan bisa dites duluan?','Tulis <code>harga</code> dulu. Di <code>dua</code>, hitung harga tiap karung, baru dijumlahin','Contoh gabungin dua panggilan: <code>return f(a) + f(b)</code>']}],
+ kertas:[
+  {code:'def f(x):\n    return x + 1\n\ndef g(x):\n    return f(x) * 2\n\nprint(g(3))\nprint(f(g(1)))\nprint(g(f(0)))',hints:['Mulai dari kurung yang paling dalam','<code>g(3)</code>: hitung <code>f(3)</code> dulu, baru dikali 2','<code>g(1)</code> itu 4, terus 4 masuk ke <code>f</code>']},
+  {code:'def a(n):\n    print("a")\n    return n + 2\n\ndef b(n):\n    print("b")\n    return a(n) * 3\n\nprint(b(1))\nprint(a(0))',hints:['Waktu <code>b(1)</code> jalan, huruf apa yang ditulis duluan?','<code>a</code> dipanggil dari dalam <code>b</code>, jadi dia juga nulis ke output','Hasil <code>b(1)</code> baru di-print setelah dua huruf itu muncul']}]},
+
+{n:10,title:'while loops',phase:'Phase C: Loops',
+ ver:[
+  {label:'n > 0',code:'n = 2\nwhile n > 0:\n    print(n)\n    n = n - 1\nprint("Selesai")',notes:[
+   ['<code>n</code> mulai dari 2','Ini nilai awalnya'],
+   ['2 lebih dari 0, jadi masuk','<code>while</code> ngecek syarat dulu sebelum tiap putaran'],
+   ['Nulis 2','Putaran pertama'],
+   ['<code>n</code> turun jadi 1','Isi pengulangan habis, Python balik ke atas buat ngecek lagi'],
+   ['1 masih lebih dari 0, masuk lagi','Putaran kedua'],
+   ['Nulis 1','Kodenya sama, isi <code>n</code> yang beda'],
+   ['<code>n</code> turun jadi 0','Balik lagi ke atas'],
+   ['0 gak lebih dari 0, jadi berhenti','Isi pengulangannya dilewatin'],
+   ['Lanjut ke bawah pengulangan','Sekarang <code>n</code> isinya 0, bukan 1']]},
+  {label:'n >= 0',code:'n = 2\nwhile n >= 0:\n    print(n)\n    n = n - 1\nprint("Selesai")',ask:['Sekarang ada berapa putaran?','Bedanya cuma satu tanda. Tebak di kepala dulu'],notes:[
+   ['<code>n</code> mulai dari 2','Sama kayak tadi'],
+   ['2 lebih dari 0, jadi masuk','Putaran pertama'],
+   ['Nulis 2','Sama kayak tadi'],
+   ['<code>n</code> turun jadi 1','Balik ke atas'],
+   ['1 lebih dari 0, masuk lagi','Putaran kedua'],
+   ['Nulis 1','Sama kayak tadi'],
+   ['<code>n</code> turun jadi 0','Tadi berhentinya di sini'],
+   ['0 sama dengan 0, jadi masih masuk','<code>>=</code> artinya lebih dari atau sama dengan'],
+   ['Nulis 0','Kelebihan satu putaran dibanding tadi'],
+   ['<code>n</code> turun jadi -1','Balik ke atas'],
+   ['-1 kurang dari 0, baru berhenti','Isi pengulangannya dilewatin'],
+   ['Lanjut ke bawah','Satu tanda <code>=</code> nambah satu putaran. Ini salah yang paling sering di loop']]}],
+ sw:{l:2,btn:['Ganti jadi >=','Balik ke >'],pre:['while n ','while n '],old:'>',nw:'>=',post:[' 0:',' 0:']},
+ ask:{q:'Apa output-nya?',r:1,opts:[
+  ['2, 1, 0, Selesai',['Waktu n isinya 0, syaratnya dicek lagi','0 lebih dari 0 gak?'],'Waktu n jadi 0, syaratnya udah salah. Jadi 0 gak sempat di-print.'],
+  ['2, 1, Selesai',['Waktu n isinya 0, syaratnya salah','Jadi berhenti sebelum 0 di-print'],''],
+  ['2, Selesai',['Itu kalau pakai if','while balik lagi ke atas gak?'],'Itu cara kerja if. Kalau while, habis isinya selesai, Python balik ke atas dan ngecek lagi.'],
+  ['2 terus, gak berhenti',['Itu kejadian kalau n gak pernah berubah','Baris 4 ngapain?'],'Baris 4 ngurangin n tiap putaran, jadi lama lama syaratnya salah dan berhenti.']]},
+ points:[
+  ['Syaratnya dicek sebelum tiap putaran','Kalau bener, masuk. Kalau salah, lewat. Kalau dari awal udah salah, isinya gak pernah jalan.'],
+  ['Harus ada yang berubah di dalam','Kalau <code>n</code> gak pernah berubah, syaratnya bener terus dan programnya gak berhenti.'],
+  ['Ngumpulin hasil butuh wadah di luar','Siapin <code>total = 0</code> sebelum pengulangan, terus tiap putaran <code>total = total + n</code>. Kalau dikali, mulainya dari 1.'],
+  ['Bikin tabel kalau bingung','Satu kolom buat tiap variabel, satu baris buat tiap putaran. Namanya trace table, dan ini andalan di midterm.']],
+ quiz:{q:'Di akhir, n isinya berapa?',code:'n = 1\nwhile n < 10:\n    n = n * 3',r:3,opts:[
+  ['9',['Waktu n isinya 9, syaratnya dicek lagi','9 kurang dari 10 gak?'],''],
+  ['10',['n selalu dikali 3','1, 3, 9, terus berapa?'],''],
+  ['Gak berhenti',['n berubah tiap putaran','Ada saatnya n nyampe 10 atau lebih gak?'],''],
+  ['27',['9 masih kurang dari 10, jadi dikali sekali lagi','27 baru bikin syaratnya salah'],'']]},
+ susun:[
+  {out:'1\n2\n3',lines:['n = 1','while n <= 3:','    print(n)','    n = n + 1'],extra:['while n < 3:'],hints:['1 harus ditulis dulu sebelum <code>n</code> naik','Ada dua syarat yang mirip. Mana yang masih ngizinin 3 masuk?']},
+  {out:'10\n8\n6',lines:['n = 10','while n >= 6:','    print(n)','    n = n - 2'],extra:['while n > 6:'],hints:['10 harus ditulis dulu sebelum <code>n</code> turun','Ada dua syarat yang mirip. Mana yang masih ngizinin 6 masuk?']}],
+ ubah:[
+  {task:['Jangan print tiap angka. Jumlahin semuanya, terus print totalnya sekali aja di akhir','1 + 2 + 3 + 4 itu 10. Biarin Python yang ngitung'],code:'n = 1\nwhile n <= 4:\n    print(n)\n    n = n + 1',sol:'n = 1\ntotal = 0\nwhile n <= 4:\n    total = total + n\n    n = n + 1\nprint(total)',out:'10',must:['while'],no:['10'],
+   hints:['Butuh wadah buat nampung jumlahnya. Mulainya dari berapa?','Wadahnya disiapin sebelum <code>while</code>, ditambah di dalam, di-print di luar','Bentuknya: <code>total = total + n</code>']},
+  {task:['Jangan print tiap angka. Kaliin semuanya, terus print hasilnya sekali aja di akhir','2 x 3 x 4 itu 24. Biarin Python yang ngitung'],code:'n = 2\nwhile n <= 4:\n    print(n)\n    n = n + 1',sol:'n = 2\nhasil = 1\nwhile n <= 4:\n    hasil = hasil * n\n    n = n + 1\nprint(hasil)',out:'24',must:['while'],no:['24'],
+   hints:['Butuh wadah buat nampung hasilnya. Kalau mulai dari 0, dikali apa pun jadi berapa?','Wadahnya disiapin sebelum <code>while</code>, dikali di dalam, di-print di luar','Bentuknya: <code>hasil = hasil * n</code>']}],
+ benerin:[
+  {task:['Harusnya nulis 0 sampai 4, tapi gak berhenti','Semua barisnya udah ada. Cek tempatnya'],code:'air = 0\nwhile air < 5:\n    print(air)\nair = air + 1',sol:'air = 0\nwhile air < 5:\n    print(air)\n    air = air + 1',out:'0\n1\n2\n3\n4',must:['while'],
+   hints:['Baris mana yang bikin <code>air</code> naik? Dia ada di dalam pengulangan gak?','Yang ikut diulang cuma baris yang menjorok','Baris 4 perlu digeser 4 spasi']},
+  {task:['Harusnya 1 + 2 + 3 jadi 6, tapi keluarnya 3','Semua barisnya udah ada. Cek tempatnya'],code:'n = 1\nwhile n <= 3:\n    total = 0\n    total = total + n\n    n = n + 1\nprint(total)',sol:'n = 1\ntotal = 0\nwhile n <= 3:\n    total = total + n\n    n = n + 1\nprint(total)',out:'6',must:['while'],no:['6'],
+   hints:['Tiap putaran, isi <code>total</code> diapain dulu?','Baris 3 ikut diulang, jadi jumlahnya balik ke 0 terus','Wadah disiapin sekali aja, sebelum <code>while</code>']}],
+ bikin:[
+  {task:['Tulis fungsi <code>jumlah(n)</code> yang ngasih balik 1 + 2 + ... + n, pakai <code>while</code>','Contoh: jumlah(5) itu 15, jumlah(0) itu 0'],code:'',sol:'def jumlah(n):\n    total = 0\n    i = 1\n    while i <= n:\n        total = total + i\n        i = i + 1\n    return total',calls:{'jumlah(5)':'15','jumlah(1)':'1','jumlah(0)':'0','jumlah(10)':'55'},must:['while'],
+   hints:['Butuh dua variabel: satu buat jumlahnya, satu buat angka yang lagi dihitung','Siapin dua-duanya sebelum <code>while</code>. <code>return</code> ditaruh sejajar sama <code>while</code>','Isi pengulangannya dua baris: <code>total = total + i</code>, terus <code>i = i + 1</code>']},
+  {task:['Tulis fungsi <code>dobel(n)</code> yang ngasih balik angka 1 yang dikali 2 sebanyak n kali, pakai <code>while</code>','Contoh: dobel(3) itu 8, dobel(0) itu 1'],code:'',sol:'def dobel(n):\n    hasil = 1\n    i = 0\n    while i < n:\n        hasil = hasil * 2\n        i = i + 1\n    return hasil',calls:{'dobel(3)':'8','dobel(1)':'2','dobel(0)':'1','dobel(5)':'32'},must:['while'],
+   hints:['Butuh dua variabel: satu buat hasilnya, satu buat ngitung udah berapa putaran','Siapin dua-duanya sebelum <code>while</code>. <code>return</code> ditaruh sejajar sama <code>while</code>','Isi pengulangannya dua baris: <code>hasil = hasil * 2</code>, terus <code>i = i + 1</code>']}],
+ kertas:[
+  {code:'a = 1\nb = 10\nwhile a < b:\n    a = a * 2\n    b = b - 1\nprint(a)\nprint(b)',hints:['Bikin tabel dua kolom: a dan b. Satu baris buat tiap putaran','Syaratnya dicek lagi tiap habis baris 5, pakai isi yang baru','Habis putaran kedua: a isinya 4, b isinya 8']},
+  {code:'n = 5\nt = 0\nwhile n > 0:\n    if n % 2 == 1:\n        t = t + n\n    n = n - 1\n    print(t)',hints:['Bikin tabel dua kolom: n dan t. Satu baris buat tiap putaran','<code>t</code> cuma nambah waktu <code>n</code> ganjil','<code>print</code> ada di dalam pengulangan, jadi jalan di tiap putaran']}]},
+
+{n:11,title:'for loops',phase:'Phase C: Loops',
+ ver:[
+  {label:'range(1, 4)',code:'total = 0\nfor i in range(1, 4):\n    total = total + i\nprint(total)',notes:[
+   ['Siapin wadah, mulai dari 0','Ditaruh di luar pengulangan, jadi cuma sekali'],
+   ['<code>i</code> diisi 1','<code>range(1, 4)</code> isinya 1, 2, 3'],
+   ['0 + 1 jadi 1','Putaran pertama selesai'],
+   ['<code>i</code> diisi 2','Naiknya otomatis, gak perlu <code>i = i + 1</code>'],
+   ['1 + 2 jadi 3','Putaran kedua selesai'],
+   ['<code>i</code> diisi 3','Ini yang terakhir'],
+   ['3 + 3 jadi 6','Putaran ketiga selesai'],
+   ['Isi <code>range</code> udah habis','4 gak ikut. Angka kedua di <code>range</code> itu batas, bukan isinya'],
+   ['Output-nya 6','<code>print</code> di luar pengulangan, jadi nulisnya sekali']]},
+  {label:'range(1, 5)',code:'total = 0\nfor i in range(1, 5):\n    total = total + i\nprint(total)',ask:['Sekarang output-nya berapa?','Batasnya naik satu. Tebak di kepala dulu'],notes:[
+   ['Siapin wadah, mulai dari 0','Sama kayak tadi'],
+   ['<code>i</code> diisi 1','<code>range(1, 5)</code> isinya 1, 2, 3, 4'],
+   ['0 + 1 jadi 1','Sama kayak tadi'],
+   ['<code>i</code> diisi 2','Sama kayak tadi'],
+   ['1 + 2 jadi 3','Sama kayak tadi'],
+   ['<code>i</code> diisi 3','Tadi ini yang terakhir'],
+   ['3 + 3 jadi 6','Tadi berhentinya di sini'],
+   ['<code>i</code> diisi 4','Sekarang 4 ikut'],
+   ['6 + 4 jadi 10','Putaran keempat selesai'],
+   ['Isi <code>range</code> udah habis','5 gak ikut'],
+   ['Output-nya 10','Mau sampai 4, tulis batasnya 5. Mau sampai <code>n</code>, tulis <code>n + 1</code>']]}],
+ sw:{l:2,btn:['Naikin batasnya','Balikin batasnya'],pre:['for i in range(1, ','for i in range(1, '],old:'4',nw:'5',post:['):','):']},
+ ask:{q:'Apa output-nya?',r:0,opts:[
+  ['6',['range(1, 4) isinya 1, 2, 3','1 + 2 + 3 jadi 6'],''],
+  ['10',['Itu 1 + 2 + 3 + 4','4 ikut masuk gak?'],'4 itu batasnya, gak ikut. range(1, 4) isinya cuma 1, 2, 3.'],
+  ['3',['Itu isi i yang terakhir','total ketimpa, atau ditambah terus?'],'total gak ketimpa i. Tiap putaran, i ditambahin ke isi total yang lama.'],
+  ['1, 3, 6',['Itu isi total tiap putaran','print ada di dalam atau di luar pengulangan?'],'print gak menjorok, jadi dia di luar pengulangan dan cuma jalan sekali di akhir.']]},
+ points:[
+  ['Batas akhir <code>range</code> gak ikut','<code>range(1, 4)</code> isinya 1, 2, 3. <code>range(4)</code> mulai dari 0: 0, 1, 2, 3.'],
+  ['Angka ketiga itu lompatannya','<code>range(2, 9, 2)</code> isinya 2, 4, 6, 8. Kalau minus, jalannya mundur: <code>range(3, 0, -1)</code> isinya 3, 2, 1.'],
+  ['<code>for</code> kalau tau berapa kali, <code>while</code> kalau enggak','Di <code>for</code>, <code>i</code> ganti sendiri dan pasti berhenti. Di <code>while</code>, kamu yang ngurus.'],
+  ['Pola ngumpulin: siapin, ulangi, pakai','Wadahnya di atas pengulangan, ditambah di dalam, dipakai di bawah. Namanya accumulator.']],
+ quiz:{q:'Angka apa aja yang muncul?',code:'for i in range(3):\n    print(i)',r:2,opts:[
+  ['1, 2, 3',['Jumlah angkanya udah bener, tiga','Kalau cuma satu angka, mulainya dari berapa?'],''],
+  ['0, 1, 2, 3',['Mulainya udah bener','Batas akhirnya ikut gak?'],''],
+  ['0, 1, 2',['Mulai dari 0, berhenti sebelum 3','Jadi tetap tiga putaran'],''],
+  ['3',['range(3) itu deretan angka, bukan satu angka','Mulainya dari berapa?'],'']]},
+ susun:[
+  {out:'20',lines:['total = 0','for i in range(2, 9, 2):','    total = total + i','print(total)'],extra:['    total = i'],hints:['2 + 4 + 6 + 8. Wadahnya disiapin kapan?','Ada potongan yang nimpa <code>total</code>, bukan nambahin']},
+  {out:'24',lines:['hasil = 1','for i in range(2, 5):','    hasil = hasil * i','print(hasil)'],extra:['hasil = 0'],hints:['2 x 3 x 4. Wadahnya disiapin kapan?','Kalau mulai dari 0, dikali apa pun jadi berapa?']}],
+ ubah:[
+  {task:['Ganti <code>while</code> jadi <code>for</code>, output-nya tetap sama','Jadinya lebih pendek, soalnya <code>for</code> ngurus angkanya sendiri'],code:'n = 0\nwhile n < 4:\n    print(n)\n    n = n + 1',sol:'for n in range(4):\n    print(n)',out:'0\n1\n2\n3',must:['for'],
+   hints:['Angka pertamanya berapa? Yang terakhir berapa?','Baris 1 dan baris 4 gak perlu lagi','Bentuknya: <code>for i in range(10):</code>']},
+  {task:['Ganti <code>while</code> jadi <code>for</code>, output-nya tetap sama','Jadinya lebih pendek, soalnya <code>for</code> ngurus angkanya sendiri'],code:'n = 3\nwhile n < 7:\n    print(n)\n    n = n + 1',sol:'for n in range(3, 7):\n    print(n)',out:'3\n4\n5\n6',must:['for'],
+   hints:['Angka pertamanya berapa? Yang terakhir berapa?','Baris 1 dan baris 4 gak perlu lagi','Bentuknya: <code>for i in range(1, 10):</code>']}],
+ benerin:[
+  {task:['Harusnya 1 sampai 10 dijumlahin jadi 55, tapi keluarnya 45','Gak ada error. Bedanya pas 10'],code:'total = 0\nfor i in range(1, 10):\n    total = total + i\nprint(total)',sol:'total = 0\nfor i in range(1, 11):\n    total = total + i\nprint(total)',out:'55',must:['for'],no:['55'],
+   hints:['Angka terakhir yang masuk ke <code>i</code> berapa?','Batas akhir <code>range</code> gak ikut','Mau sampai 5, tulisnya <code>range(1, 6)</code>']},
+  {task:['<code>jumlah(4)</code> harusnya 10, tapi keluarnya 1','Hitungannya udah bener. Cek tempat <code>return</code>'],code:'def jumlah(n):\n    total = 0\n    for i in range(1, n + 1):\n        total = total + i\n        return total\n\nprint(jumlah(4))',sol:'def jumlah(n):\n    total = 0\n    for i in range(1, n + 1):\n        total = total + i\n    return total\n\nprint(jumlah(4))',out:'10',calls:{'jumlah(4)':'10','jumlah(6)':'21'},must:['for'],no:['10'],
+   hints:['Begitu ketemu <code>return</code>, fungsinya masih lanjut gak?','<code>return</code> sekarang ada di dalam pengulangan, jadi jalan di putaran pertama','Mundurin 4 spasi, biar sejajar sama <code>for</code>']}],
+ bikin:[
+  {task:['Tulis fungsi <code>jumlah_kuadrat(n)</code> yang ngasih balik 1 x 1 + 2 x 2 + ... + n x n, pakai <code>for</code>','Contoh: jumlah_kuadrat(3) itu 14'],code:'',sol:'def jumlah_kuadrat(n):\n    total = 0\n    for i in range(1, n + 1):\n        total = total + i * i\n    return total',calls:{'jumlah_kuadrat(3)':'14','jumlah_kuadrat(1)':'1','jumlah_kuadrat(0)':'0','jumlah_kuadrat(5)':'55'},must:['for'],
+   hints:['Polanya tiga bagian: siapin wadah, ulangi, kasih balik','Mau <code>n</code> ikut, batas <code>range</code>-nya berapa? <code>return</code> sejajar sama <code>for</code>','Contoh buat jumlah biasa: <code>total = total + i</code> di dalam <code>for i in range(1, n + 1):</code>']},
+  {task:['Tulis fungsi <code>kelipatan(k, n)</code> yang ngasih balik ada berapa kelipatan k dari 1 sampai n, pakai <code>for</code>','Contoh: kelipatan(3, 10) itu 3, soalnya ada 3, 6, dan 9'],code:'',sol:'def kelipatan(k, n):\n    ada = 0\n    for i in range(1, n + 1):\n        if i % k == 0:\n            ada = ada + 1\n    return ada',calls:{'kelipatan(3, 10)':'3','kelipatan(5, 20)':'4','kelipatan(7, 6)':'0'},must:['for'],
+   hints:['Polanya tiga bagian: siapin wadah, ulangi, kasih balik','Di dalam pengulangan, cek dulu sisanya 0 atau enggak. Kalau iya, wadahnya tambah 1','Contoh ngecek genap: <code>if i % 2 == 0:</code>']}],
+ kertas:[
+  {code:'t = 0\nfor i in range(1, 8, 3):\n    t = t + i\n    print(t)\nprint(i)',hints:['Tulis dulu isi <code>range</code>-nya: mulai 1, lompat 3, berhenti sebelum 8','<code>print(t)</code> ada di dalam pengulangan, jadi jalan di tiap putaran','Habis pengulangan, <code>i</code> masih nyimpen angka terakhirnya']},
+  {code:'k = 10\nfor i in range(4):\n    if i == 2:\n        k = k - 5\n    k = k + i\nprint(k)\nprint(i)',hints:['Bikin tabel dua kolom: i dan k. Mulai dari i = 0','Baris 5 jalan di tiap putaran, baris 4 cuma waktu i = 2','Habis putaran i = 1: k isinya 11']}]}
+];

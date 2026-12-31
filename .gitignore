@@ -1,0 +1,5 @@
+progres.json
+*.tmp
+*.lnk
+prototype/
+__pycache__/

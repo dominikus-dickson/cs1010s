@@ -1,0 +1,10 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {merge,stamp} from '../app/merge.js';
+const F=Array(8).fill(false),d=(...i)=>F.map((_,k)=>i.includes(k)),u=(done,t,o={})=>({done,at:0,code:{},v:{},now:done,...(t==null?{}:{t}),...o});
+const D=(t,units,o={})=>({t,units,ui:{},...o});
+test('HP dan laptop ngerjain unit beda: dua-duanya kesimpen',()=>{const m=merge(D(10,{0:u(d(0,1),10)}),D(20,{1:u(d(0),20)}));assert.deepEqual(m.units[0].done,d(0,1));assert.deepEqual(m.units[1].done,d(0))});
+test('unit sama: isi terbaru, langkah selesai digabung, dan urutannya gak ngaruh',()=>{const a=D(10,{0:u(d(0,1),10,{code:{x:'lama'},at:2})}),b=D(20,{0:u(d(0,3),20,{code:{x:'baru'},at:4})});
+ for(const m of [merge(a,b),merge(b,a)]){assert.deepEqual(m.units[0].done,d(0,1,3));assert.equal(m.units[0].code.x,'baru');assert.equal(m.units[0].at,4)}});
+test('HP baru yang kosong gak nimpa progres',()=>{const m=merge(D(99,{0:u(F)}),D(10,{0:u(d(0,1,2),10,{code:{x:'a'},at:3})}));assert.deepEqual(m.units[0].done,d(0,1,2));assert.equal(m.units[0].code.x,'a')});
+test('data lama tanpa t per unit',()=>{const old=D(50,{0:u(d(0,1),null,{at:2}),2:u(F)});const m=merge(old,null);assert.equal(m.units[0].t,50);assert.equal(m.units[2].t,0);assert.deepEqual(merge(m,old).units,m.units)});
+test('hapus progres gak balik lagi dari perangkat lain, tapi kerjaan sesudahnya aman',()=>{const w=D(30,{},{wiped:30}),m=merge(w,D(20,{0:u(d(0),20)}));assert.deepEqual(m.units,{});assert.deepEqual(merge(m,D(40,{1:u(d(0),40)})).units[1].done,d(0))});
+test('stamp cuma ke unit yang berubah',()=>{const x=D(1,{0:u(d(0),5),1:u(F,0)}),s=stamp(x,{},0);x.units[0].done[1]=true;stamp(x,s,77);assert.equal(x.units[0].t,77);assert.equal(x.units[1].t,0)});
