@@ -2,11 +2,11 @@
    gak pernah ikut ke cadangan, progres.json, atau Gist-nya. */
 const API='https://api.github.com/gists',FILE='cs1010s-progres.json',K='cs1010s-sinkron';
 let C=null;try{C=JSON.parse(localStorage.getItem(K))}catch{}
-let state=C?.token?'ok':'off',tell=()=>{};
+let state=C?.token?'ok':'off',tell=[];
 export const on=()=>!!C?.token;
 export const status=()=>state;
-export const onStatus=f=>tell=f;
-const set=s=>{state=s;tell(s)};
+export const onStatus=f=>tell.push(f);
+const set=s=>{state=s;tell.forEach(f=>f(s))};
 async function call(url,o={},token=C?.token){let r;
  try{r=await fetch(url,{cache:'no-store',...o,headers:{Accept:'application/vnd.github+json',Authorization:'Bearer '+token,...(o.body?{'Content-Type':'application/json'}:{})}})}catch(e){set('offline');throw e}
  if(!r.ok){set(r.status==401||r.status==403?'denied':'offline');const e=new Error('github '+r.status);e.code=r.status;throw e}

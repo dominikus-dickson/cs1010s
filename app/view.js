@@ -6,11 +6,13 @@ import {stop} from './motion.js';
  * fit = ruang paling sempit yang masih muat. di layar pendek tulisannya berhenti mengecil di .75, isinya yang dirapetin.
  * Ctrl + scroll = zoom ke arah kursor. scroll biasa = geser isi. kalau jadi lebih besar dari layar, geser dengan menahan klik. */
 export const VIEW={baseW:1702,baseH:847,fitW:1366,fitH:680,minW:1180,lo:.8,hi:2.7,notch:.0011,ease:.24,u:1,to:1,z:1,raf:0,x:0,y:0};
-function view(){const W=innerWidth,H=innerHeight,big=W>900,D=document.documentElement,st=$('#app').style;
+function view(){const W=innerWidth,H=innerHeight,big=!matchMedia('(max-width:900px)').matches,D=document.documentElement,st=$('#app').style;
  const fit=big?Math.min(1.8,Math.max(.75,Math.min(W/VIEW.baseW,H/VIEW.baseH)),Math.max(.75,Math.min(W/VIEW.fitW,H/VIEW.fitH))):1,z=VIEW.z=fit*VIEW.u;
  const w=big?Math.max(W/z,VIEW.minW):W/z,h=Math.max(H/z,big?VIEW.fitH:0);
- st.setProperty('--z',z);st.setProperty('--w',w+'px');st.setProperty('--h',h+'px');
- D.classList.toggle('big',big);D.classList.toggle('pan',w*z>W+2||h*z>H+2);sizes()}
+ st.setProperty('--z',z);
+ /* layar kecil: lebar ikut CSS. kalau dikunci pakai px, lebarnya nyangkut waktu HP diputer */
+ if(big){st.setProperty('--w',w+'px');st.setProperty('--h',h+'px')}else{st.removeProperty('--w');st.removeProperty('--h')}
+ D.classList.toggle('big',big);D.classList.toggle('pan',big&&(w*z>W+2||h*z>H+2));sizes()}
 function zoomFrame(){const V=VIEW,near=Math.abs(V.to-V.u)<.002||calm(),old=V.z,px=(scrollX+V.x)/old,py=(scrollY+V.y)/old;
  V.u=near?V.to:V.u+(V.to-V.u)*V.ease;view();scrollTo(px*V.z-V.x,py*V.z-V.y);V.raf=near?0:requestAnimationFrame(zoomFrame)}
 function zoomTo(u,x=innerWidth/2,y=innerHeight/2){Object.assign(VIEW,{to:Math.min(VIEW.hi,Math.max(VIEW.lo,u)),x,y});stop();hideTip();if(!VIEW.raf)VIEW.raf=requestAnimationFrame(zoomFrame)}

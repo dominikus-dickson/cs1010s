@@ -7,6 +7,7 @@ import {esc,explain,judge,judgePaper,paper,asks,tell} from './check.js';
 import {run as python,trace,known,isReady} from './engine.js';
 import * as store from './store.js';
 import * as settings from './settings.js';
+import * as sync from './sync.js';
 import {APP_VERSION,CREDIT} from './version.js';
 
 /* ---------- keadaan ----------
@@ -351,8 +352,11 @@ function listen(){
  $('.lines').addEventListener('click',e=>{if(!e.target.closest('.ed'))$('.ed')?.focus()});
  rail(phone.matches);phone.addEventListener('change',()=>rail(phone.matches))}
 
-store.onFail(x=>{$('#msg').textContent=x?'Progress not saved to file.':''});
+/* titik merah di Settings kalau progres gak aman: token ditolak, atau di web sinkronnya belum nyala */
+let unsaved=false;const health=()=>{if(!$('#msg'))return;const s=sync.status(),t=unsaved?'Progress not saved to file.':s=='denied'?'Sync stopped. Get a new token in Settings.':s=='off'&&!store.onLaptop?'Saved on this device only. Turn on sync in Settings.':'';
+ $('#msg').textContent=t;const b=$('.foot [data-a=set]');b.classList.toggle('alert',!!t);b.setAttribute('aria-label',t?'Settings. '+t:'Settings')};
+store.onFail(x=>{unsaved=x;health()});sync.onStatus(health);
 await store.load();settings.apply();
 /* langsung ke unit paling awal yang belum selesai */
 S.u=Math.max(0,UNITS.findIndex(u=>!store.finished(u.n)));S.step=Math.min(P().at||0,8);
-shell();listen();start();settings.start();paint();spinLogo();warm();
+shell();health();listen();start();settings.start();paint();spinLogo();warm();
