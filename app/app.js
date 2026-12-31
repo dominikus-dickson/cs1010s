@@ -142,7 +142,8 @@ function shell(){$('#app').innerHTML=`<nav class="nav card low" lang="en" aria-l
  ${[['learn','Learn','Main'],['play','Visualizer','Practice']].map(([i,t,h])=>`<h2>${h}</h2><button data-tip="${t}" aria-label="${t}" data-a="page" data-i="${i}">${ic(I[i])}<span>${t}</span></button>`).join('')}
  <div class="units">${phases.map(p=>`<h2>${p}</h2>${UNITS.map((u,i)=>u.phase==p?`<button data-a="unit" data-i="${i}"><b>${u.n}</b>${u.title}<em hidden>${ic(I.ok,16,2.6)}</em></button>`:'').join('')}`).join('')}</div>
  <div class="foot"><button data-tip="Settings" aria-label="Settings" data-a="set">${ic(I.set)}<span>Settings</span></button><p id="msg" role="status"></p><button class="fold" data-a="rail">${ic(I.fold)}</button></div></nav>
-<main><header class="top card"><button class="burger" data-a="rail" aria-label="Open menu" aria-expanded="false">${ic(MENU)}</button><div class="ttl"><div class="ttl-r"><h1></h1><button class="live-p" data-a="cloud"><i class="ss-dot" aria-hidden="true"></i><span></span></button></div><p data-r="sub"></p><p class="short" data-r="short"></p></div><ol class="steps" aria-label="Progres pelajaran">${STEPS.map(x=>`<li><i aria-hidden="true"><svg width="13" height="13" viewBox="0 0 13 13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 7l2.8 2.8 5.200-6"/></svg></i>${x}</li>`).join('')}<li class="bar" aria-hidden="true"></li></ol></header>
+<div class="scrim" data-a="rail" aria-hidden="true"></div>
+<main><header class="top card"><button class="burger" data-a="rail" aria-label="Open menu" aria-expanded="false">${ic(MENU)}</button><div class="ttl"><div class="ttl-r"><h1></h1><button class="live-p" data-a="cloud"><i class="ss-dot" aria-hidden="true"></i><span></span></button></div><p data-r="sub"></p></div><ol class="steps" aria-label="Progres pelajaran">${STEPS.map(x=>`<li><i aria-hidden="true"><svg width="13" height="13" viewBox="0 0 13 13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 7l2.8 2.8 5.200-6"/></svg></i>${x}</li>`).join('')}<li class="bar" aria-hidden="true"></li></ol></header>
  <div class="desk"><div class="grip col g-col" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Lebar kode dan tutor"></div><div class="grip row g-code" role="separator" tabindex="0" aria-orientation="horizontal" aria-label="Tinggi kode dan output"></div><div class="grip row g-memo" role="separator" tabindex="0" aria-orientation="horizontal" aria-label="Tinggi output dan variabel"></div>
  <section class="vs card" aria-label="Kode"><div class="tabs"><div class="tab"><span class="py">py</span>latihan.py</div><div class="ver" role="group" aria-label="Versi kode"><button data-a="pick" data-i="0"></button><button data-a="pick" data-i="1"></button></div></div><div class="lines"></div></section>
  <div class="see" role="group" aria-label="Hasil"><button data-a="see" data-i="out">Output</button><button data-a="see" data-i="memo">Variabel</button></div><section class="out card" aria-label="Output"><h2>Output</h2><div class="term well" data-r="term"></div></section><section class="memo card"><h2>Isi variabel sekarang</h2><div data-r="zones"></div></section>
@@ -159,8 +160,9 @@ function lines(text,edit,build){const L=$('.lines'),sig=JSON.stringify([edit||te
 let adv=false,seenAt=null;
 const see=x=>{$('.desk').dataset.see=x;$$('.see button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.i==x))};
 function paint(){const k=kindOf(),c=cur(),act=document.activeElement?.dataset?.a,inBox=$('[data-r=box]').contains(document.activeElement),inAns=document.activeElement?.matches?.('.ans')&&document.activeElement.selectionEnd,play=S.page=='play';
- const t=play?'Visualizer':U().title;put($('h1'),t);document.title='CS1010S: '+t;put($('[data-r=sub]'),play?'Tempel kode, jalanin per baris':`Unit ${U().n}, ${U().phase}`);
- $('.steps').hidden=play;put($('[data-r=short]'),play?'Jalanin kode per baris':S.step>7?`Unit ${U().n}, selesai`:`Langkah ${Math.min(S.step+1,8)} dari 8: ${STEPS[S.step]||'Selesai'}`);
+ const t=play?'Visualizer':U().title;/* laptop: judul unit. HP: nomor unitnya aja, langkahnya udah keliatan dari garis progres */
+ put($('h1'),`<span class="lap">${t}</span><span class="hp">${play?t:`Unit ${U().n}`}</span>`);document.title='CS1010S: '+t;put($('[data-r=sub]'),play?'Tempel kode, jalanin per baris':`Unit ${U().n}, ${U().phase}`);
+ $('.steps').hidden=play;
  $$('.steps li:not(.bar)').forEach((e,i)=>{e.className=i==S.step?'cur':P().now[i]?'done':'';i==S.step?e.setAttribute('aria-current','step'):e.removeAttribute('aria-current')});
  $('.steps .bar').style.transform=`scaleX(${Math.min(S.step,7)/7})`;
  $$('.nav [data-a=page]').forEach(b=>b.dataset.i==S.page?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
@@ -272,8 +274,8 @@ const ACT={
   if(k=='kertas'){if(!S.ans.trim())return void $('.ans').focus();const r=await wait(trace(q.code));if(!r)return;const e=judgePaper(S.ans,paper(r));e?lose(e):win(PRAISE[k])}
   else{const r=await wait(python(code(),asks(q)));if(!r)return;S.ran=r;const e=judge(q,r);e?lose(e):win(PRAISE[k])}
   const ok=S.win;return()=>verdict(ok,null)},
- page(b){if(b.dataset.i==S.page)return;if(b.dataset.i=='learn')return openUnit(S.u);if(phone.matches)rail(true);token_++;Object.assign(S,fresh(),{page:'play'})},
- unit(b){const i=+b.dataset.i;if(S.page=='learn'&&i==S.u&&S.step<8)return;if(phone.matches)rail(true);return moveUnit(i)},
+ page(b){if(phone.matches)rail(true);if(b.dataset.i==S.page)return;if(b.dataset.i=='learn')return openUnit(S.u);token_++;Object.assign(S,fresh(),{page:'play'})},
+ unit(b){const i=+b.dataset.i;if(phone.matches)rail(true);if(S.page=='learn'&&i==S.u&&S.step<8)return;return moveUnit(i)},
  cloud(){settings.open(true)},
  see(b){see(b.dataset.i)},
  set(b){settings.open(b.classList.contains('alert'))},
@@ -283,7 +285,7 @@ let last=0;
 async function act(a,b){if(turning)return;stop();swapEnd();const now=performance.now(),fast=now-last<220;last=now;const was=S.tr&&S.tr.s;
  let go=ACT[a](b);if(go?.then)go=await go;adv=go===fly&&!fast&&!calm()&&S.tr?.s!==was;paint();if((S.win||S.told)&&document.activeElement?.matches('.ed,.ans'))document.activeElement.blur();if(typeof go=='function'&&(!fast||go!==fly))go()}
 const rail=x=>{$('#app').classList.toggle('rail',x);const f=$('.fold'),t=x?'Expand sidebar':'Collapse sidebar';f.dataset.tip=t;f.setAttribute('aria-label',t);f.setAttribute('aria-expanded',!x);
- /* HP: menunya nutupin layar penuh, jadi yang di belakangnya dimatiin dulu */
+ /* HP: menunya geser dari kiri, yang di belakangnya redup dan dimatiin dulu */
  const m=phone.matches&&!x,b=$('.burger'),had=$('main').inert;b.setAttribute('aria-expanded',m);$('main').inert=m;if(m)$('.shut').focus({preventScroll:true});else if(had&&phone.matches)b.focus({preventScroll:true})};
 function release(main){const c=$(`[data-r=box] .btn${main?':not(.s)':'.s'} .cap`);if(c&&!calm())c.animate([{transform:'translateY(4px)',filter:'brightness(.88)'},{}],{duration:200,easing:token('--out')})}
 /* ---------- keyboard ----------
