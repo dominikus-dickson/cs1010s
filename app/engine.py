@@ -13,6 +13,7 @@ FN = 'latihan.py'
 MAX_STEPS = 1000       # langkah yang disimpan buat ditonton
 MAX_LINES = 60_000     # baris yang boleh jalan sebelum dianggap gak selesai
 MAX_OUT = 20_000
+DEEP = 12              # panggilan yang ditampilin sekaligus. sisanya diringkas jadi satu angka
 
 
 class Kelamaan(BaseException):
@@ -127,8 +128,10 @@ class Tracer:
 
     # ---- isi layar pada satu saat
     def snap(self):
-        fr = []
-        for f in self.stack:
+        fr, st = [], self.stack
+        if len(st) > DEEP:      # rekursi dalam: kode utama, 3 panggilan pertama, sama yang paling baru
+            st = st[:4] + st[4 - DEEP:]
+        for f in st:
             vs = []
             for k, v in list(f['frame'].f_locals.items()):
                 if k.startswith('__') or type(v).__name__ in ('module', 'type'):
@@ -139,12 +142,15 @@ class Tracer:
             fr.append({'id': f['id'], 'fn': f['name'], 'line': f['line'], 'vars': vs})
         return fr
 
+    def skip(self):
+        return {'skip': len(self.stack) - DEEP} if len(self.stack) > DEEP else {}
+
     def emit(self, k, line, **kw):
         if len(self.steps) >= MAX_STEPS:
             self.full = True
             return
         self.busy = True
-        self.steps.append({'k': k, 'l': line, 'frames': self.snap(), 'out': len(self.out.s), **kw})
+        self.steps.append({'k': k, 'l': line, 'frames': self.snap(), 'out': len(self.out.s), **self.skip(), **kw})
         self.busy = False
         self.mark = len(self.out.s)
 
@@ -253,7 +259,7 @@ class Tracer:
             f['exc'] = True
             if self.crash is None or self.crash[0] is not arg[1]:
                 self.busy = True
-                self.crash = (arg[1], {'k': 'error', 'l': f['line'], 'frames': self.snap(), 'out': len(self.out.s)})
+                self.crash = (arg[1], {'k': 'error', 'l': f['line'], 'frames': self.snap(), 'out': len(self.out.s), **self.skip()})
                 self.busy = False
         elif event == 'return':
             if not f['exc']:
@@ -313,6 +319,10 @@ def facts(tree):
         'calls': [x.func.id for x in W if isinstance(x, ast.Call) and isinstance(x.func, ast.Name)],
         'defs': [x.name for x in W if isinstance(x, ast.FunctionDef)],
         'syntax': sorted({type(x).__name__.lower() for x in W}),
+        # fungsi mana yang manggil dirinya sendiri, dan mana yang isinya pengulangan
+        'rec': [x.name for x in W if isinstance(x, ast.FunctionDef) and any(
+            isinstance(y, ast.Call) and isinstance(y.func, ast.Name) and y.func.id == x.name for y in ast.walk(x))],
+        'loop': [x.name for x in W if isinstance(x, ast.FunctionDef) and any(isinstance(y, (ast.For, ast.While)) for y in ast.walk(x))],
         'returns': sum(isinstance(x, ast.Return) and x.value is not None for x in W),
         'sets': [[stored(x), sorted({y.id for y in ast.walk(x.value) if isinstance(y, ast.Name)}
                                     | (set(stored(x)) if isinstance(x, ast.AugAssign) else set()))]

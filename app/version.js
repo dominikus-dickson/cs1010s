@@ -1,3 +1,3 @@
 /* Naikin ini tiap rilis: angka depan kalau besar, belakang kalau nambah unit atau benerin sesuatu */
-export const APP_VERSION='v1.8';
+export const APP_VERSION='v1.9';
 export const CREDIT='by Dominic';

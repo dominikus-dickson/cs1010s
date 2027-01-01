@@ -144,16 +144,23 @@ function zones(){const r=res(),s=at(),out=[],all=r?.steps||[],c=all[s];
  const mn=names(f=>f.id==0);
  out.push({key:0,who:['Kode utama','di luar fungsi'],st:mainSt,body:fill(c?.frames[0],mn)||'<span class="empty">Belum ada variabel</span>'});
  for(const [fn] of r?.defs||[]){if(out.some(z=>z.fn==fn))continue;const ns=names(f=>f.fn==fn&&f.id),live=c?c.frames.filter(f=>f.fn==fn&&f.id):[];
-  if(live.length)live.forEach((f,i)=>out.push({fn,key:f.id,who:[`Fungsi ${esc(fn)}`,live.length>1?`panggilan ke-${i+1}`:'di dalam fungsi'],st:f==top?(c.k=='error'?'err':'live'):'wait',body:fill(f,ns)+'<span class="exit"></span>'}));
+  /* rekursi dalam: mesin cuma ngirim sebagian panggilan, yang di tengah diringkas jadi satu baris */
+  if(live.length)live.forEach((f,i)=>{const deep=c.skip&&c.frames.indexOf(f)>3?c.skip:0;
+   if(deep&&!out.some(z=>z.key=='skip'))out.push({key:'skip',who:[`${deep} panggilan lagi`,'gak ditampilin'],st:'wait',body:''});
+   out.push({fn,key:f.id,who:[`Fungsi ${esc(fn)}`,live.length>1?`panggilan ke-${i+1+deep}`:'di dalam fungsi'],st:f==top?(c.k=='error'?'err':'live'):'wait',say:f==top&&c.k=='return'&&c.ret.length<13?`Ngirim ${esc(c.ret)}`:'',body:fill(f,ns)+'<span class="exit"></span>'})});
   else{let last=null;for(let i=s;i>=0&&!last;i--)last=all[i].frames.findLast(f=>f.fn==fn&&f.id);
    out.push({fn,key:last?last.id:fn,who:[`Fungsi ${esc(fn)}`,'di dalam fungsi'],st:last?'end':s<0?'idle':'ready',body:ns.map(k=>{const v=last?.vars.find(x=>x[0]==k);return cell(k,v?v[1]:'?',v?'gone':'none')}).join('')+'<span class="exit"></span>'})}}
  return out}
+
+/* paling banyak berapa baris yang bakal muncul di panel variabel. dihitung dari seluruh jalannya kode, biar ukurannya gak ganti di tengah */
+const tallest=r=>!r?0:r.tall??=Math.max(0,...r.steps.map(s=>s.frames.length+r.defs.filter(d=>!s.frames.some(f=>f.fn==d[0])).length+(s.skip?1:0)));
 
 /* catatan kecil di ujung baris kode */
 function inline(){const r=S.tr?.res,s=at(),m=new Map();if(!r||s<0)return m;const c=r.steps[s],alive=new Set(c.frames.map(f=>f.id));
  for(let i=0;i<=s;i++){const x=r.steps[i],f=x.frames.at(-1);if(!alive.has(f.id)||!['assign','for','call'].includes(x.k)||!x.set?.length)continue;
   m.set(x.l,x.set.map(k=>`${k} = ${(f.vars.find(v=>v[0]==k)||[])[1]}`).join(', '))}
- c.frames.slice(0,-1).forEach((f,i)=>f.line&&m.set(f.line,`nunggu ${c.frames[i+1].fn} selesai`));return m}
+ /* rekursi: yang nunggu bisa ada di baris yang sama dengan yang lagi jalan. yang jalan yang menang */
+ if(c.k!='call')m.delete(c.frames.slice(0,-1).some(f=>f.line==c.l)?c.l:0);c.frames.slice(0,-1).forEach((f,i)=>f.line&&f.line!=c.l&&m.set(f.line,`nunggu ${c.frames[i+1].fn} selesai`));return m}
 
 function term(){const r=res(),s=at(),c=S.tr?cur():null;if(!r)return'<div class="cmd">&gt; python '+(poin()?'coba':'latihan')+'.py</div>';
  const upto=S.tr?c?c.out:0:r.out.length,from=c?(S.tr.s?r.steps[s-1].out:0):0,L=r.out.slice(0,upto).replace(/\n$/,'').split('\n'),has=upto>0;
@@ -222,7 +229,8 @@ function paint(){const k=kindOf(),c=cur(),act=document.activeElement?.dataset?.a
  /* isi variabel */
  const Z=zones(),zb=$('[data-r=zones]');while(zb.children.length>Z.length)zb.lastChild.remove();
  while(zb.children.length<Z.length)zb.insertAdjacentHTML('beforeend','<div class="zone"><p class="who"></p><div class="cells"></div><p class="st"></p></div>');
- $$('.zone').forEach((e,i)=>{const z=Z[i],st=$('.st',e);e.dataset.z=z.key;e.classList.toggle('live',z.st=='live');put($('.who',e),`${z.who[0]}<small>${z.who[1]}</small>`);st.className='st '+z.st;put(st,ST[z.st]);if(put($('.cells',e),z.body))$$('.cell',e).forEach(x=>fadeIn(x))});
+ zb.classList.toggle('padat',tallest(res())>4);
+ $$('.zone').forEach((e,i)=>{const z=Z[i],st=$('.st',e);e.dataset.z=z.key;e.classList.toggle('live',z.st=='live');put($('.who',e),`${z.who[0]}<small>${z.who[1]}</small>`);st.className='st '+z.st;put(st,z.say||ST[z.st]);if(put($('.cells',e),z.body))$$('.cell',e).forEach(x=>fadeIn(x))});
  /* HP: output dan variabel gantian di satu tempat. yang muncul = yang barusan berubah. bisa diganti sendiri */
  if(said)see(!c||$('[data-m=out],.err',$('.term'))?'out':'memo');else if(c&&seenAt!==c)see('memo');seenAt=c;
  const lv=$('.zone.live'),M=$('.memo');if(c&&lv){const a=lv.offsetTop-M.offsetTop,b=a+lv.offsetHeight;if(a<M.scrollTop)M.scrollTop=a-8;else if(b>M.scrollTop+M.clientHeight)M.scrollTop=b-M.clientHeight+12}
@@ -230,7 +238,7 @@ function paint(){const k=kindOf(),c=cur(),act=document.activeElement?.dataset?.a
  /* sorotan baris */
  const h=$('.hl'),l=c?.l||0;if(h){h.classList.toggle('err',c?.k=='error');if(l){const y=`translateY(${(l-1)*33}px)`;if(!+h.style.opacity){h.style.transition='opacity 160ms ease';h.style.transform=y;void h.offsetWidth;h.style.transition=''}h.style.transform=y;const p=10+(l-1)*33;if(p<L.scrollTop)L.scrollTop=p-10;else if(p+43>L.scrollTop+L.clientHeight)L.scrollTop=p+43-L.clientHeight}h.style.opacity=l?1:0}
  if(k!='susun'||S.win||S.told){const iv=inline(),wait=c?new Set(c.frames.slice(0,-1).map(f=>f.line)):new Set(),lands=adv&&c?.fly?.some(f=>f.v);
-  $$('.ln').forEach(e=>{const n=+e.dataset.l;e.classList.toggle('on',n==l);e.classList.toggle('wait',wait.has(n));const x=iv.get(n)||'',v=$('.iv',e);if(put(v,esc(x))&&x)fadeIn(v,{w:lands&&n==l?FLY.land:0})})}
+  $$('.ln').forEach(e=>{const n=+e.dataset.l;e.classList.toggle('on',n==l);e.classList.toggle('wait',wait.has(n)&&n!=l);const x=iv.get(n)||'',v=$('.iv',e);if(put(v,esc(x))&&x)fadeIn(v,{w:lands&&n==l?FLY.land:0})})}
  if(typeof inAns=='number'&&$('.ans:not(:read-only)')){const e=$('.ans');if(document.activeElement!=e){e.focus();e.setSelectionRange(inAns,inAns)}}
  else if(tabbed&&inBox&&!document.activeElement?.matches?.('.ed'))($(`[data-r=box] [data-a=${act}]:not(:disabled)`)||$('[data-r=box] .btn:not(:disabled)')||$('[data-r=box] button:not(:disabled)'))?.focus();
  aim();mark()}

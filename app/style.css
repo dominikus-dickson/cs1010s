@@ -202,6 +202,8 @@ h1 .hp{display:none}
 .term .err{color:#ff9aa6;white-space:pre-wrap;margin-top:4px}.term div>span{white-space:pre-wrap}
 .st.err{color:var(--bad)}.zone .empty{color:var(--mu);font-size:14px}
 .cells{flex-wrap:wrap}.zone{height:auto;min-height:58px;padding-block:8px}
+/* rekursi: panggilannya numpuk, jadi barisnya dipendekin biar semuanya keliatan sekaligus */
+.padat .zone{min-height:42px;height:auto;padding-block:3px}.padat .zone+.zone{margin-top:3px}.padat .who{line-height:1.2}.padat .who small{line-height:1.2}.padat .cell{height:32px;line-height:32px}.padat .cell i{line-height:32px}.padat :is(.cell.none,.cell.gone),.padat :is(.cell.none,.cell.gone) i{line-height:30px}
 .pool{display:grid;gap:8px;margin-top:14px}.piece{min-height:42px;padding:0 16px;border-radius:12px;background:var(--s2);box-shadow:inset 0 0 0 1px var(--edge);font:600 16px var(--mono);white-space:pre;overflow-x:auto;transition:background 120ms ease,box-shadow 120ms ease,transform 180ms var(--out)}
 .piece:hover{background:var(--s3);box-shadow:inset 0 0 0 1.5px var(--ac)}.piece:active{transform:translateY(2px);transition-duration:50ms}
 .goal{margin-top:12px;padding:10px 14px;font:16px/1.5 var(--mono)}.goal small{display:block;font:500 13px/1.4 var(--ui);color:var(--mu);margin-bottom:2px}
@@ -394,3 +396,5 @@ button.d-c{background:var(--s4);box-shadow:inset 0 1px 0 #ffffff1c,0 2px 0 #1114
  .desk,.desk.paper{display:grid;grid-template:"win tutor" minmax(0,1fr)/minmax(0,1.2fr) minmax(0,1fr)}
  .desk .ide.ide{min-height:0}.see button{height:32px}.tutor{min-height:0}.body .opts button{min-height:44px}
 }
+/* HP, rekursi: satu panggilan satu baris, biar tumpukannya keliatan sampai ke bawah */
+@media(max-width:560px){.memo:has(.padat){padding-block:5px}.padat .zone{grid-template-columns:104px minmax(0,1fr) auto;height:auto;min-height:28px;padding-block:1px;border-radius:8px}.padat .zone+.zone{margin-top:1px}.padat .st{grid-column:3;grid-row:1}.padat .cells{grid-row:1;grid-column:2;flex-wrap:nowrap}.padat .who{font-size:14px;overflow:hidden;text-overflow:ellipsis}.padat .cell{height:24px;font-size:15px;line-height:24px;border-radius:7px}.padat .cell i{font-size:14px;line-height:24px}.padat .cell b{min-width:32px;padding:0 9px}.padat :is(.cell.none,.cell.gone),.padat :is(.cell.none,.cell.gone) i{line-height:22px}}

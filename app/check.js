@@ -2,6 +2,7 @@
 export const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
 const c=s=>`<code>${esc(s)}</code>`;
 export const clean=s=>s.split('\n').map(x=>x.trimEnd()).join('\n').trim();
+/* q.rec / q.loop = nama fungsi yang wajib rekursi / wajib pengulangan */
 /* q.inp = yang diketik pas ditanya. q.tes = [[ketikan], output] buat ngetes kode yang sama pakai ketikan lain. q.says = output satu panggilan fungsi */
 export const asks=q=>({calls:[...Object.keys(q.calls||{}),...Object.keys(q.says||{})],vars:Object.keys(q.vars||{}),inp:q.inp||[],tries:(q.tes||[]).map(t=>t[0])});
 /* output tanpa pertanyaan input() dan ketikannya, jadi teks pertanyaannya boleh bebas */
@@ -58,8 +59,12 @@ export function judge(q,r){
  for(const [k,want] of Object.entries(q.vars||{}))if(r.vars[k]!==want)return r.vars[k]==null?[`Variabel ${c(k)} belum ada`,'Cek ejaan namanya']:[`Isi ${c(k)} di akhir ${esc(r.vars[k])}`,`Harusnya ${esc(want)}`];
  const bad=(q.no||[]).find(x=>r.facts.consts.includes(x));
  if(bad)return[`Output-nya cocok, tapi ${esc(bad)} ditulis langsung`,'Biarin Python yang ngitung'];
+ for(const f of q.rec||[]){if(r.facts.loop.includes(f))return[`Hasilnya cocok, tapi ${c(f)} masih pakai pengulangan`,`Yang diminta rekursi, jadi tanpa ${c('for')} dan ${c('while')}`];
+  if(!r.facts.rec.includes(f))return[`Hasilnya cocok, tapi ${c(f)} belum manggil dirinya sendiri`,'Yang diminta rekursi']}
+ for(const f of q.loop||[]){if(r.facts.rec.includes(f))return[`Hasilnya cocok, tapi ${c(f)} masih manggil dirinya sendiri`,'Yang diminta pengulangan, jadi tanpa rekursi'];
+  if(!r.facts.loop.includes(f))return[`Hasilnya cocok, tapi ${c(f)} belum pakai pengulangan`,`Ulangi pakai ${c('for')}`]}
  const miss=(q.must||[]).find(x=>!r.facts.syntax.includes(x)&&!r.facts.calls.includes(x));
- if(miss)return[`Hasilnya cocok, tapi belum pakai ${c(miss)}`,'Unit ini latihan pakai itu'];
+ if(miss)return[`Hasilnya cocok, tapi belum pakai ${miss=='slice'?'slicing':c(miss)}`,miss=='slice'?`Bentuknya ${c('kata[a:b]')}`:'Unit ini latihan pakai itu'];
  if(q.self&&!r.facts.sets.some(([l,from])=>l.includes(q.self)&&from.includes(q.self)))return[`Output-nya cocok, tapi ${c(q.self)} belum dihitung dari isi lamanya`,`Sisi kanannya harus pakai ${c(q.self)} juga`];
  if(q.use&&r.facts.calls.filter(x=>x==q.use).length<2)return[`Output-nya cocok, tapi ${c(q.use)} belum dipakai dua kali`,'Butuh dua panggilan'];
  return null}

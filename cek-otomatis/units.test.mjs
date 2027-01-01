@@ -33,12 +33,15 @@ test('kunci soal pilihan cocok sama Python',()=>{
  const q0=U(0).quiz,r=run(q0.code);assert.equal(clean(r.out).split('\n').join(', '),key(q0));assert(r.error);
  assert.equal(lines(U(1).quiz.code)[0],`<class '${key(U(1).quiz)}'>`);
  assert.equal(V(U(2).quiz.code,'b'),key(U(2).quiz));assert.equal(V(U(7).quiz.code,'x'),key(U(7).quiz));assert.equal(V(U(10).quiz.code,'n'),key(U(10).quiz));
- for(const n of [3,4,5,6,8,9])assert.equal(all(lines(U(n).quiz.code)),key(U(n).quiz),'Paham unit '+n);
- for(const n of [11,12])assert.equal(lines(U(n).quiz.code).join(', '),key(U(n).quiz))});
+ for(const n of [3,4,5,6,8,9,13])assert.equal(all(lines(U(n).quiz.code)),key(U(n).quiz),'Paham unit '+n);
+ for(const n of [11,12,14])assert.equal(lines(U(n).quiz.code).join(', '),key(U(n).quiz));
+ /* unit 15: cuma satu nilai awal yang bikin versi loop-nya sama dengan versi rekursi */
+ const q=U(15).quiz;q.opts.forEach((o,i)=>assert.equal(lines(`h = ${o[0]}\nfor i in range(3):\n    h = h + 2\nprint(h)`)[0]==lines(q.code)[0],i==q.r,o[0]))});
 test('isi kunci kertas',()=>assert.deepEqual(Object.fromEntries(UNITS.map(u=>[u.n,u.kertas.map(q=>paper(run(q.code)).join('|'))])),{
  0:['Buka laptop|Login|Error','Dua|Satu|Mulai|Error'],1:['4.0|31|True|Error','10|1|5.0|None|Error'],2:['7|11','9|19'],3:['3|1|4.0|8|8','2|3|3.0|9|0'],
  4:['r|i|444|12|Error','105|15|510|0'],5:['A|B|False','Satu|Tiga|10'],6:['5|12|10','Mulai|4|8|1|2'],7:['2|3|3|4','6|6|None'],8:['6|1|12','30|2|3'],9:['8|5|4','b|a|9|a|2'],
- 10:['8|7','5|5|8|8|9'],11:['1|5|12|7','11|3'],12:['1|4|9|7','4|48|483|0']}));
+ 10:['8|7','5|5|8|8|9'],11:['1|5|12|7','11|3'],12:['1|4|9|7','4|48|483|0'],
+ 13:['sem|ang|at|smna|gat','p|ap|iap|ap'],14:['5|3|1|15','4|47|472|3','.|.cba'],15:['4321|1234|2112|False','53|5|5|12']}));
 const bad=(n,k,i,code,re)=>test(`salah umum, unit ${n} ${k} ${i}: ${re}`,()=>assert.match(strip((J(U(n)[k][i],code)||['LOLOS']).join(' / ')),re));
 bad(0,'ubah',0,'print("Bangun")\nprint("Sarapan")\nprint("Sikat gigi")',/baris 2 belum pas/);
 bad(0,'ubah',0,'print("Bangun")\nprint(Sikat gigi)\nprint("Sarapan")',/baris 2/);
@@ -126,6 +129,36 @@ bad(12,'benerin',1,U(12).benerin[1].code.replace('> 10','>= 10'),/banyak_digit\(
 bad(12,'bikin',0,'def jumlah_digit(n):\n    total = 0\n    while n > 0:\n        n = n // 10\n        total = total + n % 10\n    return total',/ngasih balik 11/);
 bad(12,'bikin',0,'def jumlah_digit(n):\n    total = 0\n    while n > 0:\n        total = total + n % 10\n    return total',/Kelamaan.*gak pernah berhenti/);
 bad(12,'bikin',1,'def hitung(n, d):\n    ada = 0\n    while n > 0:\n        if n % 10 == d:\n            ada = ada + 1\n            n = n // 10\n    return ada',/Kelamaan/);
+bad(13,'ubah',0,'kota = "Surabaya"\nprint(kota[:3])\nprint(kota[3:])',/baris 1 belum pas.*Sur/);
+bad(13,'ubah',0,'kota = "Surabaya"\nprint("Sura")\nprint("baya")',/ditulis langsung/);
+bad(13,'benerin',0,'kata = "perjalanan"\nprint(kata[4:8])',/Yang keluar alan/);
+bad(13,'benerin',0,'kata = "perjalanan"\nprint("ja" + "lan")',/belum pakai slicing/);
+bad(13,'bikin',0,'def hapus(kata, h):\n    hasil = ""\n    for ch in kata:\n        if ch != h:\n            hasil = ch\n    return hasil',/ngasih balik 'a'/);
+bad(13,'bikin',0,'def hapus(kata, h):\n    for ch in kata:\n        if ch != h:\n            return ch',/ngasih balik 'e'/);
+bad(13,'bikin',2,'def tukar(kata):\n    return kata[-1] + kata[1:] + kata[0]',/ngasih balik 'iopik'/);
+bad(14,'ubah',0,'for i in range(1, 4):\n    print(i)',/f\(5\).*|Fungsi f belum ada/);
+bad(14,'ubah',0,'def f(n):\n    for i in range(1, n + 1):\n        print(i)\n\nf(3)',/masih pakai pengulangan/);
+bad(14,'ubah',1,'def jumlah(n):\n    if n == 0:\n        return 0\n    return n * n + jumlah(n)\n\nprint(jumlah(3))',/manggil diri sendiri terus/);
+bad(14,'benerin',0,U(14).benerin[0].code,/None yang ikut dihitung.*return/);
+bad(14,'benerin',1,U(14).benerin[1].code,/manggil diri sendiri terus/);
+bad(14,'benerin',2,U(14).benerin[2].code,/faktorial\(5\) ngasih balik 0/);
+bad(14,'bikin',0,'def pangkat(a, n):\n    return a ** n',/belum manggil dirinya sendiri/);
+bad(14,'bikin',0,'def pangkat(a, n):\n    return a * pangkat(a, n - 1)',/RecursionError.*bikin dia berhenti/);
+bad(14,'bikin',0,'def pangkat(a, n):\n    if n == 0:\n        return 0\n    return a * pangkat(a, n - 1)',/pangkat\(2, 5\) ngasih balik 0/);
+bad(14,'bikin',0,'def pangkat(a, n):\n    if n == 0:\n        return 1\n    return a * pangkat(n - 1)',/TypeError.*Cocokin/);
+bad(14,'bikin',1,'def jumlah_digit(n):\n    if n == 0:\n        return 0\n    return n % 10 + jumlah_digit(n / 10)',/malah error|ngasih balik/);
+bad(14,'bikin',2,'def balik(kata):\n    return kata[::-1]',/belum manggil dirinya sendiri/);
+bad(14,'bikin',2,'def balik(kata):\n    return balik(kata[1:]) + kata[0]',/RecursionError.*bikin dia berhenti/);
+bad(15,'ubah',0,U(15).ubah[0].code,/masih manggil dirinya sendiri/);
+bad(15,'ubah',0,'def tabungan(minggu):\n    hasil = 0\n    for i in range(minggu):\n        hasil = hasil + 20\n    return hasil\n\nprint(tabungan(3))',/tabungan\(0\) ngasih balik 0/);
+bad(15,'ubah',0,'def tabungan(minggu):\n    return 100 + 20 * minggu\n\nprint(tabungan(3))',/belum pakai pengulangan/);
+bad(15,'ubah',1,U(15).ubah[1].code,/masih pakai pengulangan/);
+bad(15,'benerin',0,U(15).benerin[0].code,/jumlah\(4\) ngasih balik 4/);
+bad(15,'bikin',0,U(15).bikin[0].sol.replace(/\n\ndef hitung_rekursi[\s\S]*/,''),/Fungsi hitung_rekursi belum ada/);
+bad(15,'bikin',0,U(15).bikin[0].sol.replace(/hitung_rekursi\(kata\[1:\], h\)/g,'hitung_loop(kata[1:], h)'),/hitung_rekursi belum manggil dirinya sendiri/);
+test('rekursi dalam: kode utama selalu ada, yang dilewatin dihitung',()=>{const r=run('def f(n):\n    if n == 0:\n        return 0\n    return 1 + f(n - 1)\nprint(f(50))');assert.equal(r.out,'50\n');
+ const d=r.steps.reduce((a,b)=>(b.skip||0)>(a.skip||0)?b:a);assert.equal(d.frames.length,12);assert.equal(d.frames[0].id,0);assert.equal(d.skip,40);assert.equal(d.frames.at(-1).vars[0][1],'0');
+ assert(r.steps.filter(s=>!s.skip).every(s=>s.frames.length<=12));assert(JSON.stringify(run('def f(n):\n    return f(n + 1)\nf(0)')).length<2e6)});
 test('Visualizer: break dan continue punya cerita sendiri',()=>{const t=q=>run(q).steps.map(s=>strip(tell(s)[0]));
  assert(t(U(12).ver[0].code).includes('break keluar dari pengulangan'));assert(t(U(12).ver[1].code).includes('Sisa putaran ini dilewatin'));
  assert.match(strip(judge({},run('if 1:\n    continue')).join(' ')),/continue di baris 2 ada di luar pengulangan/)});
