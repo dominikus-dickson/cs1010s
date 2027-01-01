@@ -12,7 +12,7 @@ python server.py
 
 ## Progress
 
-Progress is saved in the browser. To share it between devices, open Settings and connect a GitHub token that has only the `gist` scope. Progress is then kept in a secret Gist on your own account, and the token stays on each device.
+Each person logs in with a username and password. Progress is saved in the browser first, then to that account in Firestore, so it follows the account across devices. Firestore security rules decide who can read what, and only accounts on the allow-list can use the app.
 
 ## Tests
 
@@ -20,4 +20,4 @@ Progress is saved in the browser. To share it between devices, open Settings and
 node --test
 ```
 
-CS1010S v1.3 by Dominic
+CS1010S v1.5 by Dominic

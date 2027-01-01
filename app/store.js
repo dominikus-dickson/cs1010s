@@ -1,13 +1,16 @@
 /* Progres. Selalu disimpan di browser. Di laptop ditulis juga ke progres.json lewat server.py.
-   Kalau sinkron nyala, disimpan juga di Gist (sync.js). Semua sumber digabung per unit, jadi gak ada yang ketimpa. */
+   Disimpan juga di akun yang lagi login (sync.js). Semua sumber digabung per unit, jadi gak ada yang ketimpa.
+   Salinan di browser dipisah per akun. progres.json cuma buat akun pemilik. */
 import {merge,stamp,ok} from './merge.js';
 import * as sync from './sync.js';
-const KEY='cs1010s-progres',LOCAL=['localhost','127.0.0.1'].includes(location.hostname);
+import * as akun from './akun.js';
+import * as gist from './gist.js';
+const OLD='cs1010s-progres',KEY=`${OLD}:${akun.user()}`,MOVED='cs1010s-pindah',LOCAL=['localhost','127.0.0.1'].includes(location.hostname)&&akun.owner();
 let D={t:0,units:{},ui:{}},timer,cloud,dirty=false,fail=()=>{},seen={};
 export const onFail=f=>fail=f;
 export const onLaptop=LOCAL;
-const read=()=>{try{const a=JSON.parse(localStorage.getItem(KEY));return ok(a)?a:null}catch{return null}};
-/* behind = ada progres yang belum sampai GitHub. LIVE cuma kalau ini false dan GitHub barusan ngejawab */
+const read=(k=KEY)=>{try{const a=JSON.parse(localStorage.getItem(k));return ok(a)?a:null}catch{return null}};
+/* behind = ada progres yang belum sampai akun. LIVE cuma kalau ini false dan servernya barusan ngejawab */
 let behind=sync.on(),rev=0,savedAt=0,told=()=>{};
 export const cloudState=()=>!sync.on()?'off':sync.status()!='ok'?sync.status():behind?'saving':'live';
 export const cloudAt=()=>savedAt;
@@ -17,8 +20,9 @@ sync.onStatus(()=>told());
 const write=()=>{try{localStorage.setItem(KEY,JSON.stringify(D))}catch{}};
 export async function load(){
  D=merge(D,read());
+ const move=akun.owner()&&!localStorage.getItem(MOVED);if(move)D=merge(D,read(OLD));
  if(LOCAL)try{const r=await fetch('api/progress'),b=await r.json();if(ok(b)){const m=merge(D,b);dirty=JSON.stringify(m)!=JSON.stringify(merge(b,null));D=m}else if(D.t)dirty=true}catch{}
- if(sync.on())try{await Promise.race([pull(),new Promise(r=>setTimeout(r,4000))])}catch{}
+ if(sync.on())try{await Promise.race([move?moveIn():pull(),new Promise(r=>setTimeout(r,move?8000:4000))])}catch{}
  seen=stamp(D,{},0);write();if(dirty)push()}
 /* done = pernah selesai. now = putaran yang sekarang, ini yang dicentang di atas. dikosongin waktu unitnya diulang */
 export const unit=n=>{const u=D.units[n]??={done:Array(8).fill(false),at:0,code:{},v:{}};u.now??=u.done.slice();return u};
@@ -28,18 +32,26 @@ async function push(){clearTimeout(timer);if(!LOCAL||!dirty)return;dirty=false;
  catch{dirty=true;fail(true)}}
 /* ---- sinkron ---- */
 let taking=false;
+const same=(a,b)=>JSON.stringify(merge(a,null))==JSON.stringify(merge(b,null));
+/* semua yang ditarik harus langsung digabung. kalau enggak, simpanan berikutnya bisa nimpa perangkat lain */
+const take=c=>{if(ok(c)){D=merge(D,c);seen=stamp(D,{},0);write()}};
+/* pindahan dari tempat simpan lama, sekali aja. baru dianggap beres kalau yang dibaca balik dari akun isinya sama persis */
+async function moveIn(){await pull();if(gist.has()){const g=await gist.read();if(ok(g)){D=merge(D,g);seen=stamp(D,{},0);dirty=true;write()}}
+ if(!await up())return;const c=await sync.pull();take(c);if(ok(c)&&same(c,D)){localStorage.setItem(MOVED,'1');gist.forget()}}
 async function pull(){const c=await sync.pull();const before=JSON.stringify(D.units);
- if(ok(c))D=merge(D,c);const changed=JSON.stringify(D.units)!=before;if(changed){dirty=true;write()}
- mark(!ok(c)||JSON.stringify(D)!=JSON.stringify(merge(c,null)));if(behind)later();return changed}
+ if(ok(c)){D=merge(D,c);seen=stamp(D,{},0)}const changed=JSON.stringify(D.units)!=before;if(changed){dirty=true;write()}
+ mark(!ok(c)||!same(D,c));if(behind)later();return changed}
 const later=()=>{clearTimeout(cloud);cloud=setTimeout(up,3000)};
-async function up(keepalive){clearTimeout(cloud);cloud=0;if(!sync.on())return;const r=rev;
- try{if(!keepalive){const c=await sync.pull();if(ok(c)){D=merge(D,c);write()}}await sync.push(D,keepalive);if(r==rev)mark(false)}catch{told()}}
-/* tiap 30 detik: yang belum naik dicoba lagi. kalau semua udah naik, cuma mastiin GitHub masih bisa dihubungi */
+async function up(keepalive){clearTimeout(cloud);cloud=0;if(!sync.on())return false;
+ for(let n=0;n<4;n++){const r=rev;try{if(!keepalive)take(await sync.pull());await sync.push(D,keepalive);if(r==rev)mark(false);return true}catch(e){if(e.code!='basi'||keepalive)break}}
+ told();return false}
+/* tiap 30 detik: yang belum naik dicoba lagi. kalau semua udah naik, cuma mastiin servernya masih bisa dihubungi */
 let ticking=false;
 export async function tick(){if(!sync.on()||ticking||taking||cloud||sync.status()=='denied')return;ticking=true;
- try{if(behind)await up();else{await sync.pull();told()}}catch{}ticking=false}
-export async function connect(token){await sync.connect(token);await pull();seen=stamp(D,{},0);D.t=Date.now();write();dirty=true;push();await sync.push(D);mark(false)}
-export const disconnect=()=>{clearTimeout(cloud);cloud=0;behind=true;sync.off()};
+ try{if(behind)await up();else{take(await sync.pull());told()}}catch{}ticking=false}
+export const syncNow=()=>up();
+/* yang belum kekirim tetap nunggu di salinan akun ini, dikirim waktu dia login lagi */
+export async function leave(){await Promise.race([flush(),new Promise(r=>setTimeout(r,4000))]);clearTimeout(cloud);cloud=0;akun.logout()}
 export function save(){D.t=Date.now();seen=stamp(D,seen,D.t);dirty=true;write();
  clearTimeout(timer);timer=setTimeout(push,500);
  if(sync.on()){rev++;mark(true);later()}}

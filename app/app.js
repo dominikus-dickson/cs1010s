@@ -8,6 +8,8 @@ import {run as python,trace,known,isReady} from './engine.js';
 import * as store from './store.js';
 import * as settings from './settings.js';
 import * as sync from './sync.js';
+import * as akun from './akun.js';
+import * as login from './login.js';
 import {APP_VERSION,CREDIT} from './version.js';
 
 /* ---------- keadaan ----------
@@ -16,7 +18,7 @@ import {APP_VERSION,CREDIT} from './version.js';
  * tr    {res,notes,s}         kode yang lagi ditonton per baris. s = -1 artinya belum mulai
  * ran   hasil Jalanin terakhir, belum ditonton */
 const S={page:'learn',u:0,step:0};
-const fresh=()=>({ver:0,p:0,tr:null,ran:null,busy:'',tried:[],told:false,wrong:0,win:false,msg:null,set:[],un:[],re:[],ans:'',dead:''});
+const fresh=()=>({ver:0,p:0,tr:null,ran:null,busy:'',tried:[],told:false,wrong:0,win:false,msg:null,set:[],un:[],re:[],ans:'',sent:null,dead:''});
 Object.assign(S,fresh());
 const U=()=>UNITS[S.u],P=()=>store.unit(U().n);
 const KIND=['ask','liat','paham','susun','ubah','benerin','bikin','kertas'];
@@ -30,7 +32,7 @@ const keepDraft=t=>{if(S.page=='play')store.ui().play=t;else P().code[draftKey()
 const PLAY='a = 1\nb = a + 1\nprint(b)';
 
 /* halaman Paham: kenapa tebakan pertamanya salah (kalau salah), poin-poin, lalu satu pertanyaan */
-const pages=()=>{const f=P().first,o=U().ask.opts[f];return[...(o&&f!=U().ask.r?[[`Tadi kamu nebak “${esc(o[0])}”`,o[2]]]:[]),...U().points]};
+const pages=()=>{const f=P().first,o=U().ask.opts[f];return[...(o&&f!=U().ask.r?[[`Tadi kamu nebak “${esc(o[0])}”`,o[2],{v:0,l:[],n:{}}]]:[]),...U().points]};
 const quizOn=()=>kindOf()=='paham'&&S.p>=pages().length;
 const mc=()=>kindOf()=='ask'?U().ask:quizOn()?U().quiz:null;
 const solved=()=>mc()?S.tried.includes(mc().r):S.win;
@@ -59,6 +61,9 @@ const lnk=(a,x)=>`<button class="lnk" data-a="${a}" ${S.busy?'disabled':''}>${x}
 const row=(...x)=>{const a=x.flat().filter(Boolean),L=a.filter(h=>h.startsWith('<button class="lnk"')),B=a.filter(h=>!L.includes(h)).sort((p,q)=>/class="btn s"/.test(q)-/class="btn s"/.test(p));
  return `<div class="row">${L.length?`<div class="links">${L.join('')}</div>`:''}${B.length?`<div class="btns">${B.join('')}</div>`:''}</div>`};
 const head=(t,r='')=>`<h2 class="at">${t}<span>${r}</span></h2>`;
+/* contoh kode di tiap poin Paham, gaya VS Code: barisnya disorot, catatannya di ujung baris, output-nya di bawah */
+const example=x=>{const c=(x.c??U().ver[x.v].code).split('\n');
+ return `<figure class="eg" aria-label="Contoh kode"><div class="eg-t"><span class="py">py</span>contoh.py</div><div class="eg-c">${c.map((t,i)=>`<div class="egl ${x.l.includes(i+1)?'on':''}"><span>${i+1}</span><pre>${hi(t)}</pre>${x.n[i+1]?`<em>${esc(x.n[i+1])}</em>`:''}</div>`).join('')}</div>${x.t?`<table>${x.t.map((r,i)=>`<tr>${r.map(d=>i?`<td>${esc(d)}</td>`:`<th>${esc(d)}</th>`).join('')}</tr>`).join('')}</table>`:x.o!==undefined?`<div class="eg-o"><small>Output</small>${esc(x.o).replace(/\n/g,'<br>')}${x.e?`<br><b>${x.e}</b>`:''}</div>`:''}</figure>`};
 const task=([a,b])=>`<p class="txt short-t">${a}${b?`<small>${b}</small>`:''}</p>`;
 const goal=(t,x)=>`<div class="goal well"><small>${t}</small>${esc(x).replace(/\n/g,'<br>')}</div>`;
 const say=()=>{const m=S.msg;if(!m)return'';return `<p class="hint tight ${S.told?'':S.win?'win':'lose'}" role="status">${m.v?`<b class="verdict">${m.v}</b>`:''}${m.t[0]}<small>${m.t[1]}</small>${m.h?`<small>${m.h}</small>`:''}</p>`};
@@ -70,11 +75,11 @@ function choices(q,done){const last=S.tried.at(-1),wrong=S.tried.filter(i=>i!=q.
 
 /* satu langkah yang lagi ditonton */
 function watching(){const {res:r,s,notes}=S.tr,c=cur(),n=r.steps.length,end=s>=n-1;
- if(!c)return head('Belum ada yang jalan')+`<p class="txt">${explain(r.error)[0]}<small>${explain(r.error)[1]}</small></p>`+row(btn('leave','Balik ke kode','',{s:1}));
+ if(!c)return head('Belum ada yang jalan')+`<p class="txt">${explain(r.error)[0]}<small>${explain(r.error)[1]}</small></p>`+row(btn('leave','Balik ke kode'));
  const t=notes?.[s]||(c.k=='error'?explain(r.error):tell(c)),more=end&&r.full?'<small>Cuma 1000 langkah pertama yang ditampilin</small>':'';
  const liat=kindOf()=='liat',back=btn('back','Mundur','up',{s:1,off:s==0&&!(liat&&S.ver)}),fwd=btn('next',end&&liat&&!S.ver?'Ganti kodenya':'Maju','down',{off:end&&!(liat&&!S.ver)});
  let R;if(kindOf()=='liat')R=row(back,fwd,end&&S.ver&&lnk('swap',U().sw.btn[1]));
- else R=row(back,end&&S.told&&!mc()?btn('other','Soal lain'):fwd,lnk('leave',writes()?'Balik ngedit':'Balik ke soal'));
+ else R=row(back,end&&S.told&&!mc()?btn('other','Soal lain'):end&&stuck()?btn('leave','Balik ngedit'):fwd,!(end&&stuck())&&lnk('leave',writes()?'Balik ngedit':'Balik ke soal'));
  return head(`Baris ${c.l}`,`${s+1} dari ${n}`)+`<p class="txt">${t[0]}<small>${t[1]}</small>${more}</p>`+R}
 
 function box(){const k=kindOf(),q=Q();
@@ -84,7 +89,7 @@ function box(){const k=kindOf(),q=Q();
  if(k=='liat'){const w=U().sw,v=U().ver[S.ver],[o,n]=[w.old,w.nw],up=btn('back','Mundur','up',{s:1,off:!S.ver});
   if(!S.ver)return `<p class="txt">${S.busy||'Siap dijalanin'}<small>Satu klik, satu baris</small></p>`+row(up,btn('next','Mulai','down'));
   return `<h2 class="q">Baris ${w.l} udah diganti</h2><div class="diff"><span class="old">${esc(o)}</span>${ic(I.fwd,20,2.2)}<span class="new">${esc(n)}</span></div><p class="txt">${v.ask[0]}<small>${v.ask[1]}</small></p>`+row(up,btn('next','Mulai','down'))}
- if(k=='paham'){const L=pages(),n=L.length+1;if(!quizOn())return head(`Poin ${S.p+1}`,`${S.p+1} dari ${n}`)+`<p class="txt">${L[S.p][0]}<small>${L[S.p][1]}</small></p>`+row(btn('back','Mundur','up',{s:1,off:!S.p}),btn('next',S.p+2<n?'Maju':'Jawab soal','down'));
+ if(k=='paham'){const L=pages(),n=L.length+1;if(!quizOn())return head(`Poin ${S.p+1}`,`${S.p+1} dari ${n}`)+`<p class="txt">${L[S.p][0]}<small>${L[S.p][1]}</small></p>`+example(L[S.p][2])+row(btn('back','Mundur','up',{s:1,off:!S.p}),btn('next',S.p+2<n?'Maju':'Jawab soal','down'));
   return choices(U().quiz,ok=>[btn('back','Mundur','up',{s:1}),btn('next','Maju','down',{off:1}),ok&&lnk('watch','Liat per baris')])}
  if(k=='susun'){const free=bag().map((x,i)=>[x,i]).filter(([,i])=>!S.set.includes(i)),over=S.win||S.told;
   return task(['Pilih potongan buat masukin ke kode',S.msg?'':'Ada satu yang gak kepakai'])+wanted(q)+(over?'':`<div class="pool">${free.map(([x,i])=>`<button class="piece" data-a="add" data-i="${i}">${hi(x)}</button>`).join('')}</div>`)+say()+
@@ -101,8 +106,9 @@ function box(){const k=kindOf(),q=Q();
  return `<h2 class="q">${miss.length?`Tinggal ${miss.join(', ')}`:`Unit ${U().n} selesai`}</h2><p class="txt short-t">Coba jelasin ini pakai kata-katamu sendiri<small>${U().points.map(p=>p[0]).join('<br>')}</small></p>`+
  row(miss.length>0&&btn('miss',`Kerjain ${miss[0]}`),lnk('again','Ulang unit ini'))}
 
-/* pindah langkah: selalu dua tombol ini, selalu di tempat yang sama. biru = langkah ini udah beres dan gak ada tombol biru lain */
-const ready=()=>S.step<8&&P().now[S.step]&&!$('[data-r=acts] .btn:not(.s):not(:disabled)');
+/* pindah langkah: selalu dua tombol ini, selalu di tempat yang sama. biru = langkah ini udah beres, lanjut */
+const ready=()=>S.page=='learn'&&S.step<8&&!!P().now[S.step];
+const stuck=()=>writes()&&!S.told&&!S.win&&!ready();
 const nextUnit=()=>{const k=UNITS.findIndex((u,i)=>i!=S.u&&!store.finished(u.n));return k};
 function dock(){if(S.page!='learn')return'';const b=(a,small,name,side,o='')=>{const g=`<i>${ic(side=='l'?I.bwd:I.fwd,18,2.4)}</i>`,m=`<span>${name}</span>`;return `<button class="hopb ${side} ${o.c||''}" data-a="${a}" aria-label="${small}: ${name}" ${o.d||''}>${side=='l'?g+m:m+g}</button>`},n=S.step;
  const L=n>0?b('prev',`Langkah ${n}`,STEPS[n-1],'l'):'<span></span>',k=nextUnit();
@@ -155,7 +161,7 @@ function lines(text,edit,build){const L=$('.lines'),sig=JSON.stringify([edit||te
  if(L._sig===sig)return;L._sig=sig;L.classList.toggle('edit-on',!!edit);L.classList.toggle('build',!!build);
  if(build){L.innerHTML=(S.set.length?S.set.map((i,k)=>`<div class="ln" data-l="${k+1}" data-a="take" data-i="${i}" role="button" tabindex="0"><span class="n">${k+1}</span><pre>${hi(bag()[i])}</pre><span class="iv">klik buat balikin</span></div>`).join(''):'')+'<div class="slot">Baris berikutnya masuk ke sini</div>';return}
  L.innerHTML='<div class="hl"></div><div class="rows">'+rows(text)+'</div>';
- if(edit){const e=editor(text,t=>{const had=S.msg||S.ran,ask=nanya();keepDraft(t);$('.rows',L).innerHTML=rows(t);if(had||ask!=nanya())paint()});L.append(e)}}
+ if(edit){const e=editor(text,t=>{const had=S.msg||S.ran,ask=nanya();keepDraft(t);$('.rows',L).innerHTML=rows(t);if(had||ask!=nanya())paint();else aim()});L.append(e)}}
 
 let adv=false,seenAt=null;
 const see=x=>{$('.desk').dataset.see=x;$$('.see button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.i==x))};
@@ -169,7 +175,7 @@ function paint(){const k=kindOf(),c=cur(),act=document.activeElement?.dataset?.a
  $$('.nav [data-a=unit]').forEach(b=>{const i=+b.dataset.i;!play&&i==S.u?b.setAttribute('aria-current','true'):b.removeAttribute('aria-current');$('em',b).hidden=!store.finished(UNITS[i].n)});
  /* daftar unit bisa digeser kalau layarnya pendek. unit yang lagi dibuka selalu keliatan */
  const un=$('.units'),ub=$('.units [aria-current]');if(ub&&un._u!==S.u){un._u=S.u;const a=ub.offsetTop-un.offsetTop;if(a<un.scrollTop+30||a+ub.offsetHeight>un.scrollTop+un.clientHeight)un.scrollTop=a-un.clientHeight/2}
- $('.desk').classList.toggle('idle',!res());$('.desk').classList.toggle('paper',k=='kertas'&&!S.tr);
+ $('.desk').classList.toggle('idle',!res());$('.desk').classList.toggle('paper',k=='kertas'&&!S.tr);$('.desk').classList.toggle('poin',k=='paham'&&!quizOn());
  const V=$('.ver');V.hidden=k!='liat';if(k=='liat'){V.classList.toggle('ret',S.ver==1);$$('button',V).forEach((b,i)=>{put(b,esc(U().ver[i].label));b.setAttribute('aria-pressed',i==S.ver)})}
  lines(code(),writes()&&!S.tr&&!S.told?draftKey():'',k=='susun'&&!S.win&&!S.told);
  const L=$('.lines'),sl=k=='liat'?U().sw.l:0;$$('.ln').forEach(e=>e.classList.toggle('swl',+e.dataset.l==sl));L.classList.toggle('changed',k=='liat'&&!!S.ver);
@@ -191,7 +197,24 @@ function paint(){const k=kindOf(),c=cur(),act=document.activeElement?.dataset?.a
   $$('.ln').forEach(e=>{const n=+e.dataset.l;e.classList.toggle('on',n==l);e.classList.toggle('wait',wait.has(n));const x=iv.get(n)||'',v=$('.iv',e);if(put(v,esc(x))&&x)fadeIn(v,{w:lands&&n==l?FLY.land:0})})}
  if(typeof inAns=='number'&&$('.ans:not(:read-only)')){const e=$('.ans');if(document.activeElement!=e){e.focus();e.setSelectionRange(inAns,inAns)}}
  else if(tabbed&&inBox&&!document.activeElement?.matches?.('.ed'))($(`[data-r=box] [data-a=${act}]:not(:disabled)`)||$('[data-r=box] .btn:not(:disabled)')||$('[data-r=box] button:not(:disabled)'))?.focus();
- mark()}
+ aim();mark()}
+
+/* ---------- penunjuk arah ----------
+ * di tiap layar paling banyak satu tombol biru: yang harus dipencet berikutnya.
+ *   langkahnya udah beres      tombol pindah langkah, biarpun lagi ngulang
+ *   belum milih / ngisi        gak ada tombol biru. kotaknya cuma ditandai .aim buat tes, gak keliatan (Dickson nolak garisnya)
+ *   udah siap                  tombol utama
+ * tombol utama yang belum waktunya jadi abu, tapi tetap bisa dipencet */
+function aim(){const main=$(MAIN),go=$('.dock .ready');let t=main;
+ if(go)t=go;
+ else if(S.busy||S.dead)t=null;
+ else if(S.tr||S.told||S.win);
+ else if(mc())t=$('.opts');
+ else if(kindOf()=='susun')t=S.set.length<Q().lines.length?$('.pool'):S.msg?$('.vs'):main;
+ else if(kindOf()=='kertas')t=!S.ans.trim()||S.ans===S.sent?$('.ans'):main;
+ else if(writes()){const d=draft();if(!d.trim()||S.msg||S.page=='learn'&&d===Q().code)t=$('.vs')}
+ $$('.aim').forEach(e=>e!=t&&e.classList.remove('aim'));$$('.btn.dim').forEach(e=>e!=main&&e.classList.remove('dim'));
+ main?.classList.toggle('dim',t!=main);t?.classList.add('aim')}
 
 /* nilai pindah: dari tulisan aslinya di kode ke tempat barunya */
 function fly(){const c=cur();if(!c?.fly||calm())return;c.fly.forEach((f,i)=>{if(f.text.length>30)return;
@@ -210,17 +233,26 @@ function goto(step){token_++;stop();swapEnd();Object.assign(S,fresh(),{step});P(
 /* ---------- pindah langkah ----------
  *    0  kartu judul langkah baru masuk dari arah tujuan, nutupin langkah lama
  *  260  garis progres di atas maju, isi di baliknya diganti
- *  960  kartunya keluar, langkah baru keliatan */
-const TURN={in:260,out:320,hold:()=>settings.get('card')=='cepat'?250:700};let turning=false;
+ *  960  kartunya keluar, langkah baru keliatan
+ * ganti unit beda sendiri: kartunya dari bawah, angka unit lama muter jadi angka baru, dan ditahan lebih lama */
+const TURN={in:260,out:320,hold:()=>settings.get('card')=='cepat'?250:700,unit:()=>settings.get('card')=='cepat'?[0,360,250]:[380,560,900]};   /* unit: diem dulu, angka muter, kebaca */let turning=false;
 async function turn(dir,change){if(turning)return;if(settings.get('card')=='off'){stop();swapEnd();hideTip();change();return}turning=true;stop();swapEnd();hideTip();
  const D=$('.desk'),e=document.createElement('div'),still=calm(),far=`translateX(${dir*102}%)`,back=`translateX(${dir*-102}%)`;
  const paper=(u,n)=>`<div><b>${n<8?n+1:ic(I.ok,44,2.6)}</b><p>${STEPS[n]||'Selesai'}<small>${ABOUT[n]}</small></p><em>${n<8?`Langkah ${n+1} dari 8`:`Unit ${u.n}`}</em></div>`;
  const old=[S.u,S.step,S.page];e.className='turn';e.setAttribute('role','status');
- const go=(f,o)=>e.animate(f,{fill:'both',...o}).finished.catch(()=>{});
- try{const to=change.peek();e.innerHTML=paper(UNITS[to[0]],to[1]);D.classList.add('turning');D.append(e);
-  await go(still?[{opacity:0},{opacity:1}]:[{transform:far},{transform:'none'}],{duration:TURN.in,easing:token('--out')});
-  change();paint();await new Promise(r=>{cut=r;setTimeout(r,queue.length?0:TURN.hold())});cut=null;
-  await go(still?[{opacity:1},{opacity:0}]:[{transform:'none'},{transform:back}],{duration:TURN.out,easing:token('--move')})}
+ const go=(x,f,o)=>x.animate(f,{fill:'both',...o}).finished.catch(()=>{});
+ try{const to=change.peek(),A=UNITS[S.u],B=UNITS[to[0]],chap=A!=B,Y=x=>chap?x.replace('X','Y'):x;
+  const face=(u,c)=>`<div class="${c}" ${c=='was'?'aria-hidden="true"':''}><i><b>${u.n}</b></i><p>${u.title}<small>${u.phase}</small></p></div>`;
+  if(chap){e.classList.add('chap');e.innerHTML=`<em>Unit</em><div class="roll">${still?'':face(A,'was')}${face(B,'now')}</div>`}else e.innerHTML=paper(B,to[1]);D.classList.add('turning');D.append(e);
+  await go(e,still?[{opacity:0},{opacity:1}]:[{transform:Y(far)},{transform:'none'}],{duration:chap?380:TURN.in,easing:token('--out')});
+  change();paint();let hold=TURN.hold();
+  if(chap){const [rest,roll,read]=TURN.unit();hold=still?read:rest+roll+read;
+   if(!still){const o={duration:roll,delay:rest,easing:token('--move')},P=(q,...f)=>$$(q,e).forEach(x=>go(x,f.map(([y,a,offset])=>({transform:`translateY(${y*dir}%)`,opacity:a,offset})),o));
+    P('.was b',[0,1,0],[-100,1,1]);P('.now b',[100,1,0],[0,1,1]);
+    /* judul lama ilang dulu, baru judul baru masuk, jadi gak numpuk */
+    P('.was p',[0,1,0],[-30,0,.45],[-30,0,1]);P('.now p',[30,0,0],[30,0,.5],[0,1,1])}}
+  await new Promise(r=>{cut=r;setTimeout(r,queue.length?0:hold)});cut=null;
+  await go(e,still?[{opacity:1},{opacity:0}]:[{transform:'none'},{transform:Y(back)}],{duration:chap?420:TURN.out,easing:token('--move')})}
  finally{e.remove();D.classList.remove('turning');turning=false}
  setTimeout(()=>{while(queue.length&&!turning)key(queue.shift())})}
 /* masuk langkah Liat: langsung di baris 1 kalau Python udah siap */
@@ -271,14 +303,14 @@ const ACT={
  unset(){if(S.un.length){S.re.push(S.set);S.set=S.un.pop();S.ran=S.msg=null}},
  reset(){if(S.re.length){S.un.push(S.set);S.set=S.re.pop();S.ran=S.msg=null}},
  async check(){if(S.busy)return;const k=kindOf(),q=Q();
-  if(k=='kertas'){if(!S.ans.trim())return void $('.ans').focus();const r=await wait(trace(q.code));if(!r)return;const e=judgePaper(S.ans,paper(r));e?lose(e):win(PRAISE[k])}
+  if(k=='kertas'){if(!S.ans.trim())return void $('.ans').focus();S.sent=S.ans;const r=await wait(trace(q.code));if(!r)return;const e=judgePaper(S.ans,paper(r));e?lose(e):win(PRAISE[k])}
   else{const r=await wait(python(code(),asks(q)));if(!r)return;S.ran=r;const e=judge(q,r);e?lose(e):win(PRAISE[k])}
   const ok=S.win;return()=>verdict(ok,null)},
  page(b){if(phone.matches)rail(true);if(b.dataset.i==S.page)return;if(b.dataset.i=='learn')return openUnit(S.u);token_++;Object.assign(S,fresh(),{page:'play'})},
  unit(b){const i=+b.dataset.i;if(phone.matches)rail(true);if(S.page=='learn'&&i==S.u&&S.step<8)return;return moveUnit(i)},
- cloud(){settings.open(true)},
+ cloud(){settings.open()},
  see(b){see(b.dataset.i)},
- set(b){settings.open(b.classList.contains('alert'))},
+ set(){settings.open()},
  rail(){const f=$('.fold'),open=$('#app').classList.contains('rail');f.classList.add('moving');clearTimeout(f._t);f._t=setTimeout(()=>f.classList.remove('moving'),calm()?0:open?520:430);rail(!open);hideTip()}};
 const phone=matchMedia('(max-width:900px)');
 let last=0;
@@ -347,7 +379,7 @@ function key(e){if(e.isComposing)return;
  if(k=='Enter'&&e.shiftKey&&field()&&writes()){eat();if(!e.repeat)press('[data-a=try]:not(:disabled)');return}
  if(k=='Enter'||k==' '&&!field()){eat();if(e.repeat)return;const L=items();
   if(L[sel]?.matches('.ans')){L[sel].focus();return}
-  if(L[sel])L[sel].click();else if(field())type();else if(press(MAIN)||press('.dock .ready')||S.tr&&press('[data-a=leave]'));else if(L.length){sel=0;mark()}return}
+  if(L[sel])L[sel].click();else if(field())type();else if(press('.dock .ready')||press(MAIN)||S.tr&&press('[data-a=leave]'));else if(L.length){sel=0;mark()}return}
  if(/^[a-d]$/i.test(k)&&mc()&&!S.tr){eat();press(`.opts [data-i="${'abcd'.indexOf(k.toLowerCase())}"]:not(:disabled)`);return}
  /* langsung ngetik juga bisa: hurufnya masuk ke kotak */
  if(field()&&(k.length==1||k=='Backspace')){e.stopImmediatePropagation();type()}
@@ -355,7 +387,7 @@ function key(e){if(e.isComposing)return;
 
 function listen(){
  $('#app').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled){const main=b.matches('.btn:not(.s)');act(b.dataset.a,b);if(b.matches('.btn'))release(main)}});
- $('#app').addEventListener('input',e=>{if(e.target.matches('.ans')){S.ans=e.target.value;if(S.page=='play')S.ran=null}if(e.target.matches('.ed,.ans'))typed(e.target)});
+ $('#app').addEventListener('input',e=>{if(e.target.matches('.ans')){S.ans=e.target.value;if(S.page=='play')S.ran=null;aim()}if(e.target.matches('.ed,.ans'))typed(e.target)});
  $('#app').addEventListener('focusin',e=>{if(e.target.matches('.ed,.ans')){snap=shot(e.target);if(sel>=0){sel=-1;mark()}}});
  addEventListener('pointerdown',()=>{tabbed=false},true);
  addEventListener('keydown',key,true);
@@ -363,14 +395,16 @@ function listen(){
  $('.lines').addEventListener('click',e=>{if(!e.target.closest('.ed'))$('.ed')?.focus()});
  rail(phone.matches);phone.addEventListener('change',()=>rail(phone.matches))}
 
-/* titik merah di Settings kalau progres gak aman: token ditolak, atau di web sinkronnya belum nyala */
-let unsaved=false;const health=()=>{if(!$('#msg'))return;const s=sync.status(),t=unsaved?'Progress not saved to file.':s=='denied'?'Sync stopped. Get a new token in Settings.':s=='off'&&!store.onLaptop?'Saved on this device only. Turn on sync in Settings.':'';
+/* titik merah di Settings kalau progres gak aman: gagal ditulis, atau login-nya udah gak berlaku */
+let unsaved=false;const health=()=>{if(!$('#msg'))return;const s=sync.status(),t=unsaved?'Progress not saved to file.':s=='denied'?'Sync stopped. Log in again in Settings.':'';
  $('#msg').textContent=t;const b=$('.foot [data-a=set]');b.classList.toggle('alert',!!t);$('.burger').classList.toggle('alert',!!t);$('.burger').setAttribute('aria-label',t?'Open menu. '+t:'Open menu');b.setAttribute('aria-label',t?'Settings. '+t:'Settings')};
-/* lampu di samping judul. LIVE = semua progres udah ada di GitHub. kedip tiap GitHub beneran ngejawab */
-const LAMP={live:['LIVE','Progres kesimpen ke GitHub'],saving:['SAVING','Lagi nyimpen ke GitHub'],offline:['OFFLINE','Gak kesambung ke GitHub. Progres aman di perangkat ini, nanti nyusul sendiri'],denied:['OFFLINE','Token ditolak GitHub. Pasang token baru di Settings'],off:['OFFLINE','Belum disambungin ke GitHub. Pasang token di Settings']};
+/* lampu di samping judul. LIVE = semua progres udah ada di akun. kedip tiap servernya beneran ngejawab */
+const LAMP={live:['LIVE','Progres kesimpen di akun kamu'],saving:['SAVING','Lagi nyimpen ke akun kamu'],offline:['OFFLINE','Gak kesambung. Progres aman di perangkat ini, nanti nyusul sendiri'],denied:['OFFLINE','Login-nya udah gak berlaku. Masuk lagi lewat Settings'],off:['OFFLINE','Belum login']};
 function lamp(){const b=$('.live-p');if(!b)return;const s=store.cloudState(),[t,why]=LAMP[s];b.dataset.state=s;put($('span',b),t);b.title=why;b.setAttribute('aria-label',`${t}. ${why}`);
  if(s=='live'){const d=$('.ss-dot',b);d.classList.remove('blink');void d.offsetWidth;d.classList.add('blink')}settings.refresh()}
 store.onFail(x=>{unsaved=x;health()});sync.onStatus(health);
+/* belum login: cuma halaman login yang muncul, sisanya gak dijalanin sama sekali */
+if(!akun.ready()){login.show();await new Promise(()=>{})}
 await store.load();settings.apply();
 /* langsung ke unit paling awal yang belum selesai */
 S.u=Math.max(0,UNITS.findIndex(u=>!store.finished(u.n)));S.step=Math.min(P().at||0,8);

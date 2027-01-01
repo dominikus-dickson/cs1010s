@@ -1,39 +1,53 @@
-/* Settings: pengaturan di kiri, daftar tombol keyboard di kanan. Dibuka lewat sidebar atau Ctrl + , */
-import {$,$$,ic,I} from './base.js';
+/* Settings: daftar bagian di kiri, isinya di kanan. Di HP semua bagian ditumpuk jadi satu halaman.
+   Urutannya: akun, yang sering diubah, data (yang bahaya paling bawah), baru daftar tombol. Dibuka lewat sidebar atau Ctrl + , */
+import {$,$$,ic,I,put} from './base.js';
 import {resetView} from './view.js';
 import * as store from './store.js';
-import * as sync from './sync.js';
+import * as akun from './akun.js';
 import {APP_VERSION,CREDIT} from './version.js';
 const DEF={code:'18',anim:'on',card:'normal'};
 export const get=k=>store.ui().set?.[k]??DEF[k];
 export function apply(){const D=document.documentElement;D.style.setProperty('--code',get('code')+'px');D.classList.toggle('still',get('anim')=='off')}
 
-const PICK=[
- ['Tampilan',[['code','Ukuran kode',[['16','Kecil'],['18','Normal'],['21','Besar']]]]],
- ['Gerakan',[['anim','Animasi',[['on','Nyala'],['off','Mati']]],['card','Kartu judul tiap ganti langkah',[['normal','Normal'],['cepat','Cepat'],['off','Mati']]]]]];
 const KEYS=[
  ['Pindah',[['← →','Langkah'],['↑ ↓','Baris, poin, atau pilihan'],['Alt+← →','Langkah, sambil ngetik'],['Alt+↑ ↓','Unit atau Visualizer']]],
  ['Jawab',[['Enter','Pakai yang dipilih, atau lanjut'],['A B C D','Pilih jawaban langsung'],['Ctrl+Enter','Tombol biru'],['Ctrl+Z','Batalin'],['Ctrl+Y','Ulangi']]],
  ['Ngetik',[['Enter','Masuk ke kotak kode'],['Esc','Keluar dari kotak, atau balik'],['Shift+Enter','Jalanin kode'],['Tab','Geser ke kanan']]],
  ['Layar',[['Ctrl+scroll','Zoom'],['Ctrl+0','Ukuran awal'],['F','Layar penuh'],['Ctrl+,','Settings']]]];
 const caps=k=>k.split(' ').map(x=>x.split('+').map(y=>`<kbd>${y}</kbd>`).join('')).join('');
-const row=(t,x)=>`<div class="set-row"><span>${t}</span><div class="seg">${x}</div></div>`;
-export const html=()=>`<dialog class="set card" aria-labelledby="set-t"><header><h2 id="set-t">Settings<small>CS1010S ${APP_VERSION} ${CREDIT}</small></h2><button data-s="close" aria-label="Tutup">${ic(I.x.replace(/pathLength="1" /g,''),20,2.2)}</button></header><div class="set-in"><div>
- ${PICK.map(([h,L])=>`<h3>${h}</h3>${L.map(([k,t,o])=>row(t,o.map(([v,n])=>`<button data-s="pick" data-k="${k}" data-v="${v}">${n}</button>`).join(''))).join('')}${h=='Tampilan'?row('Zoom dan lebar panel','<button data-s="view">Balikin ke awal</button>'):''}`).join('')}
- <h3>Progres</h3>${row('Cadangan','<button data-s="save">Simpan file</button><button data-s="load" data-ask="Timpa progres?">Buka file</button>')}<div class="sync"></div>${row('Mulai dari nol','<button class="bad" data-s="wipe">Hapus progres</button>')}<p class="set-msg" role="status"></p><input type="file" accept=".json,application/json" hidden></div>
- <div class="set-keys"><h3>Tombol keyboard</h3>${KEYS.map(([h,L])=>`<h4>${h}</h4><dl>${L.map(([k,t])=>`<div><dt>${caps(k)}</dt><dd>${t}</dd></div>`).join('')}</dl>`).join('')}</div></div></dialog><dialog class="set ask card" aria-labelledby="ask-t" aria-describedby="ask-d"></dialog>`;
+/* satu pengaturan: judul, penjelasan pendek, tombolnya di kanan */
+const row=(t,d,x,c='')=>`<div class="set-row ${c}"><div><b>${t}</b><p>${d}</p></div><div class="ctl">${x}</div></div>`;
+const pick=(k,t,d,L)=>row(t,d,L.map(([v,n])=>`<button data-s="pick" data-k="${k}" data-v="${v}">${n}</button>`).join('')).replace('"ctl"',`"ctl seg" role="group" aria-label="${t}"`);
+const flip=(k,t,d)=>row(t,d,`<button class="sw" role="switch" aria-label="${t}" data-s="flip" data-k="${k}"><i></i></button>`);
+const PAGES=[
+ ['akun','Akun','<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.400 3.600-7 8-7s8 2.600 8 7"/>',()=>
+  `<div class="set-row who"><span class="ava" aria-hidden="true"></span><div><b class="who-n"></b><p class="who-s"></p></div><div class="ctl"><button data-s="sync">Sync sekarang</button></div></div>`
+  +row('Keluar','Progres kamu tetap kesimpen di akun','<button data-s="out" data-ask="Yakin keluar?">Keluar</button>')],
+ ['tampilan','Tampilan','<rect x="3" y="4" width="18" height="13" rx="2.500"/><path d="M9 21h6M12 17v4"/>',()=>
+  pick('code','Ukuran kode','Besar tulisan di kotak kode',[['16','Kecil'],['18','Normal'],['21','Besar']])
+  +flip('anim','Animasi','Gerakan waktu pindah langkah dan baris')
+  +pick('card','Kartu judul','Muncul tiap ganti langkah atau unit',[['normal','Normal'],['cepat','Cepat'],['off','Mati']])
+  +row('Susunan layar','Balikin zoom dan lebar panel ke ukuran awal','<button data-s="view">Balikin</button>','lap-only')],
+ ['progres','Progres','<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',()=>
+  row('Simpan cadangan','Unduh semua progres jadi satu file','<button data-s="save">Simpan file</button>')
+  +row('Buka cadangan','Progres sekarang diganti isi file','<button data-s="load" data-ask="Timpa progres?">Pilih file</button>')
+  +row('Hapus progres','Semua unit mulai lagi dari nol','<button class="bad" data-s="wipe">Hapus...</button>','risk')],
+ ['tombol','Tombol keyboard','<rect x="2" y="6" width="20" height="12" rx="2.500"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M8 14h8"/>',()=>
+  `<div class="set-keys">${KEYS.map(([h,L])=>`<div><h4>${h}</h4><dl>${L.map(([k,t])=>`<div><dt>${caps(k)}</dt><dd>${t}</dd></div>`).join('')}</dl></div>`).join('')}</div>`]];
+export const html=()=>`<dialog class="set pref card" aria-labelledby="set-t"><div class="pref-nav"><h2 id="set-t">Settings</h2><div role="tablist" aria-orientation="vertical" aria-labelledby="set-t">${PAGES.map(([k,t,d])=>`<button role="tab" id="tab-${k}" aria-controls="pg-${k}" data-s="page" data-p="${k}">${ic(d,18)}${t}</button>`).join('')}</div><small>CS1010S ${APP_VERSION} <br>${CREDIT}</small></div>
+ <div class="pref-in">${PAGES.map(([k,t,,f])=>`<section role="tabpanel" id="pg-${k}" aria-labelledby="tab-${k}"><h3>${t}</h3>${f()}</section>`).join('')}<p class="set-msg" role="status"></p><input type="file" accept=".json,application/json" hidden></div><button class="shut-set" data-s="close" aria-label="Tutup">${ic(I.x.replace(/pathLength="1" /g,''),20,2.2)}</button></dialog><dialog class="set ask card" aria-labelledby="ask-t" aria-describedby="ask-d"></dialog>`;
 
-/* sinkron: tokennya diketik sendiri di tiap perangkat */
-const SAY={live:'LIVE. Semua progres udah ada di GitHub',saving:'Lagi nyimpen ke GitHub',offline:'Lagi gak kesambung. Nanti dicoba lagi sendiri',denied:'Token ditolak GitHub. Putusin, terus pasang token baru'};
-function drawSync(){const e=$('.sync');if(!e)return;const on=sync.on();
- e.innerHTML=on?row('Sinkron antar perangkat','<button data-s="unsync" data-ask="Putusin?">Putusin</button>')+`<p>${SAY[store.cloudState()]}${store.cloudAt()?`. Terakhir kesimpen ${new Date(store.cloudAt()).toTimeString().slice(0,5)}`:''}</p>`
- :row('Sinkron antar perangkat','<input type="password" aria-label="Token GitHub" placeholder="Token GitHub" autocomplete="off" spellcheck="false"><button data-s="sync">Sambungin</button>')
- +'<p>Bikin token di <a href="https://github.com/settings/tokens/new?scopes=gist&description=CS1010S" target="_blank" rel="noopener">GitHub</a>, centang <code>gist</code> aja. Tiap perangkat dipasangin sendiri, HP juga</p>'}
-export const refresh=()=>{if(isOpen()&&sync.on()&&!$('.sync [data-was]'))drawSync()};
+/* akun yang lagi login */
+const SAY={live:'Progres kesimpen',saving:'Lagi nyimpen...',offline:'Gak kesambung. Progres aman di sini, nanti dikirim sendiri',denied:'Login-nya udah gak berlaku. Keluar, terus masuk lagi',off:'Belum login'};
+function drawAcct(){if(!$('.who'))return;const u=akun.user(),s=store.cloudState();put($('.ava'),u.slice(0,1).toUpperCase());put($('.who-n'),u);$('.who-s').dataset.state=s;
+ put($('.who-s'),SAY[s]+(s=='live'&&store.cloudAt()?`, ${new Date(store.cloudAt()).toTimeString().slice(0,5)}`:''))}
+export const refresh=()=>{if(isOpen())drawAcct()};
+function page(k){$$('.pref [role=tab]').forEach(b=>{const on=b.dataset.p==k;b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1});$$('.pref section').forEach(e=>e.classList.toggle('on',e.id=='pg-'+k));$('.pref-in').scrollTop=0}
 const box=()=>$('.set'),ask=()=>$('.ask'),say=t=>{$('.set-msg').textContent=t};
-function marks(){$$('.set [data-k]').forEach(b=>b.setAttribute('aria-pressed',get(b.dataset.k)==b.dataset.v))}
+function marks(){$$('.set [data-k]').forEach(b=>b.dataset.v?b.setAttribute('aria-pressed',get(b.dataset.k)==b.dataset.v):b.setAttribute('aria-checked',get(b.dataset.k)!='off'))}
 export const isOpen=()=>!!box()?.open;
-export function open(sync){if(isOpen())return;say('');drawSync();calmAsk();marks();box().showModal();$('.set [aria-pressed=true]').focus();if(sync)$('.sync').scrollIntoView({block:'center'})}
+const seen=e=>e.getClientRects().length>0;
+export function open(){if(isOpen())return;say('');drawAcct();calmAsk();marks();page('akun');box().showModal();($$('.pref [aria-selected=true]').find(seen)||$('.shut-set')).focus()}
 /* hapus progres: dua pop up. yang pertama ngingetin apa yang ilang, yang kedua peringatan terakhir.
    fokus selalu mulai di Batal, jadi Enter dua kali gak ngapus apa apa */
 function wipeAsk(n){const U=Object.values(store.data().units),done=U.filter(u=>u.done.every(Boolean)).length,steps=U.reduce((s,u)=>s+u.done.filter(Boolean).length,0),a=ask();
@@ -47,20 +61,21 @@ function calmAsk(){$$('.set [data-was]').forEach(b=>{b.textContent=b.dataset.was
 function sure(b){if(b.dataset.was){calmAsk();return true}calmAsk();b.dataset.was=b.textContent;b.textContent=b.dataset.ask;return false}
 const DO={
  close(){box().close()},
+ page(b){calmAsk();say('');page(b.dataset.p)},
+ flip(b){(store.ui().set??={})[b.dataset.k]=get(b.dataset.k)=='off'?'on':'off';store.save();apply();marks()},
  pick(b){(store.ui().set??={})[b.dataset.k]=b.dataset.v;store.save();apply();marks()},
  view(){resetView();say('Ukuran udah balik ke awal')},
  save(){const a=document.createElement('a'),d=new Date(),p=n=>String(n).padStart(2,'0'),u=URL.createObjectURL(new Blob([JSON.stringify(store.data())],{type:'application/json'}));a.href=u;a.download=`cs1010s-progres-${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);say('Cadangan disimpan di folder Downloads')},
  load(b){if(sure(b))$('.set input[type=file]').click()},
- async sync(b){const i=$('.sync input'),t=i.value.trim();if(!t)return i.focus();b.disabled=true;say('Nyambungin...');
-  try{await store.connect(t);location.reload()}catch(e){store.disconnect();b.disabled=false;say(e.code==401?'Tokennya salah atau udah kedaluwarsa':e.code==403||e.code==404?'Token ini belum punya izin gist':'Gak bisa nyambung ke GitHub. Cek internetnya')}},
- unsync(b){if(sure(b)){store.disconnect();drawSync();say('Sinkron dimatiin di perangkat ini. Progresnya tetap ada')}},
+ async sync(b){b.disabled=true;say('Nyambungin...');const good=await store.syncNow();b.disabled=false;b.focus();drawAcct();say(good?'Udah sama dengan akun':'Belum bisa nyambung. Cek internetnya')},
+ async out(b){if(!sure(b))return;b.disabled=true;say('Nyimpen dulu...');await store.leave();location.reload()},
  wipe(){wipeAsk(1)}};
 export function start(){const d=box();ask().addEventListener('click',e=>{e.stopPropagation();const b=e.target.closest('[data-q]');if(b)ASK[b.dataset.q](b);else if(e.target==ask())ask().close()});
  d.addEventListener('click',e=>{e.stopPropagation();if(e.target==d)return d.close();const b=e.target.closest('[data-s]');if(!b)return;if(!b.dataset.ask)calmAsk();DO[b.dataset.s](b)});
- d.addEventListener('keydown',e=>{if(e.key=='Enter'&&e.target.matches('.sync input')){e.preventDefault();DO.sync($('[data-s=sync]'))}});
  $('input[type=file]',d).addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;let x;try{x=JSON.parse(await f.text())}catch{}
   if(store.replace(x)){await store.flush();location.reload()}else say('File ini bukan cadangan progres CS1010S')})}
-/* atas bawah pindah baris, kiri kanan pindah tombol di baris yang sama. Enter dan Esc udah bawaan browser */
+/* di daftar kiri: atas bawah ganti bagian, kanan masuk ke isinya. di isi: atas bawah pindah baris, kiri kanan pindah pilihan,
+   kiri mentok balik ke daftar. Enter, Spasi, dan Esc udah bawaan browser */
 export function key(e){const k=e.key;
  if(ask().open){const d={ArrowLeft:-1,ArrowUp:-1,ArrowRight:1,ArrowDown:1}[k],L=$$('.ask button');if(d||/^f$/i.test(k)||(e.ctrlKey||e.metaKey)&&k==','){e.preventDefault();e.stopImmediatePropagation()}
   if(d)L[Math.max(0,Math.min(L.length-1,L.indexOf(document.activeElement)+d))].focus();
@@ -68,8 +83,10 @@ export function key(e){const k=e.key;
   if(e.repeat&&(k=='Enter'||k==' '))e.preventDefault();return}
  if((e.ctrlKey||e.metaKey)&&k==','){e.preventDefault();e.stopImmediatePropagation();box().close();return}
 
- if(e.target.matches?.('.sync input')&&!/^Arrow(Up|Down)$/.test(k)){e.stopImmediatePropagation();if(k=='Enter'){e.preventDefault();DO.sync($('[data-s=sync]'))}return}
  const ud={ArrowUp:-1,ArrowDown:1}[k],lr={ArrowLeft:-1,ArrowRight:1}[k];if(!ud&&!lr){if(k=='f'||k=='F')e.stopImmediatePropagation();return}
- e.preventDefault();e.stopImmediatePropagation();const R=$$('.set .seg'),i=Math.max(0,R.findIndex(r=>r.contains(document.activeElement))),L=$$('button',R[i]);
- if(ud){const r=R[(i+ud+R.length)%R.length];($('[aria-pressed=true]',r)||$('button',r)).focus()}
- else{const b=L[Math.max(0,Math.min(L.length-1,L.indexOf(document.activeElement)+lr))];b.focus();if(b.dataset.k)b.click()}}
+ e.preventDefault();e.stopImmediatePropagation();const at=document.activeElement,tab=at.closest('.pref [role=tab]'),T=$$('.pref [role=tab]').filter(seen),R=$$('.pref .ctl').filter(seen),into=r=>r&&($('[aria-pressed=true]',r)||$('button',r)).focus();
+ if(tab){if(ud){const b=T[(T.indexOf(tab)+ud+T.length)%T.length];b.click();b.focus()}else if(lr>0)into(R[0]);return}
+ const i=R.findIndex(r=>r.contains(at));if(i<0)return into(R[0]);
+ if(ud)return into(R[(i+ud+R.length)%R.length]);
+ const L=$$('button',R[i]),n=L.indexOf(at)+lr;if(n<0)return T.find(b=>b.ariaSelected=='true')?.focus();
+ const b=L[n];if(b){b.focus();if(b.dataset.v)b.click()}}

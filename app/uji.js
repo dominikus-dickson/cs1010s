@@ -7,7 +7,7 @@ const until=async(f,w)=>{for(let i=0;i<600;i++){const x=f();if(x)return x;await 
 const click=async(a,w)=>{const b=await until(()=>!$('.turn')&&$(`${a=='go'?'.dock':'[data-r=box]'} [data-a=${a}]:not(:disabled)`),w+'/'+a);if(a=='go'&&!b.matches('.ready'))throw new Error(w+': tombol lanjut belum biru padahal udah beres');b.click();await nap(30)};
 const type=t=>{const e=$('.ed,.ans');e.value=t;e.dispatchEvent(new Event('input',{bubbles:true}))};
 const text=()=>$('[data-r=box]').innerText,cur=()=>$('.steps .cur')?.innerText.trim();
-export async function walk(i,mode='bener'){const u=UNITS[i],log=[],pos=new Set(),spot=q=>{const e=$(q);if(!e)return;let x=0,y=0;for(let n=e;n;n=n.offsetParent){x+=n.offsetLeft;y+=n.offsetTop}pos.add(q+' '+x+','+y)},tight=()=>{if($('.dock .ready')&&$('.btns .btn:not(.s):not(:disabled)'))log.push(cur()+': dua tombol biru');if(!$('.turn'))['.dock .l','.dock .r','.btns .btn.s','.btns .btn:not(.s)'].forEach(spot);$$('.btns .cap,.hopb,.links').filter(e=>e.scrollWidth>e.clientWidth+1).forEach(e=>log.push(cur()+': tombol kepanjangan: '+e.innerText));const bad=['.body','.memo','.lines'].filter(q=>$(q).offsetParent&&$(q).scrollHeight>$(q).clientHeight+2||$(q).scrollWidth>$(q).clientWidth+2);if(bad.length)log.push(cur()+' '+(($('.at,.q')||{}).innerText||'').replace(/\n/g,' ')+': gak muat di '+bad)};
+export async function walk(i,mode='bener'){const u=UNITS[i],log=[],pos=new Set(),spot=q=>{const e=$(q);if(!e)return;let x=0,y=0;for(let n=e;n;n=n.offsetParent){x+=n.offsetLeft;y+=n.offsetTop}pos.add(q+' '+x+','+y)},tight=()=>{if(!$('.turn')&&cur()&&$$('.aim').length!=1)log.push(cur()+': yang biru ada '+$$('.aim').length);if($$('.dock .ready,.btns .btn:not(.s):not(.dim):not(:disabled)').length>1)log.push(cur()+': dua tombol biru');if(!$('.turn'))['.dock .l','.dock .r','.btns .btn.s','.btns .btn:not(.s)'].forEach(spot);$$('.btns .cap,.hopb,.links').filter(e=>e.scrollWidth>e.clientWidth+1).forEach(e=>log.push(cur()+': tombol kepanjangan: '+e.innerText));const bad=['.body','.memo','.lines'].filter(q=>$(q).offsetParent&&$(q).scrollHeight>$(q).clientHeight+2||$(q).scrollWidth>$(q).clientWidth+2);if(bad.length)log.push(cur()+' '+(($('.at,.q')||{}).innerText||'').replace(/\n/g,' ')+': gak muat di '+bad)};
  const bad=mode=='salah',pick=async q=>{const w=[0,1,2,3].filter(x=>x!=q.r);if(bad){for(const x of w.slice(0,2)){$(`[data-a=opt][data-i="${x}"]`).click();await nap(30)}tight();await click('tell','pilihan')}else $(`[data-a=opt][data-i="${q.r}"]`).click();await nap(30);tight()};
  $(`.nav [data-a=unit][data-i="${i}"]`).click();await nap(50);while(cur()!='Tebak'){await until(()=>!$('.turn'),'awal');if(cur()=='Tebak')break;$('.dock .l').click();await nap(60)}
  await until(()=>!$('.turn')&&cur()=='Tebak','mulai');await pick(u.ask);await click('go','tebak');await until(()=>!$('.turn')&&cur()=='Liat','liat');if(!$('.hl')?.style.transform)await click('next','liat awal');await until(()=>/Baris 1/.test(text()),'liat');
@@ -15,12 +15,12 @@ export async function walk(i,mode='bener'){const u=UNITS[i],log=[],pos=new Set()
   /* mundur nyebrang pergantian kode, lalu balik lagi */
   await click('back','mundur 1');await until(()=>/udah diganti/.test(text()),'mundur ke layar ganti');tight();dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowUp',bubbles:true}));await until(()=>text().includes(u.ver[0].notes.length+' dari '+u.ver[0].notes.length),'mundur ke versi 1');tight();await click('next','maju 1');await click('next','maju 2')}for(let n=1;n<v.notes.length;n++){tight();await click('next','liat '+n)}tight()}
  await click('go','liat');for(let n=0;n<9&&!$('[data-a=opt]');n++){tight();await click('next','paham')}await pick(u.quiz);await click('go','paham');
- for(const k of ['susun','ubah','benerin','bikin','kertas']){const L=u[k],want=['Susun','Ubah','Benerin','Bikin','Kertas'][['susun','ubah','benerin','bikin','kertas'].indexOf(k)];await until(()=>!$('.turn')&&cur()==want,k);
+ for(const k of ['susun','ubah','benerin','bikin','kertas']){const L=u[k],want=['Susun','Ubah','Benerin','Bikin','Kertas'][['susun','ubah','benerin','bikin','kertas'].indexOf(k)];await until(()=>!$('.turn')&&cur()==want,k);const was=!!$('.dock .ready');
   const put=async(q,right)=>{if(k=='susun'){$$('.build .ln[data-a]').forEach(()=>$('.build .ln[data-a]').click());for(const x of right?q.lines:q.lines.slice(1)){$$('.piece').find(p=>p.innerText==x).click();await nap(10)}}
    else if(k=='kertas'){const w=paper(await run(q.code));type(right?w.join('\n'):'salah')}else type(right?q.sol:q.code||'x')};
   const check=async()=>{const old=$('[data-r=box]').innerHTML;await click('check',k);await until(()=>$('.verdict')&&$('[data-r=box]').innerHTML!=old,k+' cek');tight()};
-  if(bad){for(let n=0;n<2;n++){await put(L[0],false);await check();if($('.verdict').innerText!='Not quite')throw new Error(k+' salah malah lolos');if($('.dock .ready'))throw new Error(k+': tombol lanjut biru padahal salah')}
-   await click('tell',k);await until(()=>$('.verdict')?.innerText=='The answer','jawaban');tight();if($('.dock .ready'))throw new Error(k+': buka jawaban gak boleh langsung lanjut');await click('other',k)}
+  if(bad){for(let n=0;n<2;n++){await put(L[0],false);await check();if($('.verdict').innerText!='Not quite')throw new Error(k+' salah malah lolos');if(!was&&$('.dock .ready'))throw new Error(k+': tombol lanjut biru padahal salah')}
+   await click('tell',k);await until(()=>$('.verdict')?.innerText=='The answer','jawaban');tight();if(!was&&$('.dock .ready'))throw new Error(k+': buka jawaban gak boleh langsung lanjut');await click('other',k)}
   await put(L[bad?1%L.length:0],true);await check();if($('.verdict').innerText!='Correct!')throw new Error(k+' bener malah ditolak: '+text());
   await click('watch',k);while($('[data-r=box] [data-a=next]:not(:disabled)')){tight();await click('next',k)}tight();await click('go',k)}
  await until(()=>!$('.turn')&&/selesai/.test(text()),'selesai');tight();return{unit:u.n,mode,muat:log,posisi:[...pos]}}
@@ -50,3 +50,20 @@ export async function keys(i){const u=UNITS[i],box=()=>$('.ed')||$('.ans'),say=(
   await tap('z',{ctrlKey:true});need(box().value==old,k+' ctrl z');box().select();document.execCommand('insertText',false,ans);
   await tap('Escape');need(document.activeElement!=box(),'esc');await goTo(b=>b.dataset.a=='check');await tap('Enter');await until(()=>$('.verdict')?.innerText=='Correct!',k+' bener');await tap('Enter')}
  await until(()=>!$('.turn')&&/selesai/.test(text()),'selesai');return'unit '+u.n+' tamat tanpa mouse'}
+
+/* Cuma ngikutin yang biru, gak pernah mencet yang lain. Harus tamat satu unit tanpa balik ke langkah sebelumnya.
+   salah=true: tiap soal salah dulu sekali. (await import('/uji.js')).ikut(0,true) */
+export async function ikut(i,salah=false){const u=UNITS[i],trail=[],miss=new Set(),K={Susun:'susun',Ubah:'ubah',Benerin:'benerin',Bikin:'bikin',Kertas:'kertas'};
+ const wait=()=>until(()=>!$('.turn')&&!$('[data-r=acts]').innerText.match(/Sebentar|Nyiapin/)&&($('.aim')||!cur()&&/selesai/.test(text())),'gak ada yang biru di '+cur());
+ $(`.nav [data-a=unit][data-i="${i}"]`).click();await nap(50);
+ for(let n=0;n<400;n++){const a=await wait();if($$('.aim').length>1)throw new Error('lebih dari satu biru di '+cur());
+  if(!$('.nav [data-a=unit][aria-current]').textContent.includes(u.title)||trail.at(-1)=='Selesai')return{unit:u.n,langkah:trail,klik:n};
+  const w=cur()||'Selesai';if(trail.at(-1)!=w){if(trail.includes(w))throw new Error('muter balik ke '+w);trail.push(w)}if(!a.matches)return{unit:u.n,langkah:trail,klik:n};
+  const q=K[w]&&u[K[w]][0],bad=salah&&!miss.has(w);
+  if(a.matches('.opts')){const m=w=='Tebak'?u.ask:u.quiz;miss.add(w);$(`[data-a=opt][data-i="${bad?[0,1,2,3].find(x=>x!=m.r):m.r}"]`).click()}
+  else if(a.matches('.pool')){const have=$$('.build .ln[data-a] pre').map(e=>e.innerText),L=bad?[...q.lines].reverse():q.lines;$$('.piece').find(p=>p.innerText==L[have.length]).click()}
+  else if(a.matches('.vs')&&w=='Susun'){miss.add(w);$$('.build .ln[data-a]').forEach(()=>$('.build .ln[data-a]').click())}
+  else if(a.matches('.vs,.ans')){const no=bad;miss.add(w);type(w=='Kertas'?no?'salah':paper(await run(q.code)).join('\n'):no?'zzz = 1':q.sol)}
+  else a.click();
+  await nap(25)}
+ throw new Error('gak kelar kelar di '+cur()+' | '+text().slice(0,120))}

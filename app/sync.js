@@ -1,22 +1,29 @@
-/* Simpan progres di satu Gist rahasia milik kamu sendiri. Kuncinya (token) cuma ada di browser perangkat ini,
-   gak pernah ikut ke cadangan, progres.json, atau Gist-nya. */
-const API='https://api.github.com/gists',FILE='cs1010s-progres.json',K='cs1010s-sinkron';
-let C=null;try{C=JSON.parse(localStorage.getItem(K))}catch{}
-let state=C?.token?'ok':'off',tell=[];
-export const on=()=>!!C?.token;
+/* Progres di Firestore: satu dokumen per akun, namanya = username. Yang nentuin siapa boleh buka apa itu firestore.rules, bukan file ini. */
+import {FB} from './config.js';
+import * as akun from './akun.js';
+const at=u=>`${FB.db}/projects/${FB.project}/databases/(default)/documents/progres/${encodeURIComponent(u)}`;
+let state=akun.ready()?'ok':'off',tell=[],ver=null;         /* ver = versi terakhir yang udah kita gabungin. null = belum pernah liat */
+export const on=()=>akun.ready();
 export const status=()=>state;
 export const onStatus=f=>tell.push(f);
 const set=s=>{state=s;tell.forEach(f=>f(s))};
-export const lost=()=>{if(C?.token&&state!='denied')set('offline')};
-async function call(url,o={},token=C?.token){let r;
- try{r=await fetch(url,{cache:'no-store',...o,headers:{Accept:'application/vnd.github+json',Authorization:'Bearer '+token,...(o.body?{'Content-Type':'application/json'}:{})}})}catch(e){set('offline');throw e}
- if(!r.ok){set(r.status==401||r.status==403?'denied':'offline');const e=new Error('github '+r.status);e.code=r.status;throw e}
- return r.json()}
-export async function connect(token){let id;
- for(let p=1;p<=10&&!id;p++){const L=await call(`${API}?per_page=100&page=${p}`,{},token);id=L.find(g=>g.files?.[FILE])?.id;if(L.length<100)break}
- id??=(await call(API,{method:'POST',body:JSON.stringify({description:'Progres app CS1010S',public:false,files:{[FILE]:{content:'{"t":0,"units":{},"ui":{}}'}}})},token)).id;
- C={token,id};localStorage.setItem(K,JSON.stringify(C));set('ok')}
-export function off(){C=null;localStorage.removeItem(K);set('off')}
-export async function pull(){const g=await call(`${API}/${C.id}`),f=g.files?.[FILE];set('ok');if(!f)return null;
- try{return JSON.parse(f.truncated?await (await fetch(f.raw_url)).text():f.content)}catch{return null}}
-export async function push(D,keepalive=false){await call(`${API}/${C.id}`,{method:'PATCH',body:JSON.stringify({files:{[FILE]:{content:JSON.stringify(D)}}}),keepalive});set('ok')}
+export const lost=()=>{if(on()&&state!='denied')set('offline')};
+const err=code=>Object.assign(new Error('sync '+code),{code});
+async function call(url,o={},again=true){let t,r;
+ try{t=await akun.token(!again)}catch(e){if(e.code=='habis'||e.code=='mati'){akun.expire();set('denied')}else set('offline');throw e}
+ try{r=await fetch(url,{cache:'no-store',...o,headers:{Authorization:'Bearer '+t,...(o.body?{'Content-Type':'application/json'}:{})}})}catch{set('offline');throw err('net')}
+ if(r.status==401&&again)return call(url,o,false);
+ if(r.status==404)return null;
+ const b=await r.json().catch(()=>({}));if(r.ok)return b;
+ /* perangkat lain nyimpen duluan: bukan gagal, cuma harus digabung ulang */
+ if(r.status==409||r.status==412||b.error?.status=='FAILED_PRECONDITION')throw err('basi');
+ set(r.status==401||r.status==403?'denied':'offline');throw err(r.status)}
+const open=b=>{try{return JSON.parse(b.fields.data.stringValue)}catch{return null}};
+export async function pull(){const b=await call(at(akun.user()));set('ok');ver=b?b.updateTime:'';return b&&open(b)}
+export async function push(D,keepalive=false){if(ver===null)throw err('basi');
+ const q=ver?'currentDocument.updateTime='+encodeURIComponent(ver):'currentDocument.exists=false';
+ const b=await call(`${at(akun.user())}?${q}`,{method:'PATCH',body:JSON.stringify({fields:{data:{stringValue:JSON.stringify(D)},t:{integerValue:String(D.t||0)}}}),keepalive});
+ if(!b)throw err('basi');ver=b.updateTime;set('ok')}
+/* dipakai waktu login: akunnya ada di daftar yang diizinin gak */
+export async function allowed(u,t){let r;try{r=await fetch(at(u),{cache:'no-store',headers:{Authorization:'Bearer '+t}})}catch{throw err('net')}
+ if(r.status==401||r.status==403)throw err('izin');if(!r.ok&&r.status!=404)throw err('net')}

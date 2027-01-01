@@ -55,7 +55,7 @@ $$('.grip').forEach(e=>{const G=GRIP[[...e.classList].find(c=>GRIP[c])],D=docume
  e.addEventListener('dblclick',()=>{delete SIZE.v[G.k];stop();sizes();keep()});
  e.addEventListener('keydown',k=>{const d={ArrowLeft:G.x&&-16,ArrowRight:G.x&&16,ArrowUp:!G.x&&-16,ArrowDown:!G.x&&16}[k.key];if(d){k.preventDefault();k.stopPropagation();by(G.get()+d*(G.sign||1));keep()}})});
 view()}
-addEventListener('resize',()=>{stop();view()});addEventListener('scroll',e=>{if(e.target==document)stop()},true);
+addEventListener('resize',()=>{if(!$('.desk'))return;stop();view()});addEventListener('scroll',e=>{if(e.target==document)stop()},true);
 /* tooltip: yang pertama nunggu, sebelahnya langsung */
 const tip=$('#tip');let tt,warm=0;
 const tipOn=b=>b.matches('.fold')||$('#app').classList.contains('rail');

@@ -9,6 +9,12 @@ for(const u of UNITS){
   const L=u.ver.map(v=>v.code.split('\n')),w=u.sw;
   assert.equal(L[0][w.l-1],w.pre[0]+w.old+w.post[0]);assert.equal(L[1][w.l-1],w.pre[1]+w.nw+w.post[1]);
   L[0].forEach((x,i)=>i!=w.l-1&&assert.equal(x,L[1][i]))});
+ test(`Unit ${u.n}: contoh kode di tiap poin Paham`,()=>u.points.forEach((p,i)=>{const x=p[2],w=`poin ${i+1}`;assert(x,w+' gak ada contohnya');
+  const c=x.c??u.ver[x.v].code,L=c.split('\n');[...x.l,...Object.keys(x.n)].forEach(l=>assert(L[l-1],w+' baris '+l));
+  if(x.loop){assert(/while/.test(c));return}
+  const r=run(c,{inp:x.inp||[]});assert.equal(r.error?.type??null,x.e??null,w);assert(x.t||x.o!==undefined,w);if(x.o!==undefined)assert.equal(clean(r.out),x.o,w);
+  /* catatan bentuk "nama = nilai" harus sama dengan isi variabelnya habis baris itu jalan */
+  for(const [l,t] of Object.entries(x.n)){const m=t.match(/^(\w+) = ([^,]+)/);if(!m)continue;const s=r.steps.filter(s=>s.l==l).at(-1);assert.equal(s?.frames[0].vars.find(v=>v[0]==m[1])?.[1],m[2],w+': '+t)}}));
  test(`Unit ${u.n}: soal pilihan`,()=>{
   for(const q of [u.ask,u.quiz]){assert.equal(q.opts.length,4);assert.equal(new Set(q.opts.map(o=>o[0])).size,4);q.opts.forEach(o=>assert.equal(o[1].length,2))}
   u.ask.opts.forEach((o,i)=>assert.equal(!!o[2],i!=u.ask.r,o[0]))});

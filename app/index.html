@@ -15,7 +15,7 @@
 <div id="tip" role="tooltip"></div>
 <script>
 /* jangan pernah layar kosong: gagal muat = coba lagi dua kali, habis itu kasih tau */
-(()=>{const K='cs1010s-ulang',A=document.getElementById('app'),empty=()=>!document.querySelector('#app .nav');
+(()=>{const K='cs1010s-ulang',A=document.getElementById('app'),empty=()=>!document.querySelector('#app .nav,#app .login');
  const n=()=>{try{return+sessionStorage.getItem(K)||0}catch{return 9}},put=x=>{try{sessionStorage.setItem(K,x)}catch{}};
  const say=()=>{if(empty())A.innerHTML='<p style="padding:32px;color:#f2f3f7;font:16px/1.6 system-ui">App-nya belum kebuka. Progres kamu aman.<br><button style="margin-top:12px;padding:10px 18px;border:0;border-radius:10px;background:#2456ff;color:#fff;font:inherit" onclick="location.reload()">Coba lagi</button></p>'};
  let busy=false;const fail=()=>{if(busy||!empty())return;busy=true;const k=n();if(k<2){put(k+1);setTimeout(()=>location.reload(),600)}else{put(0);say()}};
