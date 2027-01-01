@@ -45,7 +45,7 @@ function drawAcct(){if(!$('.who'))return;const u=akun.user(),s=store.cloudState(
 const OUT={live:'Semua progres kamu udah kesimpen. Masuk lagi kapan aja buat lanjut.',saving:'Progres terakhir kamu disimpan dulu sebelum keluar.'},LATE='Ada progres yang belum kekirim. Tetap aman di perangkat ini, dan dikirim waktu kamu masuk lagi di sini.';
 function outSay(){const e=$('.ask[open] .out-s');if(!e||busy)return;const s=store.cloudState();put(e,OUT[s]||LATE);e.classList.toggle('late',!OUT[s])}
 function outAsk(){const a=ask();a.classList.remove('last');
- a.innerHTML=`<h2 id="ask-t">Keluar dari akun ${akun.user()}?</h2><div id="ask-d"><p class="out-s" role="status"></p></div><div class="ask-b end"><button data-q="no">Batal</button><button class="go" data-q="out">Keluar</button></div>`;
+ a.innerHTML=`<h2 id="ask-t">Keluar dari akun ${akun.user()}?</h2><div id="ask-d"><p class="out-s" role="status"></p></div><div class="ask-b end"><button data-q="no">Batal</button><button class="kill" data-q="out">Keluar</button></div>`;
  a.showModal();outSay();$('[data-q=no]',a).focus()}
 let busy=false;
 export const refresh=()=>{if(isOpen()){drawAcct();outSay()}};
