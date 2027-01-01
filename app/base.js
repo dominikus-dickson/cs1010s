@@ -5,6 +5,7 @@ export const I={
  learn:'<path d="M4 5h16M4 12h10M4 19h6"/><circle cx="19" cy="17" r="2.5" fill="currentColor"/>',
  map:'<circle cx="5" cy="5" r="2.500"/><circle cx="19" cy="12" r="2.500"/><circle cx="5" cy="19" r="2.500"/><path d="M7.500 5.500L16.700 11M16.700 13L7.500 18.500"/>',
  play:'<path d="M7 4l12 8-12 8z"/>',
+ dash:'<circle cx="9" cy="8" r="3.500"/><path d="M2.500 20c0-3.600 2.900-6 6.500-6s6.500 2.400 6.500 6M16 4.800a3.500 3.500 0 0 1 0 6.400M18 14.400c2.100.8 3.500 2.800 3.500 5.600"/>',
  bank:'<path d="M4 4h7v7H4zM13 13h7v7h-7zM16.500 4v7M13 7.500h7M4 16.500h7"/>',
  book:'<path d="M5 3h14v18H5zM9.500 9.500l5 5M14.500 9.500l-5 5"/>',
  exam:'<circle cx="12" cy="13" r="8"/><path d="M12 8.500V13l3 2M9.500 2h5"/>',

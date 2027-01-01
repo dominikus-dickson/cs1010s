@@ -31,20 +31,16 @@ addEventListener('pointerdown',e=>{const D=document.documentElement;if(e.button|
 /* ---------- ukuran tiap bagian ----------
  * disimpan sebagai pecahan dari ruang yang ada, jadi tetap pas waktu zoom atau ganti layar.
  * tarik garisnya, klik dua kali buat balik ke awal */
-const SIZE={lim:{left:480,tutor:300,code:86,out:72,memo:64},def:{left:.672,code:.475,memo:.187},key:'cs1010s-ukuran-2',v:{}};
+const SIZE={lim:{left:480,tutor:300,code:110,panel:110},def:{left:.672,code:.58},key:'cs1010s-ukuran-3',v:{}};
 try{SIZE.v=JSON.parse(localStorage.getItem(SIZE.key))||{}}catch{}
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),box2=q=>{const e=$(q);return[e.offsetWidth,e.offsetHeight]};
-function sizes(){const st=$('#app').style,L=SIZE.lim,v={...SIZE.def,...SIZE.v},set=(k,x)=>x==null?st.removeProperty(k):st.setProperty(k,x+'px');
- if(!document.documentElement.classList.contains('big')){['--cl','--rc','--rm'].forEach(k=>st.removeProperty(k));return}
- const [W,H]=box2('.desk'),room=H-24-L.out;
- set('--cl',clamp(v.left*W,L.left,W-12-L.tutor));
- const c=clamp(v.code*H,L.code,room-L.memo),m=clamp(v.memo*H,L.memo,room-c);set('--rc',c);
- /* belum pernah ditarik: panel variabel boleh nambah tinggi kalau isinya banyak */
- if(SIZE.v.memo)set('--rm',m);else st.setProperty('--rm',`minmax(${m}px,max-content)`)}
+function sizes(){const st=$('#app').style,v={...SIZE.def,...SIZE.v};st.setProperty('--sp',v.code);
+ if(!document.documentElement.classList.contains('big')){st.removeProperty('--cl');return}
+ const W=box2('.desk')[0];st.setProperty('--cl',clamp(v.left*W,SIZE.lim.left,W-12-SIZE.lim.tutor)+'px')}
 const GRIP={
- 'g-col':{k:'left',x:1,get:()=>box2('.vs')[0],put:n=>{const W=box2('.desk')[0];SIZE.v.left=clamp(n,SIZE.lim.left,W-12-SIZE.lim.tutor)/W}},
- 'g-code':{k:'code',get:()=>box2('.vs')[1],put:n=>{const H=box2('.desk')[1];SIZE.v.code=clamp(n,SIZE.lim.code,H-24-SIZE.lim.out-box2('.memo')[1])/H}},
- 'g-memo':{k:'memo',sign:-1,get:()=>box2('.memo')[1],put:n=>{const H=box2('.desk')[1];SIZE.v.memo=clamp(n,SIZE.lim.memo,H-24-SIZE.lim.out-box2('.vs')[1])/H}}};
+ 'g-col':{k:'left',x:1,get:()=>box2('.ide')[0],put:n=>{const W=box2('.desk')[0];SIZE.v.left=clamp(n,SIZE.lim.left,W-12-SIZE.lim.tutor)/W}},
+ /* kode dan hasil satu jendela: satu garis ini ngatur dua duanya sekaligus */
+ 'g-code':{k:'code',get:()=>box2('.vs')[1],put:n=>{const H=box2('.ide')[1];SIZE.v.code=clamp(n,Math.min(SIZE.lim.code,H*.35),H-Math.min(SIZE.lim.panel,H*.35))/H}}};
 const keep=()=>{try{localStorage.setItem(SIZE.key,JSON.stringify(SIZE.v))}catch{}};
 export function resetView(){SIZE.v={};keep();sizes();zoomTo(1)}
 export function start(){

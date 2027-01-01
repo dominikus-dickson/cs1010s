@@ -16,12 +16,29 @@ export function spot([line,a,b]){const p=$(`.ln[data-l="${line}"] pre`);if(!p)re
 
 /* execCommand dipakai supaya Ctrl+Z tetap jalan */
 const insert=t=>document.execCommand('insertText',false,t);
+/* Garis ketiknya digambar sendiri di lapisan tulisan yang keliatan, jadi gak mungkin beda posisi.
+   Bawaan iPhone digambar dari kotak ketik yang transparan, dan di situ bisa meleset. */
+let E=null;
+function caret(){if(!E?.e.isConnected)return;const {e,c}=E,p=e.selectionDirection=='backward'?e.selectionStart:e.selectionEnd,L=e.value.slice(0,p).split('\n'),n=L.length,key=p+e.value;
+ c.style.top=10+(n-1)*33+'px';c.firstChild.textContent=L[n-1];
+ const on=document.activeElement==e;e.parentElement.querySelectorAll('.rows .ln').forEach((x,i)=>x.classList.toggle('lnow',on&&i==n-1));
+ if(E.key!==key){E.key=key;const b=c.lastChild;b.style.animation='none';void b.offsetWidth;b.style.animation=''}}
+document.addEventListener('selectionchange',caret);
+/* ketukan jari: dihitung dari tulisan yang keliatan. bawaan iPhone suka loncat ke ujung kata */
+function tap(k){const {e,c}=E,a=$('#app').getBoundingClientRect(),z=matchMedia('(max-width:900px)').matches?innerWidth/a.width:1,r=e.getBoundingClientRect(),w=c.children[1].getBoundingClientRect().width*z/10,h=r.height*z/(e.offsetHeight/33),L=e.value.split('\n');
+ const n=Math.floor((k.clientY-r.top*z)/h),line=Math.max(0,Math.min(L.length-1,n)),col=n>=L.length?L[line].length:Math.max(0,Math.min(L[line].length,Math.round((k.clientX-r.left*z)/w)));
+ return L.slice(0,line).reduce((s,x)=>s+x.length+1,0)+col}
+/* balikin [kotak ketik, garis ketik] */
 export function editor(value,on){const e=document.createElement('textarea');
  Object.assign(e,{className:'ed',value,spellcheck:false,placeholder:'Ketik kodenya di sini'});
  e.setAttribute('aria-label','Kode kamu');e.setAttribute('autocapitalize','off');e.setAttribute('autocomplete','off');e.setAttribute('autocorrect','off');
- const fit=()=>{const L=e.value.split('\n');e.style.height=L.length*33+'px';e.style.width=`max(calc(100% - 58px), ${Math.max(...L.map(x=>x.length))+3}ch)`};fit();
+ const fit=()=>{const L=e.value.split('\n');e.style.height=L.length*33+'px';e.style.width=`max(calc(100% - var(--gut,58px)), ${Math.max(...L.map(x=>x.length))+1}ch)`};fit();
  e.addEventListener('input',()=>{/* keyboard HP suka ngubah kutip lurus jadi melengkung, dan Python gak kenal itu */
-  if(/[\t\r\u2018\u2019\u201c\u201d]/.test(e.value)){const p=e.selectionStart;e.value=e.value.replace(/\t/g,'    ').replace(/\r/g,'').replace(/[\u2018\u2019]/g,"'").replace(/[\u201c\u201d]/g,'"');e.selectionEnd=p}fit();on(e.value)});
+  if(/[\t\r\u2018\u2019\u201c\u201d]/.test(e.value)){const p=e.selectionStart;e.value=e.value.replace(/\t/g,'    ').replace(/\r/g,'').replace(/[\u2018\u2019]/g,"'").replace(/[\u201c\u201d]/g,'"');e.selectionEnd=p}fit();on(e.value);caret()});
+ const c=document.createElement('div');c.className='caret';c.setAttribute('aria-hidden','true');c.innerHTML=`<span></span><s>${'0'.repeat(10)}</s><i></i>`;E={e,c};
+ ['focus','blur'].forEach(t=>e.addEventListener(t,()=>setTimeout(caret)));
+ let touch=false;e.addEventListener('pointerdown',k=>{touch=k.pointerType=='touch'});
+ e.addEventListener('click',k=>{if(!touch||k.detail>1||e.selectionStart!=e.selectionEnd)return;const p=tap(k),v=e.value,set=()=>{if(e.value===v&&e.selectionStart==e.selectionEnd)e.setSelectionRange(p,p);caret()};set();setTimeout(set,40)});
  let out=false;
  e.addEventListener('keydown',k=>{if(k.ctrlKey||k.metaKey||k.altKey||k.isComposing)return;
   const s=e.selectionStart,t=e.selectionEnd,v=e.value,a=v.lastIndexOf('\n',s-1)+1,before=v.slice(a,s);
@@ -35,4 +52,4 @@ export function editor(value,on){const e=document.createElement('textarea');
   /* mundur satu tingkat jarak: pilih spasinya, lalu biarin Backspace biasa yang kerja */
   else if(k.key=='Backspace'&&s==t&&/^ +$/.test(before))e.setSelectionRange(s-((before.length-1)%4+1),s);
   out=false});
- return e}
+ return[e,c]}

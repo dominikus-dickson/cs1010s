@@ -12,13 +12,12 @@
  --slide:440ms;--glide:300ms;--swap:200ms;--move:cubic-bezier(.65,0,.2,1);--out:cubic-bezier(.32,.72,0,1);
  --ui:Inter,"Segoe UI",system-ui,sans-serif;--mono:"Cascadia Code",Consolas,monospace;color-scheme:dark}
 *{box-sizing:border-box}
-html,body{margin:0;height:100%}.big{scrollbar-width:none}.pan{cursor:grab}.pan.held,.pan.held *{cursor:grabbing!important;user-select:none}html{background:var(--bg)}
+html,body{margin:0;height:100%}html{-webkit-text-size-adjust:100%;text-size-adjust:100%}.big{scrollbar-width:none}.pan{cursor:grab}.pan.held,.pan.held *{cursor:grabbing!important;user-select:none}html{background:var(--bg)}
 /* kedalaman: 0 latar, 1 sidebar, 2 kartu, 3 kartu yang lagi kamu pakai (naik). yang cuma nampilin isi dibikin cekung */
 body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(42vw 60vh at 4% 0%,#0f7a4c30,transparent 70%),radial-gradient(56vw 74vh at 78% -8%,#1f4fe04d,transparent 70%),var(--bg)}
 .card{border-radius:18px;background:#141824f5;box-shadow:inset 0 0 0 1px #ffffff14,inset 0 1px 0 #ffffff24,0 2px 4px #0007,0 14px 26px -12px #000c;transition:transform 320ms var(--out),box-shadow 320ms ease,background 320ms ease}
 .card.low{background:#0e111af5;box-shadow:inset 0 0 0 1px #ffffff12,0 6px 16px -10px #000a}
 .card.up{transform:translateY(-3px);background:#1a2032;box-shadow:inset 0 0 0 1px #ffffff26,inset 0 1px 0 #ffffff40,0 4px 8px #0008,0 30px 48px -16px #000}
-.vs.card,.vs.card.up{background:var(--ed)}
 .well{background:#090b11;border-radius:12px;box-shadow:inset 0 2px 7px #000b,inset 0 0 0 1px #ffffff12}
 
 body{color:var(--tx);font:15px/1.5 var(--ui);scrollbar-color:var(--s4) transparent}
@@ -69,18 +68,22 @@ h1{font:650 23px/1.2 var(--ui);letter-spacing:-.02em;white-space:nowrap}
 .steps .cur{color:#fff;font-weight:650}.steps .cur i{background:#fff;border:7px solid var(--ac);transform:none}
 h1 .hp{display:none}
 
-.desk{min-height:0;display:grid;gap:12px;grid-template:"code tutor" var(--rc,fit-content(50%)) "out tutor" minmax(96px,1fr) "memo tutor" var(--rm,fit-content(38%))/var(--cl,minmax(0,1.62fr)) minmax(300px,1fr)}
+.desk{min-height:0;display:grid;gap:12px;grid-template:"win tutor" minmax(0,1fr)/var(--cl,minmax(0,1.62fr)) minmax(300px,1fr)}
 /* pegangan di celah antar kartu */
 .grip{position:relative;z-index:5;touch-action:none;outline-offset:-2px;border-radius:6px}.grip::after{content:"";position:absolute;inset:0;margin:auto;border-radius:2px;background:#ffffff2e;transition:background 120ms ease,transform 180ms var(--out)}
 .grip.col{width:12px;justify-self:end;margin-right:-12px;cursor:ew-resize}.grip.col::after{width:4px;height:36px}.grip.row{display:block;height:12px;align-self:end;margin:0 0 -12px;cursor:ns-resize}.grip.row::after{width:36px;height:4px}
 .grip:hover::after,.grip:focus-visible::after,.grip.on::after{background:var(--ac)}.grip.col.on::after,.grip.col:hover::after{transform:scaleY(1.6)}.grip.row.on::after,.grip.row:hover::after{transform:scaleX(1.6)}
-.g-col{grid-area:1/1/4/2}.g-code{grid-area:code}.g-memo{grid-area:out}
+.g-col{grid-area:win}
 .sizing,.sizing *{user-select:none;transition:none!important}.sizing.x,.sizing.x *{cursor:ew-resize!important}.sizing.y,.sizing.y *{cursor:ns-resize!important}
 .big .vs,.big .memo,.big .tutor{min-height:0}.big .vs{display:flex;flex-direction:column}.big .lines{flex:1;min-height:0;overflow:auto}.big .memo,.big .tutor{overflow:hidden auto}
 .lines,.term,.memo,.tutor{scrollbar-width:thin;scrollbar-color:#ffffff38 transparent}
 .memo{container-type:inline-size}@container (max-width:520px){.zone{grid-template-columns:110px minmax(0,1fr) auto;gap:8px}.cells{gap:6px}.exit{width:20px}.cell i{padding:0 9px}.cell b{min-width:36px;padding:0 9px}}
-.vs{grid-area:code}.out{grid-area:out}.memo{grid-area:memo}.tutor{grid-area:tutor}
-.out{display:flex;flex-direction:column;gap:7px;padding:10px 12px 12px;min-height:0}.out h2{font:600 15px/1.4 var(--ui);padding:0 10px}
+.ide{grid-area:win;position:relative;display:flex;flex-direction:column;min-width:0;min-height:0;overflow:hidden}.ide.card{background:#1f1f1f}.tutor{grid-area:tutor}
+.vs{flex:var(--sp,.58) 1 0;min-height:0}.panel{flex:calc(1 - var(--sp,.58)) 1 0;min-height:0;display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr) minmax(0,1.4fr);background:#181818}
+.g-code.g-code{flex:none;height:9px;margin:-4px 0;border-radius:0}.g-code.g-code::after{inset:4px 0 auto;width:100%;height:1px;margin:0;border-radius:0;transform:none;background:#2b2b2b}.g-code.g-code:is(:hover,:focus-visible,.on)::after{top:3px;height:3px;transform:none;background:#0078d4}
+.panel h2{flex:none;font:500 13px/1 var(--ui);color:#ccc;padding:12px 18px 8px;margin:0}
+.out{display:flex;flex-direction:column;min-height:0;border-right:1px solid #2b2b2b}
+
 
 /* ---- kotak kode: satu-satunya bagian bergaya VS Code ---- */
 .vs,.eg{--ed:#1f1f1f;--side:#181818;--line:#2b2b2b;--fg:#ccc;--kw:#569cd6;--ctl:#c586c0;--fn:#dcdcaa;--va:#9cdcfe;--num:#b5cea8;
@@ -91,7 +94,7 @@ h1 .hp{display:none}
 .lines{padding:10px 0;overflow-x:auto;position:relative}
 .hl{position:absolute;left:0;top:10px;width:100%;height:33px;background:#2a2f38;opacity:0;transition:transform var(--glide) var(--move),opacity 160ms ease}
 .hl::before{content:"";position:absolute;left:11px;top:10.500px;border:6px solid transparent;border-left:10px solid var(--run-code);border-right:0}
-.ln{position:relative;display:grid;grid-template-columns:58px auto 1fr;height:33px;align-items:center;white-space:pre}
+.ln{position:relative;display:grid;grid-template-columns:var(--gut,58px) auto 1fr;height:33px;align-items:center;white-space:pre}
 .ln .n{font:15px var(--mono);color:#8b939e;text-align:right;padding-right:22px;position:relative}
 .ln pre{font-size:18px}
 .ln .iv{font:italic 15px var(--mono);color:#a8a8a8;padding-left:28px}
@@ -110,13 +113,12 @@ h1 .hp{display:none}
 .oldw{color:#ff9aa6;text-decoration:line-through 2px}.car{display:inline-block;width:2px;height:21px;margin:0 -1px;background:#fff;vertical-align:-4px}
 
 .diff{display:flex;align-items:center;gap:12px;margin-bottom:16px;font:600 19px/42px var(--mono)}.diff span{padding:0 14px;border-radius:10px}.diff .old{background:#2b1118;color:#ffb3bd;text-decoration:line-through}.diff .new{background:#0c2b20;color:#7ff0c0;box-shadow:inset 0 0 0 1.5px #34d399}.diff svg{color:var(--mu);flex:none}.diff{flex-wrap:wrap;row-gap:6px}
-.term{flex:1;min-height:0;padding:8px 14px;overflow:auto;font:16px/1.55 var(--mono)}
+.term{flex:1;min-height:0;padding:2px 18px 12px;overflow:auto;font:16px/1.55 var(--mono)}
 
 .term .cmd{color:#9d9d9d}
 
 /* isi variabel: satu baris = satu bagian kode. siapa | variabelnya | statusnya */
-.memo{--va:#9cdcfe;padding:10px 12px 12px}
-.memo>h2{font:600 15px/1.4 var(--ui);padding:0 10px;margin-bottom:8px}
+.memo{--va:#9cdcfe;padding:0 10px 10px;min-height:0}.memo>h2{padding-inline:8px}
 .zone{display:grid;grid-template-columns:148px minmax(0,1fr) auto;align-items:center;gap:14px;height:58px;padding:0 12px 0 10px;border-radius:12px;transition:background 240ms ease,box-shadow 240ms ease}
 .zone+.zone{margin-top:4px}
 .zone.live{background:var(--s3);box-shadow:inset 0 0 0 1.500px var(--ac)}
@@ -181,7 +183,7 @@ h1 .hp{display:none}
 #tip{position:fixed;z-index:30;background:var(--s4);color:var(--tx);border-radius:8px;padding:6px 11px;font-size:14px;pointer-events:none;visibility:hidden;opacity:0}
 #tip.show{visibility:visible;opacity:1}#tip.first{transition:opacity 125ms var(--out)}
 
-@media(max-width:900px){.grip{display:none!important}.steps{display:none}.top{padding:12px 18px}.desk{grid-template:"code" auto "out" minmax(143px,auto) "memo" auto "tutor" auto/minmax(0,1fr)}.txt{min-height:80px}.opts{grid-template-columns:1fr 1fr}.ln{grid-template-columns:42px auto 1fr}.ln .n{padding-right:12px}.ln .n::before,.hl::before{left:3px!important}.ln .iv{padding-left:16px}}
+@media(max-width:900px){#app{--gut:42px}.g-col{display:none!important}.steps{display:none}.top{padding:12px 18px}.txt{min-height:80px}.opts{grid-template-columns:1fr 1fr}.ln .n{padding-right:12px}.ln .n::before,.hl::before{left:3px!important}.ln .iv{padding-left:16px}}
 @media(max-width:560px){.top{display:block}.zone{grid-template-columns:104px minmax(0,1fr);height:66px}.st{grid-column:1;font-size:13px}.cells{grid-row:1/3;grid-column:2;gap:6px}.who small,.exit{display:none}.ln pre{font-size:15px}.ln .iv{display:none}.keys{display:none}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:0s!important;transition-delay:0s!important}.btn:active{transform:none}}
 
@@ -189,13 +191,12 @@ h1 .hp{display:none}
 /* ---------- tambahan app: editor, susun, kertas, error ---------- */
 .vs pre,.ed,.term,.piece,.ans{font-variant-ligatures:none}
 .lines.edit-on,.lines.build{min-height:218px;cursor:text}.lines.build{cursor:default}
-.ed{position:absolute;left:58px;top:10px;margin:0;padding:0;border:0;outline:0;resize:none;overflow:hidden;background:none;color:transparent;caret-color:#fff;font:18px/33px var(--mono);white-space:pre;tab-size:4}
+.ed{position:absolute;left:var(--gut,58px);top:10px;min-height:calc(100% - 20px);min-width:calc(100% - var(--gut,58px));margin:0;padding:0;border:0;outline:0;resize:none;overflow:hidden;background:none;color:transparent;caret-color:transparent;font:18px/33px var(--mono);white-space:pre;tab-size:4}
 .ed::placeholder{color:#7d8590}.ed::selection{background:#3781fc66;color:transparent}
-.vs:has(.ed:focus){box-shadow:inset 0 0 0 1.5px var(--ac),0 4px 8px #0008,0 30px 48px -16px #000}
 .str{color:#ce9178}.com{color:#6a9955}
 .hl.err{background:#3a1720}.hl.err::before{border-left-color:var(--bad)}
 .build .ln{cursor:pointer}.build .ln:hover{background:#2a2f38}.build .ln .iv{opacity:0;font-style:normal;font-family:var(--ui)}.build .ln:hover .iv,.build .ln:focus-visible .iv{opacity:1}
-.slot{margin:0 18px 0 58px;height:33px;border:1.5px dashed #ffffff3d;border-radius:8px;color:#8b939e;font:14px/30px var(--ui);padding:0 12px}
+.slot{margin:0 18px 0 var(--gut,58px);height:33px;border:1.5px dashed #ffffff3d;border-radius:8px;color:#8b939e;font:14px/30px var(--ui);padding:0 12px}
 .term .err{color:#ff9aa6;white-space:pre-wrap;margin-top:4px}.term div>span{white-space:pre-wrap}
 .st.err{color:var(--bad)}.zone .empty{color:var(--mu);font-size:14px}
 .cells{flex-wrap:wrap}.zone{height:auto;min-height:58px;padding-block:8px}
@@ -207,8 +208,13 @@ h1 .hp{display:none}
 .txt.short-t{min-height:0}.hint code{font:600 .94em var(--mono);background:var(--s4);border-radius:5px;padding:1px 6px}
 .hint small{display:block;font-size:16px;color:var(--mu);margin-top:6px}.hint.tight{min-height:0}
 .q code{font:600 .94em var(--mono)}
-.desk.paper{grid-template:"code tutor" minmax(0,1fr)/var(--cl,minmax(0,1.62fr)) minmax(300px,1fr)}.desk.paper :is(.out,.memo,.grip.row){display:none}.desk.paper .g-col{grid-row:1}
-.nav>*{flex:none}.nav>.units{flex:0 1 auto;min-height:120px;overflow:hidden auto;scrollbar-width:thin;scrollbar-color:var(--ln2) transparent}.units h2{margin-top:14px}.units button{gap:12px}.units button svg{margin-left:auto;color:var(--ok)}
+.desk.paper :is(.panel,.g-code){display:none}.desk.paper .vs{flex-grow:1}
+.nav>*{flex:none}.nav>.units{flex:0 1 auto;min-height:120px;overflow:hidden auto;scrollbar-width:thin;scrollbar-color:var(--ln2) transparent}.units button{display:grid;grid-template-columns:20px minmax(0,1fr) auto;gap:12px}.units strong{font-weight:inherit;overflow:hidden;text-overflow:ellipsis}
+/* centang: kolom paling kanan, gak ikut panjang judul */
+.units em{display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--ok);color:#04231a}.nav .units button:hover em svg{transform:none}
+.nav .ph{height:38px;margin-top:6px;gap:10px;font-size:12px;letter-spacing:-.015em;font-weight:550;color:var(--mu2)}.ph.has,.ph:hover{color:var(--tx)}.ph>svg{justify-self:center}.nav .ph>svg,.nav .ph:is(:hover,:active)>svg{transform:none}.nav .ph[aria-expanded=true]>svg{transform:rotate(90deg)}
+.ph small{min-width:20px;text-align:center;font:500 12px var(--ui);color:var(--mu2);font-variant-numeric:tabular-nums}.ph.full small{color:var(--ok)}
+.ph-b{display:grid;grid-template-rows:0fr;transition:grid-template-rows 260ms var(--out)}.ph-b>div{overflow:hidden;min-height:0}.ph[aria-expanded=true]+.ph-b{grid-template-rows:1fr}
 .next{display:grid;gap:8px;margin-top:16px}
 [hidden]{display:none!important}
 
@@ -250,6 +256,9 @@ h1 .hp{display:none}
 .eg-o{padding:8px 14px 10px;border-top:1px solid var(--line);background:#0b0d12;font:15px/1.45 var(--mono);color:var(--tx)}.eg-o small{display:block;font:500 12px/1.4 var(--ui);color:var(--mu)}.eg-o b{font-weight:500;color:#ff9aa6}
 .eg table{width:100%;border-collapse:collapse;border-top:1px solid var(--line);background:#0b0d12;font:15px/1 var(--mono);text-align:left}.eg :is(th,td){padding:7px 14px}.eg th{font:500 13px/1 var(--ui);color:var(--mu)}
 
+/* tombol di kanan atas editor: tempat coba coba waktu baca penjelasan di Paham */
+.runs{display:flex;align-items:center;gap:4px;padding-right:8px}.runs button{display:flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:6px;font-size:13px;font-weight:500;color:#ccc;white-space:nowrap}.runs button:hover:not(:disabled){background:#ffffff1a;color:#fff}.runs button:disabled{opacity:.45;cursor:default}.runs [data-a=try] svg{color:#89d185}
+
 /* yang lagi dipilih pakai panah */
 .opts button.sel,.piece.sel{background:var(--s3);box-shadow:inset 0 0 0 2px var(--ac)}.opts button.sel>span{transform:translateX(5px)}.opts button.sel kbd{color:#fff}
 .btn.sel,.lnk.sel{outline:2px solid var(--ac);outline-offset:3px;border-radius:12px}.lnk.sel{border-radius:4px}
@@ -264,7 +273,9 @@ h1 .hp{display:none}
 .hopb.ready{background:var(--grad);color:#fff;font-weight:650;box-shadow:inset 0 1px 0 #ffffff38}.hopb.ready:hover{filter:brightness(1.13)}
 
 /* Settings */
-.ln pre,.ed{font-size:var(--code,18px)}
+.ln pre,.ed,.caret{font-size:var(--code,18px)}
+.caret{position:absolute;left:var(--gut,58px);height:33px;display:flex;align-items:center;font-family:var(--mono);line-height:33px;font-variant-ligatures:none;white-space:pre;color:transparent;pointer-events:none;visibility:hidden}.ed:focus+.caret{visibility:visible}
+.caret s{position:absolute;left:0;visibility:hidden}.caret i{width:2px;height:23px;margin:0 -1px;background:#fff;animation:cur 1.06s steps(1) infinite}@keyframes cur{50%{opacity:0}}.ln.lnow .n{color:#fff}
 .still *,.still *::before,.still *::after{transition-duration:0s!important;transition-delay:0s!important}
 .set{color:var(--tx);border:0;padding:20px 24px 22px;width:860px;max-width:calc(100vw/var(--z,1) - 32px);max-height:calc(100vh/var(--z,1) - 32px);overflow:auto;background:#141824;scrollbar-width:thin}.set::backdrop{background:#04050acc}
 /* dua kolom: daftar bagian, lalu isinya. tingginya tetap, jadi gak loncat waktu ganti bagian */
@@ -274,14 +285,18 @@ h1 .hp{display:none}
 .pref-in{display:flex;flex-direction:column;padding:22px 28px 14px;overflow:auto;scrollbar-width:thin}.pref section{display:none}.pref section.on{display:block}.pref h3{font:650 18px/1.3 var(--ui);margin:0 0 10px}
 .shut-set{position:absolute;top:14px;right:14px;display:grid;place-items:center;width:38px;height:38px;border-radius:10px;color:var(--mu)}.shut-set:hover{background:var(--s3);color:var(--tx)}
 .set-row{display:flex;align-items:center;justify-content:space-between;gap:20px;min-height:68px}.set-row>div:first-child,.who>div:nth-child(2){min-width:0;flex:1}.set-row b{font-weight:550;color:var(--tx)}.set-row p{margin:2px 0 0;font-size:13.5px;line-height:1.4;color:var(--mu)}.set-row.risk{margin-top:14px;padding-top:14px;border-top:1px solid var(--ln2)}
-.ctl{display:flex;flex:none}.ctl button:not(.sw){height:36px;padding:0 14px;border-radius:10px;font-weight:550;font-size:14px;white-space:nowrap;color:var(--tx);background:var(--s4)}.ctl button:not(.sw):hover{filter:brightness(1.18)}.ctl button.bad:not(.sw){color:var(--bad);background:#2b1118}.ctl button[data-was]:not(.sw){background:#5b1626;color:#ffd5dc}
-.ctl.seg{gap:3px;padding:3px;border-radius:11px;background:#090b11}.ctl.seg button:not(.sw){height:32px;padding:0 13px;border-radius:8px;background:none;color:var(--mu)}.ctl.seg button:not(.sw):hover{color:var(--tx)}.ctl.seg button[aria-pressed=true]:not(.sw){background:var(--s4);color:#fff}
+.kontrol{display:flex;flex:none}.kontrol button:not(.sw){height:36px;padding:0 14px;border-radius:10px;font-weight:550;font-size:14px;white-space:nowrap;color:var(--tx);background:var(--s4)}.kontrol button:not(.sw):hover{filter:brightness(1.18)}.kontrol button.bad:not(.sw){color:var(--bad);background:#2b1118}.kontrol button[data-was]:not(.sw){background:#5b1626;color:#ffd5dc}
+.kontrol.seg{gap:3px;padding:3px;border-radius:11px;background:#090b11}.kontrol.seg button:not(.sw){height:32px;padding:0 13px;border-radius:8px;background:none;color:var(--mu)}.kontrol.seg button:not(.sw):hover{color:var(--tx)}.kontrol.seg button[aria-pressed=true]:not(.sw){background:var(--s4);color:#fff}
 .sw{position:relative;width:46px;height:28px;border-radius:99px;background:#3a4054;transition:background 160ms ease}.sw i{position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform 160ms var(--out)}.sw[aria-checked=true]{background:var(--ac)}.sw[aria-checked=true] i{transform:translateX(18px)}.sw::after{content:"";position:absolute;inset:-8px}
 .set-row.who{gap:14px;flex-wrap:nowrap;white-space:normal;font-weight:400}.ava{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--s4);font-weight:650;font-size:18px}.who-s::before{content:"";display:inline-block;width:8px;height:8px;margin-right:7px;border-radius:50%;background:var(--bad)}.who-s[data-state=live]::before{background:var(--ok)}.who-s[data-state=saving]::before{background:#fbbf24}
 .set-msg{min-height:20px;margin:auto 0 0;padding-top:8px;color:var(--mu);font-size:14px}
 .set-keys{columns:2;column-gap:28px}.set-keys>div{break-inside:avoid;margin-bottom:16px}.set h4{font:550 13px/1.3 var(--ui);color:var(--mu2);margin:0 0 4px}.set dl{margin:0}.set dl div{display:grid;grid-template-columns:112px 1fr;gap:10px;align-items:center;min-height:30px;padding:2px 0;font-size:14px}.set dt{display:flex;gap:4px}.set dd{margin:0;color:var(--mu);line-height:1.3}
 .set kbd{font:600 12px/20px var(--ui);padding:0 7px;border-radius:5px;background:var(--s3);box-shadow:0 1px 0 #ffffff24}
-@media(max-width:900px){.pref[open]{display:block}.pref{width:auto;height:fit-content;overflow:auto}.pref-nav{padding:18px 18px 0;background:none;border:0}.pref-nav h2{margin:0;padding:0}.pref-nav small{margin-top:4px;padding:0}.pref-nav small br{display:none}.pref-nav [role=tablist],#pg-tombol,.pref .lap-only{display:none}.pref-in{padding:6px 18px 12px;overflow:visible}.pref section,.pref section.on{display:block;margin-top:16px}.pref #pg-tombol{display:none}.pref h3{font-size:15px;color:var(--mu2);margin:0}.set-row{flex-wrap:wrap;gap:8px 14px;padding:8px 0;min-height:56px}}
+/* HP: susunannya sama kayak laptop, daftar di kiri isinya di kanan. daftarnya dirampingin jadi ikon dan tulisan kecil */
+@media(max-width:900px){.pref[open]{grid-template-columns:92px minmax(0,1fr)}.pref{width:calc(100vw/var(--z,1) - 20px);max-width:860px;height:min(600px,calc(100dvh/var(--z,1) - 32px))}
+ .pref-nav{padding:20px 7px 14px;overflow:hidden auto}.pref-nav h2{font-size:17px;padding:0;text-align:center}.pref-nav small{padding:12px 0 0;text-align:center;font-size:11px}
+ .pref-nav [role=tab]{flex-direction:column;justify-content:center;gap:5px;height:auto;min-height:62px;padding:8px 2px;font-size:12.5px;line-height:1.2;text-align:center}
+ .pref-in{padding:20px 16px 12px}.pref h3{padding-right:40px}.shut-set{top:8px;right:8px;width:44px;height:44px}.set-row{flex-wrap:wrap;gap:8px 14px;padding:10px 0}.set-row:not(.who):not(:has(.sw))>div:first-child{flex:1 0 100%}.set-row.who{flex-wrap:wrap}.kontrol button:not(.sw){min-height:40px}.set-keys{columns:1}}
 /* pop up hapus progres */
 .ask{width:460px;padding:22px 24px}.ask>small{font-size:13px;color:var(--mu2)}.ask h2{margin:4px 0 12px}.ask p,.ask ul{color:var(--mu);margin:0 0 10px}.ask ul{list-style:disc;padding-left:20px;color:var(--tx)}
 .ask.last{box-shadow:inset 0 0 0 1.5px var(--bad),0 30px 48px -16px #000}.ask.last h2{color:var(--bad)}
@@ -304,6 +319,23 @@ h1 .hp{display:none}
 @keyframes ss-blink{0%{opacity:1;transform:scale(1.4);box-shadow:0 0 0 0 currentColor}100%{opacity:.55;transform:none;box-shadow:0 0 0 6px transparent}}
 @media(prefers-reduced-motion:reduce){.ss-dot.blink{animation:ss-flash .7s steps(1)}@keyframes ss-flash{0%{opacity:1}100%{opacity:.55}}}
 .burger,.nav .shut,.see,.scrim{display:none}
+/* dashboard: nutupin meja, jadi kartu ganti unit tetap lewat di atasnya */
+.desk.board>:not(.dash,.turn){visibility:hidden}
+.dash.card{position:absolute;inset:0;z-index:6;padding:20px 24px 24px;overflow:hidden auto;scrollbar-width:thin;scrollbar-color:#ffffff38 transparent}
+.d-h{display:flex;align-items:center;gap:16px;margin-bottom:18px}.d-h>div{flex:1;min-width:0}.d-h h2{font:650 23px/1.25 var(--ui);letter-spacing:-.02em;overflow-wrap:anywhere}.d-h p{font-size:14px;color:var(--mu)}.d-h p b{font-weight:600}.d-h .d-ok{color:var(--ok)}
+.d-back{flex:none;display:flex;align-items:center;gap:8px;height:42px;max-width:45%;padding:0 14px 0 11px;border-radius:11px;background:var(--s4);font-weight:600}.d-back span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.d-re{flex:none;display:grid;place-items:center;width:42px;height:42px;border-radius:11px;color:var(--mu)}.d-re:hover,.d-back:hover{background:var(--s3);color:var(--tx)}.d-re:disabled{opacity:.4;cursor:default}
+.d-list{display:grid;gap:8px}.d-p{display:grid;grid-template-columns:44px minmax(0,1fr) minmax(0,1.3fr) 150px;align-items:center;gap:8px 18px;width:100%;min-height:76px;padding:12px 18px;border-radius:14px;background:var(--s2);box-shadow:inset 0 0 0 1px var(--ln2);transition:background 120ms ease}.d-p:hover{background:var(--s3)}
+.d-p b,.d-p small{display:block}.d-p b{font-weight:600;font-size:17px;overflow:hidden;text-overflow:ellipsis}.d-p small{font-size:14px;color:var(--mu)}.d-t{font-variant-numeric:tabular-nums}
+.d-bar{display:block;height:6px;margin-top:7px;border-radius:3px;background:#ffffff26;overflow:hidden}.d-bar i{display:block;height:100%;border-radius:3px;background:var(--ok)}
+.d-m{width:100%;border-collapse:collapse;table-layout:fixed}.d-m th{font-weight:500;text-align:center;font-size:14px;color:var(--mu);padding:0}.d-m thead th{height:34px}.d-m th:first-child{width:30%;text-align:left}.d-m tbody tr{border-top:1px solid var(--ln)}.d-m tbody th{color:var(--tx);font-size:15px}.d-m tbody th b{display:inline-block;width:32px;font-weight:500;color:var(--mu2);font-variant-numeric:tabular-nums}.d-m td{height:48px;padding:0}
+.d-c{display:grid;place-items:center;width:40px;height:36px;margin:auto;border-radius:10px;color:var(--mu)}span.d-c:not(.ok)::before{content:"";width:6px;height:6px;border-radius:50%;background:#ffffff3d}.d-c.ok{color:var(--ok)}
+button.d-c{background:var(--s4);box-shadow:inset 0 1px 0 #ffffff1c,0 2px 0 #11141f}button.d-c.ok{background:#0f3a2b}button.d-c:hover{filter:brightness(1.3)}
+.d-code{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:24px;align-items:start}.d-code+.d-code{margin-top:22px;padding-top:22px;border-top:1px solid var(--ln2)}.d-code .eg{margin:0}.d-task p{font-size:17px;font-weight:600}.d-task small{display:block;font-size:15px;color:var(--mu)}.d-task code{font:600 .94em var(--mono);background:var(--s4);border-radius:5px;padding:1px 6px}
+.d-none{display:grid;place-content:center;justify-items:center;gap:6px;min-height:100%;text-align:center;font-size:18px;font-weight:600}.d-none small{font-size:15px;font-weight:400;color:var(--mu)}.d-none button{height:42px;margin-top:10px;padding:0 18px;border-radius:11px;background:var(--s4)}.d-bad{margin-bottom:12px;color:#fbbf24;font-size:14px}
+@media(max-width:900px){.dash.card{padding:14px}.d-h{flex-wrap:wrap;gap:10px;margin-bottom:12px}.d-h:has(.d-back)>div{order:3;flex:1 0 100%}.d-h:has(.d-back) .d-re{margin-left:auto}.d-back,.d-re{height:46px}.d-re{width:46px}.d-back{max-width:75%}
+ .d-p{grid-template-columns:44px minmax(0,1fr) auto;padding:14px}.d-g{grid-column:1/-1;grid-row:2}.d-t{text-align:right}
+ .d-m,.d-m tbody{display:block}.d-m tr{display:grid;grid-template-columns:repeat(8,minmax(0,1fr))}.d-m thead{display:block;position:sticky;top:-14px;z-index:1;background:#141824}.d-m thead th{display:grid;place-items:center;font-size:12px}.d-m thead th:first-child{display:none}.d-m tbody th:first-child{grid-column:1/-1;width:auto;padding:10px 2px 2px}.d-m tbody th b{width:auto;margin-right:10px}.d-m td{display:grid;height:46px}.d-c{width:42px;height:42px}
+ .d-code{grid-template-columns:minmax(0,1fr);gap:12px}}
 /* ---------- HP dan jendela sempit ----------
  * satu layar penuh, halamannya gak bisa digeser. dari atas: judul, kode, hasil, soal dan tombol.
  * yang bisa digeser cuma isi tiap kotak. menu geser dari kiri, halaman di belakangnya redup.
@@ -327,12 +359,12 @@ h1 .hp{display:none}
  .scrim{display:block;position:fixed;inset:0;z-index:14;background:#04050ab8;transition:opacity 300ms ease,visibility 0s}.rail .scrim{opacity:0;visibility:hidden;transition:opacity 220ms ease,visibility 0s 220ms}.nav .shut{display:grid;position:absolute;right:10px;top:max(10px,env(safe-area-inset-top));width:44px;height:44px;padding:0}.nav .fold{display:none}
  .nav button{height:46px}.nav>.units{flex:1 1 0;min-height:0}.units button{height:44px}
  .desk,.desk.paper{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px}
- .vs{order:1;flex:38 1 0;min-height:86px;display:flex;flex-direction:column}.vs .lines{flex:1 1 auto;min-height:0;overflow:auto}
- .lines.edit-on,.lines.build{min-height:0}.desk.idle .vs:has(.edit-on){flex-grow:52}.desk.idle .vs:has(.build){flex-grow:31}.desk.paper .vs{flex-grow:44}.desk.poin .vs{flex-grow:20}.desk.idle.poin .tutor{flex-grow:80}
- .see{order:2;flex:none;display:grid;grid-template-columns:1fr 1fr;gap:3px;padding:3px;border-radius:12px;background:#090b11}
- .see button{height:36px;border-radius:9px;text-align:center;font-weight:600;font-size:14px;color:var(--mu)}.see [aria-pressed=true]{background:var(--s4);color:#fff}
- .out,.memo{order:3;flex:21 1 0;min-height:92px}.out>h2,.memo>h2{display:none}.memo{overflow:hidden auto;padding:8px}.out{padding:8px}
- .desk:not([data-see=memo]) .memo,.desk[data-see=memo] .out,.desk.idle :is(.see,.out,.memo),.desk.paper .see{display:none}
+ .ide{order:1;flex:60 1 0;min-height:210px}.desk:is(.idle,.paper) .ide{flex-grow:38;min-height:86px}.vs{display:flex;flex-direction:column}.vs .lines{flex:1 1 auto;min-height:0;overflow:auto}
+ .lines.edit-on,.lines.build{min-height:0}.desk.idle .ide:has(.edit-on){flex-grow:52}.desk.idle .ide:has(.build){flex-grow:31}.desk.paper .ide{flex-grow:44}.desk.idle.poin .ide{flex-grow:26}.desk.idle.poin .tutor{flex-grow:74}.desk.idle.poin .ide:has(.ed:focus){flex-grow:60}.runs button{height:36px}
+ .panel{display:flex;flex-direction:column}.g-code.g-code{height:20px;margin:-10px 0 -9px}.g-code.g-code::after{top:10px}.g-code.g-code:is(:hover,:focus-visible,.on)::after{top:9px}
+ .see{flex:none;display:flex;gap:22px;padding:0 16px}.see button{height:42px;font-weight:500;font-size:14px;color:#9d9d9d}.see [aria-pressed=true]{color:#fff;box-shadow:inset 0 -2px 0 #0078d4}
+ .out,.memo{flex:1 1 0;min-height:0;border:0}.out>h2,.memo>h2{display:none}.memo{overflow:hidden auto;padding:8px}.term{padding-top:8px}
+ .desk:not([data-see=memo]) .memo,.desk[data-see=memo] .out,.desk.idle :is(.panel,.g-code){display:none}.desk.idle .vs{flex-grow:1}
  .tutor{order:4;flex:46 1 0;min-height:236px;overflow:hidden;padding:16px 16px 8px}.desk.idle .tutor{flex-grow:56}.here{display:none}
  .opts{grid-template-columns:1fr}.body .opts{gap:9px}.body .opts button{min-height:54px;font-size:18px}.body .q{font-size:21px;margin-bottom:14px}.piece{min-height:44px;overflow-x:auto}
  .dock{margin-top:8px;padding-top:6px}.hopb,.links .lnk{min-height:44px}
@@ -342,7 +374,6 @@ h1 .hp{display:none}
 }
 /* HP tidur: kode dan hasil di kiri, soal di kanan */
 @media(max-width:900px) and (max-height:520px) and (orientation:landscape){
- .desk,.desk.paper{display:grid;grid-template:"code tutor" minmax(0,1fr) "see tutor" auto "res tutor" 84px/minmax(0,1.2fr) minmax(0,1fr)}
- .desk.idle,.desk.paper{grid-template:"code tutor" minmax(0,1fr)/minmax(0,1.2fr) minmax(0,1fr)}
- .desk .vs{grid-area:code;min-height:0}.see{grid-area:see}.see button{height:30px}.out,.memo{grid-area:res}.tutor{grid-area:tutor;min-height:0}.body .opts button{min-height:44px}
+ .desk,.desk.paper{display:grid;grid-template:"win tutor" minmax(0,1fr)/minmax(0,1.2fr) minmax(0,1fr)}
+ .desk .ide.ide{min-height:0}.see button{height:32px}.tutor{min-height:0}.body .opts button{min-height:44px}
 }

@@ -24,6 +24,14 @@ export async function push(D,keepalive=false){if(ver===null)throw err('basi');
  const q=ver?'currentDocument.updateTime='+encodeURIComponent(ver):'currentDocument.exists=false';
  const b=await call(`${at(akun.user())}?${q}`,{method:'PATCH',body:JSON.stringify({fields:{data:{stringValue:JSON.stringify(D)},t:{integerValue:String(D.t||0)}}}),keepalive});
  if(!b)throw err('basi');ver=b.updateTime;set('ok')}
+/* dashboard: progres semua orang, cuma diizinin aturan Firestore buat pemilik. gagalnya gak ngubah lampu, soalnya progres sendiri gak kena */
+export async function all(){const L=[];let next='',again=true;
+ do{let t,r;try{t=await akun.token(!again)}catch(e){throw err(e.code=='net'?'net':'habis')}
+  try{r=await fetch(at('').slice(0,-1)+'?pageSize=100'+(next&&'&pageToken='+encodeURIComponent(next)),{cache:'no-store',headers:{Authorization:'Bearer '+t}})}catch{throw err('net')}
+  if(r.status==401&&again){again=false;continue}
+  if(r.status==401||r.status==403)throw err('izin');if(!r.ok)throw err('net');
+  const b=await r.json().catch(()=>{throw err('net')});for(const d of b.documents||[])L.push({name:decodeURIComponent(d.name.split('/').at(-1)),data:open(d)});next=b.nextPageToken||'';again=true}
+ while(next||!again);return L}
 /* dipakai waktu login: akunnya ada di daftar yang diizinin gak */
 export async function allowed(u,t){let r;try{r=await fetch(at(u),{cache:'no-store',headers:{Authorization:'Bearer '+t}})}catch{throw err('net')}
  if(r.status==401||r.status==403)throw err('izin');if(!r.ok&&r.status!=404)throw err('net')}

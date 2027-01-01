@@ -55,4 +55,10 @@ test('lampu: LIVE cuma kalau semua udah sampai akun',async()=>{reset();const a=(
  a.unit(3).done[0]=true;a.save();assert.equal(a.cloudState(),'saving');net.up=false;await a.flush();assert.equal(a.cloudState(),'offline');
  net.up=true;await a.tick();assert.equal(a.cloudState(),'live');assert.equal(F.data('dominic').units[3].done[0],true);
  net.up=false;await a.tick();assert.equal(a.cloudState(),'offline');net.up=true;await a.tick();assert.equal(a.cloudState(),'live')});
+test('dashboard: pemilik dapet semua orang, kawan ditolak, lampunya gak ikut berubah',async()=>{reset();F.page.n=1;
+ const k=await enter({},'kawan1');k.store.unit(4).done[2]=true;k.store.save();await k.store.syncNow();
+ await assert.rejects(k.sync.all(),{code:'izin'});assert.equal(k.store.cloudState(),'live');
+ const a=await enter({},'dominic');await a.store.syncNow();const L=await a.sync.all();
+ assert.deepEqual(L.map(x=>x.name),['dominic','kawan1']);assert.equal(L[1].data.units[4].done[2],true);
+ net.up=false;await assert.rejects(a.sync.all(),{code:'net'});net.up=true;assert.equal(a.store.cloudState(),'live')});
 test.after(()=>{dirs.forEach(d=>rmSync(d,{recursive:true,force:true}));setTimeout(()=>process.exit(),50)});

@@ -16,12 +16,12 @@ const KEYS=[
  ['Layar',[['Ctrl+scroll','Zoom'],['Ctrl+0','Ukuran awal'],['F','Layar penuh'],['Ctrl+,','Settings']]]];
 const caps=k=>k.split(' ').map(x=>x.split('+').map(y=>`<kbd>${y}</kbd>`).join('')).join('');
 /* satu pengaturan: judul, penjelasan pendek, tombolnya di kanan */
-const row=(t,d,x,c='')=>`<div class="set-row ${c}"><div><b>${t}</b><p>${d}</p></div><div class="ctl">${x}</div></div>`;
-const pick=(k,t,d,L)=>row(t,d,L.map(([v,n])=>`<button data-s="pick" data-k="${k}" data-v="${v}">${n}</button>`).join('')).replace('"ctl"',`"ctl seg" role="group" aria-label="${t}"`);
+const row=(t,d,x,c='')=>`<div class="set-row ${c}"><div><b>${t}</b><p>${d}</p></div><div class="kontrol">${x}</div></div>`;
+const pick=(k,t,d,L)=>row(t,d,L.map(([v,n])=>`<button data-s="pick" data-k="${k}" data-v="${v}">${n}</button>`).join('')).replace('"kontrol"',`"kontrol seg" role="group" aria-label="${t}"`);
 const flip=(k,t,d)=>row(t,d,`<button class="sw" role="switch" aria-label="${t}" data-s="flip" data-k="${k}"><i></i></button>`);
 const PAGES=[
  ['akun','Akun','<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.400 3.600-7 8-7s8 2.600 8 7"/>',()=>
-  `<div class="set-row who"><span class="ava" aria-hidden="true"></span><div><b class="who-n"></b><p class="who-s"></p></div><div class="ctl"><button data-s="sync">Sync sekarang</button></div></div>`
+  `<div class="set-row who"><span class="ava" aria-hidden="true"></span><div><b class="who-n"></b><p class="who-s"></p></div><div class="kontrol"><button data-s="sync">Sync sekarang</button></div></div>`
   +row('Keluar','Progres kamu tetap kesimpen di akun','<button data-s="out">Keluar</button>')],
  ['tampilan','Tampilan','<rect x="3" y="4" width="18" height="13" rx="2.500"/><path d="M9 21h6M12 17v4"/>',()=>
   pick('code','Ukuran kode','Besar tulisan di kotak kode',[['16','Kecil'],['18','Normal'],['21','Besar']])
@@ -92,7 +92,7 @@ export function key(e){const k=e.key;
  if((e.ctrlKey||e.metaKey)&&k==','){e.preventDefault();e.stopImmediatePropagation();box().close();return}
 
  const ud={ArrowUp:-1,ArrowDown:1}[k],lr={ArrowLeft:-1,ArrowRight:1}[k];if(!ud&&!lr){if(k=='f'||k=='F')e.stopImmediatePropagation();return}
- e.preventDefault();e.stopImmediatePropagation();const at=document.activeElement,tab=at.closest('.pref [role=tab]'),T=$$('.pref [role=tab]').filter(seen),R=$$('.pref .ctl').filter(seen),into=r=>r&&($('[aria-pressed=true]',r)||$('button',r)).focus();
+ e.preventDefault();e.stopImmediatePropagation();const at=document.activeElement,tab=at.closest('.pref [role=tab]'),T=$$('.pref [role=tab]').filter(seen),R=$$('.pref .kontrol').filter(seen),into=r=>r&&($('[aria-pressed=true]',r)||$('button',r)).focus();
  if(tab){if(ud){const b=T[(T.indexOf(tab)+ud+T.length)%T.length];b.click();b.focus()}else if(lr>0)into(R[0]);return}
  const i=R.findIndex(r=>r.contains(at));if(i<0)return into(R[0]);
  if(ud)return into(R[(i+ud+R.length)%R.length]);
