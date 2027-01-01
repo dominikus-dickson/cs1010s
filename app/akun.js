@@ -24,3 +24,5 @@ export function token(force){if(!ready())return Promise.reject(err('habis'));if(
 /* sesi ditolak: namanya tetap diingat biar tinggal ngetik password */
 export function expire(){if(C){C={user:C.user};keep()}}
 export function logout(){C=null;localStorage.removeItem(K)}
+/* keluar atau ganti akun di satu tab: tab lain ikut. pembaruan kunci sesi biasa gak dihitung */
+globalThis.addEventListener?.('storage',e=>{if(e.key!=K&&e.key!==null)return;let u='';try{u=JSON.parse(localStorage.getItem(K))?.user||''}catch{}if(u!=user())location.reload()});

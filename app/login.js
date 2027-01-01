@@ -14,8 +14,10 @@ export function show(){document.title='CS1010S: Masuk';const old=akun.user();
  <p class="bad" role="alert"></p><button class="btn"><span class="cap">Masuk</span></button></form></main>`;
  const f=$('.login form'),u=$('#lu'),p=$('#lp'),say=$('.login .bad'),go=$('.login .btn'),eye=$('.pw button');
  u.value=old;if(old)say.textContent='Sesinya udah habis. Masuk lagi ya';(old?p:u).focus();spinLogo();
+ /* habis keluar sendiri: kasih tau kalau keluarnya berhasil */
+ try{if(!old&&sessionStorage.getItem('cs1010s-keluar')){say.textContent='Kamu udah keluar';say.classList.add('calm')}sessionStorage.removeItem('cs1010s-keluar')}catch{}
  eye.onclick=()=>{const v=p.type=='password';p.type=v?'text':'password';eye.innerHTML=ic(v?SHUT:EYE,20);eye.title=v?'Sembunyiin password':'Tampilin password';eye.setAttribute('aria-label',eye.title);p.focus()};
- f.oninput=()=>{say.textContent=''};
- f.onsubmit=async e=>{e.preventDefault();if(go.disabled)return;go.disabled=true;$('.cap',go).textContent='Sebentar...';say.textContent='';
+ f.oninput=()=>{say.textContent='';say.classList.remove('calm')};
+ f.onsubmit=async e=>{e.preventDefault();if(go.disabled)return;go.disabled=true;$('.cap',go).textContent='Sebentar...';say.textContent='';say.classList.remove('calm');
   try{await akun.login(u.value,p.value,allowed);location.reload()}
   catch(x){say.textContent=SAY[x.code]||SAY.net;nope(f);go.disabled=false;$('.cap',go).textContent='Masuk';if(x.code=='salah'){p.focus();p.select()}}}}
