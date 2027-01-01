@@ -672,5 +672,75 @@ export const UNITS=[
    hints:['Polanya tiga bagian: siapin wadah, ulangi, kasih balik','Di dalam pengulangan, cek dulu sisanya 0 atau enggak. Kalau iya, wadahnya tambah 1','Contoh ngecek genap: <code>if i % 2 == 0:</code>']}],
  kertas:[
   {code:'t = 0\nfor i in range(1, 8, 3):\n    t = t + i\n    print(t)\nprint(i)',hints:['Tulis dulu isi <code>range</code>-nya: mulai 1, lompat 3, berhenti sebelum 8','<code>print(t)</code> ada di dalam pengulangan, jadi jalan di tiap putaran','Habis pengulangan, <code>i</code> masih nyimpen angka terakhirnya']},
-  {code:'k = 10\nfor i in range(4):\n    if i == 2:\n        k = k - 5\n    k = k + i\nprint(k)\nprint(i)',hints:['Bikin tabel dua kolom: i dan k. Mulai dari i = 0','Baris 5 jalan di tiap putaran, baris 4 cuma waktu i = 2','Habis putaran i = 1: k isinya 11']}]}
+  {code:'k = 10\nfor i in range(4):\n    if i == 2:\n        k = k - 5\n    k = k + i\nprint(k)\nprint(i)',hints:['Bikin tabel dua kolom: i dan k. Mulai dari i = 0','Baris 5 jalan di tiap putaran, baris 4 cuma waktu i = 2','Habis putaran i = 1: k isinya 11']}]},
+
+{n:12,title:'break, continue',phase:'Phase C: Loops',
+ ver:[
+  {label:'break',code:'for i in range(1, 5):\n    if i == 3:\n        break\n    print(i)\nprint("Selesai")',notes:[
+   ['<code>i</code> diisi 1','<code>range(1, 5)</code> isinya 1, 2, 3, 4'],
+   ['1 bukan 3, jadi dilewatin','Syaratnya dicek di tiap putaran'],
+   ['Nulis 1','Putaran pertama selesai'],
+   ['<code>i</code> diisi 2','Putaran kedua'],
+   ['2 bukan 3, jadi dilewatin','Sama kayak tadi'],
+   ['Nulis 2','Putaran kedua selesai'],
+   ['<code>i</code> diisi 3','Putaran ketiga'],
+   ['3 sama dengan 3, jadi masuk','Di dalamnya ada <code>break</code>'],
+   ['<code>break</code> langsung keluar dari pengulangan','Baris 4 gak sempat jalan, dan 4 gak pernah kebagian putaran'],
+   ['Lanjut ke bawah pengulangan','Yang berhenti cuma pengulangannya, programnya tetap jalan']]},
+  {label:'continue',code:'for i in range(1, 5):\n    if i == 3:\n        continue\n    print(i)\nprint("Selesai")',ask:['Sekarang apa yang muncul?','Baris 3 jadi <code>continue</code>. Tebak di kepala dulu'],notes:[
+   ['<code>i</code> diisi 1','Sama kayak tadi'],
+   ['1 bukan 3, jadi dilewatin','Sama kayak tadi'],
+   ['Nulis 1','Sama kayak tadi'],
+   ['<code>i</code> diisi 2','Sama kayak tadi'],
+   ['2 bukan 3, jadi dilewatin','Sama kayak tadi'],
+   ['Nulis 2','Sama kayak tadi'],
+   ['<code>i</code> diisi 3','Putaran ketiga'],
+   ['3 sama dengan 3, jadi masuk','Di dalamnya sekarang <code>continue</code>'],
+   ['<code>continue</code> loncat balik ke atas','Baris 4 dilewatin, tapi pengulangannya belum selesai'],
+   ['<code>i</code> diisi 4','Tadi gak pernah nyampe sini'],
+   ['4 bukan 3, jadi dilewatin','Putaran keempat jalan kayak biasa'],
+   ['Nulis 4','Yang hilang cuma 3'],
+   ['Isi <code>range</code> udah habis','Pengulangannya selesai sendiri'],
+   ['Lanjut ke bawah pengulangan','<code>break</code> nyetop semuanya, <code>continue</code> cuma ngelewatin satu putaran']]}],
+ sw:{l:3,btn:['Ganti jadi continue','Balik ke break'],pre:['        ','        '],old:'break',nw:'continue',post:['','']},
+ ask:{q:'Apa output-nya?',r:2,opts:[
+  ['1, 2, 3, Selesai',['Waktu i isinya 3, baris mana yang jalan duluan?','break ada di atas print'],'break jalan sebelum print. Begitu i isinya 3, Python udah keluar duluan.'],
+  ['1, 2, 4, Selesai',['Itu kalau cuma 3 yang dilewatin','Habis break, masih ada putaran berikutnya gak?'],'Itu cara kerja continue. Kalau break, putaran sisanya ikut batal.'],
+  ['1, 2, Selesai',['break keluar dari pengulangan','Baris di bawah pengulangan tetap jalan'],''],
+  ['1, 2',['Yang berhenti itu pengulangannya atau programnya?','Baris 5 ada di dalam atau di luar pengulangan?'],'break cuma keluar dari pengulangan. Baris 5 ada di luar, jadi tetap jalan.']]},
+ points:[
+  ['<code>break</code> nyetop pengulangan','Sisa putarannya batal, Python lanjut ke bawah pengulangan. Cocok buat nyari satu yang pertama, terus udahan.',
+   {c:"for i in range(10, 20):\n    if i % 7 == 0:\n        print(i)\n        break",l:[4],n:{2:"14 yang pertama cocok",4:"15 sampai 19 gak dicek"},o:"14"}],
+  ['<code>continue</code> ngelewatin sisa satu putaran','Python balik ke atas dan lanjut ke putaran berikutnya. Baris di bawah <code>continue</code> gak jalan di putaran itu.',
+   {c:"for i in range(1, 6):\n    if i % 2 == 0:\n        continue\n    print(i)",l:[3],n:{3:"genap, balik ke atas",4:"cuma ganjil yang sampai sini"},o:"1\n3\n5"}],
+  ['Di <code>while</code>, ubah dulu baru <code>continue</code>','<code>for</code> ganti angka sendiri. Di <code>while</code> kamu yang ngurus, jadi kalau baris itu kelewat, programnya gak berhenti.',
+   {c:"n = 0\nwhile n < 4:\n    n = n + 1\n    if n == 2:\n        continue\n    print(n)",l:[3,5],n:{3:"naik dulu",5:"aman, n udah naik"},o:"1\n3\n4"}],
+  ['<code>% 10</code> ngambil digit terakhir, <code>// 10</code> ngebuangnya','Ulangi sampai angkanya jadi 0, semua digit kebaca dari belakang. Habis itu <code>n</code> isinya 0, angka aslinya udah hilang.',
+   {c:"n = 472\nwhile n > 0:\n    print(n % 10)\n    n = n // 10",l:[3,4],n:{3:"ambil",4:"buang"},t:[["n","n % 10","n // 10"],["472","2","47"],["47","7","4"],["4","4","0"]]}]],
+ quiz:{q:'Angka apa aja yang muncul?',code:'n = 538\nwhile n > 0:\n    n = n // 10\n    print(n)',r:1,opts:[
+  ['8, 3, 5',['Itu digitnya, hasil dari % 10','// 10 ngambil digit terakhir atau ngebuangnya?'],''],
+  ['53, 5, 0',['n dibagi dulu, baru di-print','Waktu n isinya 5, masih ada satu putaran lagi'],''],
+  ['538, 53, 5',['Urutan di dalam pengulangannya gimana?','print jalan sebelum atau sesudah n dibagi?'],''],
+  ['53, 5',['Waktu n isinya 5, syaratnya masih bener gak?','5 // 10 hasilnya berapa?'],'']]},
+ susun:[
+  {out:'2\n7\n4',lines:['n = 472','while n > 0:','    print(n % 10)','    n = n // 10'],extra:['    n = n % 10'],hints:['Digit terakhirnya ditulis dulu, baru dibuang','Ada dua baris yang ngubah <code>n</code>. Mana yang ngebuang digit terakhir?']},
+  {out:'905\n90\n9',lines:['n = 905','while n > 0:','    print(n)','    n = n // 10'],extra:['    n = n % 10'],hints:['905 harus ditulis dulu sebelum digitnya dibuang','Ada dua baris yang ngubah <code>n</code>. Mana yang ngebuang digit terakhir?']}],
+ ubah:[
+  {task:['Kode ini nulis semua kelipatan 6. Ubah biar berhenti habis ketemu yang pertama','Output-nya jadi 24 aja. Biarin Python yang nyari'],code:'for i in range(20, 40):\n    if i % 6 == 0:\n        print(i)',sol:'for i in range(20, 40):\n    if i % 6 == 0:\n        print(i)\n        break',out:'24',must:['break'],no:['24'],
+   hints:['Habis ketemu satu, putaran sisanya masih perlu gak?','Tambah satu baris di dalam <code>if</code>, habis <code>print</code>','Contoh: <code>if i == 3:</code>, di dalamnya ada <code>print(i)</code>, terus <code>break</code>']},
+  {task:['Kode ini nulis 1 sampai 7. Ubah biar kelipatan 3 dilewatin, pakai <code>continue</code>','Output-nya jadi 1, 2, 4, 5, 7'],code:'for i in range(1, 8):\n    print(i)',sol:'for i in range(1, 8):\n    if i % 3 == 0:\n        continue\n    print(i)',out:'1\n2\n4\n5\n7',must:['continue'],
+   hints:['Gimana cara ngecek <code>i</code> itu kelipatan 3?','Ngeceknya harus sebelum atau sesudah <code>print</code>?','Contoh buat ngelewatin genap: <code>if i % 2 == 0:</code>, di dalamnya <code>continue</code>']}],
+ benerin:[
+  {task:['Harusnya nulis 0, 1, 3, 4, tapi programnya gak selesai-selesai','Macetnya pas <code>n</code> isinya 2'],code:'n = 0\nwhile n < 5:\n    if n == 2:\n        continue\n    print(n)\n    n = n + 1',sol:'n = 0\nwhile n < 5:\n    if n == 2:\n        n = n + 1\n        continue\n    print(n)\n    n = n + 1',out:'0\n1\n3\n4',must:['while'],
+   hints:['Waktu <code>n</code> isinya 2, baris mana aja yang jalan?','<code>continue</code> balik ke atas, jadi baris 6 gak kebagian. <code>n</code> tetap 2 terus','<code>n</code> harus naik dulu sebelum <code>continue</code>']},
+  {task:['<code>banyak_digit(472)</code> harusnya 3, tapi keluarnya 2','Ada satu digit yang gak kehitung. Cek syaratnya'],code:'def banyak_digit(n):\n    ada = 0\n    while n > 10:\n        ada = ada + 1\n        n = n // 10\n    return ada\n\nprint(banyak_digit(472))',sol:'def banyak_digit(n):\n    ada = 0\n    while n > 0:\n        ada = ada + 1\n        n = n // 10\n    return ada\n\nprint(banyak_digit(472))',out:'3',calls:{'banyak_digit(472)':'3','banyak_digit(10)':'2','banyak_digit(8)':'1'},must:['while'],no:['3'],
+   hints:['Isi <code>n</code> berapa waktu pengulangannya berhenti?','472, 47, 4. Waktu sisanya 4, masih ada digit yang harus dihitung','Berhentinya pas digitnya udah habis, yaitu waktu <code>n</code> jadi 0']}],
+ bikin:[
+  {task:['Tulis fungsi <code>jumlah_digit(n)</code> yang ngasih balik jumlah semua digit n, pakai <code>while</code>','Contoh: jumlah_digit(472) itu 13, dari 4 + 7 + 2'],code:'',sol:'def jumlah_digit(n):\n    total = 0\n    while n > 0:\n        total = total + n % 10\n        n = n // 10\n    return total',calls:{'jumlah_digit(472)':'13','jumlah_digit(5)':'5','jumlah_digit(1009)':'10','jumlah_digit(0)':'0'},must:['while'],
+   hints:['Polanya tiga bagian: siapin wadah, ulangi sampai <code>n</code> jadi 0, kasih balik','Tiap putaran ada dua kerjaan: digit terakhir masuk ke wadah, terus digit itu dibuang dari <code>n</code>','Isi pengulangannya: <code>total = total + n % 10</code>, terus <code>n = n // 10</code>']},
+  {task:['Tulis fungsi <code>hitung(n, d)</code> yang ngasih balik berapa kali digit d muncul di n, pakai <code>while</code>','Contoh: hitung(5255, 5) itu 3'],code:'',sol:'def hitung(n, d):\n    ada = 0\n    while n > 0:\n        if n % 10 == d:\n            ada = ada + 1\n        n = n // 10\n    return ada',calls:{'hitung(5255, 5)':'3','hitung(123, 9)':'0','hitung(900, 0)':'2','hitung(7, 7)':'1'},must:['while'],
+   hints:['Polanya tiga bagian: siapin wadah, ulangi sampai <code>n</code> jadi 0, kasih balik','Tiap putaran, cek digit terakhirnya sama dengan <code>d</code> atau enggak. Habis itu digitnya selalu dibuang','Ngeceknya: <code>if n % 10 == d:</code>. Baris <code>n = n // 10</code> sejajar sama <code>if</code>, bukan di dalamnya']}],
+ kertas:[
+  {code:'t = 0\nfor i in range(1, 10):\n    if i % 2 == 0:\n        continue\n    if i > 6:\n        break\n    t = t + i\n    print(t)\nprint(i)',hints:['Bikin tabel dua kolom: i dan t. Genap gak ngubah <code>t</code>','Baris 7 dan 8 cuma jalan kalau dua <code>if</code> di atasnya dilewatin','Habis <code>break</code>, <code>i</code> masih nyimpen angka terakhirnya']},
+  {code:'n = 3184\nk = 0\nwhile n > 0:\n    d = n % 10\n    n = n // 10\n    if d < 3:\n        continue\n    k = k * 10 + d\n    print(k)\nprint(n)',hints:['Bikin tabel tiga kolom: d, n, dan k. Satu baris buat tiap putaran','Digitnya kebaca dari belakang: 4 dulu, baru 8','Habis putaran kedua: d isinya 8, n isinya 31, k isinya 48']}]}
 ];

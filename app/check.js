@@ -19,6 +19,7 @@ export function explain(e){const at=e.line?`baris ${e.line}`:'kode ini',name=(e.
    if(/expected ':'/.test(e.msg))return[`Ada titik dua yang kurang di ${at}`,`Baris ${c('def')}, ${c('if')}, ${c('else')}, ${c('while')}, dan ${c('for')} selalu diakhiri titik dua`];
    if(/Maybe you meant '=='/.test(e.msg)&&/\n\s*(if|elif|while)\b/.test(e.text))return[`Ada ${c('=')} yang dipakai buat ngebandingin di ${at}`,`Nanya sama atau enggak itu pakai ${c('==')}`];
    if(/cannot assign to/.test(e.msg))return[`Sisi kiri = di ${at} harus nama`,'Nilainya di kanan, namanya di kiri'];
+   if(/outside loop|not properly in loop/.test(e.msg))return[`${c(name||'continue')} di ${at} ada di luar pengulangan`,`Dia cuma bisa dipakai di dalam ${c('for')} atau ${c('while')}. Cek jarak awalnya`];
    return[`Tulisan di ${at} belum kebaca Python`,'Cek kutip, kurung, dan titik dua di baris itu, atau baris tepat di atasnya'];
   case'TypeError':
    if(/NoneType/.test(e.msg))return[`Ada ${c('None')} yang ikut dihitung di ${at}`,`Fungsi mana yang gak punya ${c('return')}?`];
@@ -82,4 +83,6 @@ export function tell(s){const val=(f,k)=>(f.vars.find(v=>v[0]==k)||[])[1],top=s.
   case'print':return[`${c('print')} nulis ke output`,s.implicit?`Fungsinya selesai tanpa ${c('return')}, jadi yang balik ${c('None')}`:'Gak ada variabel yang berubah'];
   case'for':return s.taken?[list.map(([k,v])=>`${c(k)} sekarang isinya ${esc(v)}`).join(', '),'Masuk ke putaran berikutnya']:['Putarannya habis','Lanjut ke bawah pengulangan'];
   case'if':case'while':return s.taken?['Syaratnya kepenuhi','Python masuk ke dalam']:['Syaratnya gak kepenuhi',s.k=='if'?'Bagian ini dilewatin':'Pengulangannya selesai'];
+  case'break':return[`${c('break')} keluar dari pengulangan`,'Sisa putarannya batal, lanjut ke bawah pengulangan'];
+  case'continue':return['Sisa putaran ini dilewatin','Python balik ke atas pengulangan'];
   default:return['Baris ini selesai',s.implicit?`Fungsinya selesai tanpa ${c('return')}, jadi yang balik ${c('None')}`:'Lanjut ke baris berikutnya']}}

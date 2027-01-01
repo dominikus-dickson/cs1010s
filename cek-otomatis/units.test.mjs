@@ -28,17 +28,17 @@ const U=n=>UNITS.find(u=>u.n==n),V=(q,k)=>Object.fromEntries(run(q).steps.at(-1)
 /* yang muncul di output, atau isi satu variabel di akhir. dicocokin sama teks pilihan yang bener */
 const lines=(q,inp=[])=>clean(run(q,{inp}).out).split('\n'),key=q=>q.opts[q.r][0],all=x=>x.join(', lalu ');
 test('kunci soal pilihan cocok sama Python',()=>{
- const want={0:x=>x[0],1:x=>x[0],4:x=>x.at(-1),10:x=>x.join(', ')};
+ const want={0:x=>x[0],1:x=>x[0],4:x=>x.at(-1),10:x=>x.join(', '),12:x=>x.join(', ')};
  for(const u of UNITS)assert.equal((want[u.n]||all)(lines(u.ver[0].code,u.ver[0].inp)),key(u.ask),'Tebak unit '+u.n);
  const q0=U(0).quiz,r=run(q0.code);assert.equal(clean(r.out).split('\n').join(', '),key(q0));assert(r.error);
  assert.equal(lines(U(1).quiz.code)[0],`<class '${key(U(1).quiz)}'>`);
  assert.equal(V(U(2).quiz.code,'b'),key(U(2).quiz));assert.equal(V(U(7).quiz.code,'x'),key(U(7).quiz));assert.equal(V(U(10).quiz.code,'n'),key(U(10).quiz));
  for(const n of [3,4,5,6,8,9])assert.equal(all(lines(U(n).quiz.code)),key(U(n).quiz),'Paham unit '+n);
- assert.equal(lines(U(11).quiz.code).join(', '),key(U(11).quiz))});
+ for(const n of [11,12])assert.equal(lines(U(n).quiz.code).join(', '),key(U(n).quiz))});
 test('isi kunci kertas',()=>assert.deepEqual(Object.fromEntries(UNITS.map(u=>[u.n,u.kertas.map(q=>paper(run(q.code)).join('|'))])),{
  0:['Buka laptop|Login|Error','Dua|Satu|Mulai|Error'],1:['4.0|31|True|Error','10|1|5.0|None|Error'],2:['7|11','9|19'],3:['3|1|4.0|8|8','2|3|3.0|9|0'],
  4:['r|i|444|12|Error','105|15|510|0'],5:['A|B|False','Satu|Tiga|10'],6:['5|12|10','Mulai|4|8|1|2'],7:['2|3|3|4','6|6|None'],8:['6|1|12','30|2|3'],9:['8|5|4','b|a|9|a|2'],
- 10:['8|7','5|5|8|8|9'],11:['1|5|12|7','11|3']}));
+ 10:['8|7','5|5|8|8|9'],11:['1|5|12|7','11|3'],12:['1|4|9|7','4|48|483|0']}));
 const bad=(n,k,i,code,re)=>test(`salah umum, unit ${n} ${k} ${i}: ${re}`,()=>assert.match(strip((J(U(n)[k][i],code)||['LOLOS']).join(' / ')),re));
 bad(0,'ubah',0,'print("Bangun")\nprint("Sarapan")\nprint("Sikat gigi")',/baris 2 belum pas/);
 bad(0,'ubah',0,'print("Bangun")\nprint(Sikat gigi)\nprint("Sarapan")',/baris 2/);
@@ -66,7 +66,7 @@ bad(7,'ubah',0,'def luas(p, l):\n    return p * l\n\nprint(22)',/ditulis langsun
 bad(7,'benerin',0,U(7).benerin[0].code,/None.*return/);
 test('+= juga dianggap pakai isi lama',()=>assert.equal(J(U(2).bikin[0],'suhu = 30\nsuhu += 4\nprint(suhu)'),null));
 test('cerita otomatis selalu ada',()=>run('def f(n):\n    while n:\n        n -= 1\nfor i in range(2):\n    if i:\n        f(i)\n    else:\n        pass').steps.forEach((s,i,a)=>assert(tell(s)?.every(Boolean),JSON.stringify(s))));
-/* unit 1, 3 sampai 6, 8 sampai 11 */
+/* unit 1, 3 sampai 6, 8 sampai 12 */
 bad(1,'susun',0,'print(2 + 3)\nprint("2" + 3)\nprint("2 + 3")',/Teks dan angka kecampur/);
 bad(1,'ubah',0,'print("20")',/ditulis langsung/);
 bad(1,'ubah',0,U(1).ubah[0].code,/Yang keluar 155/);
@@ -114,6 +114,21 @@ bad(11,'ubah',0,U(11).ubah[0].code,/belum pakai for/);
 bad(11,'ubah',1,'for n in range(3, 6):\n    print(n)',/masih kurang/);
 bad(11,'bikin',0,'def jumlah_kuadrat(n):\n    total = 0\n    for i in range(n):\n        total = total + i * i\n    return total',/jumlah_kuadrat\(3\) ngasih balik 5/);
 bad(11,'bikin',0,'def jumlah_kuadrat(n):\n    total = 0\n    for i in range(1, n + 1):\n        total = total + i * i\n        return total',/ngasih balik 1/);
+bad(12,'susun',0,'n = 472\nwhile n > 0:\n    print(n % 10)\n    n = n % 10',/gak selesai|kebanyakan/);
+bad(12,'ubah',0,U(12).ubah[0].code,/kelebihan/);
+bad(12,'ubah',0,'for i in range(20, 40):\n    if i % 6 == 0:\n        break\n        print(i)',/Belum ada yang muncul/);
+bad(12,'ubah',0,'for i in range(20, 40):\n    if i % 6 == 0:\n        print(i)\nbreak',/break di baris 4 ada di luar pengulangan/);
+bad(12,'ubah',1,'for i in range(1, 8):\n    if i % 3 == 0:\n        break\n    print(i)',/masih kurang/);
+bad(12,'ubah',1,'for i in range(1, 8):\n    if i % 3 != 0:\n        print(i)',/belum pakai continue/);
+bad(12,'benerin',0,U(12).benerin[0].code,/gak selesai/);
+bad(12,'benerin',1,U(12).benerin[1].code,/banyak_digit\(472\) ngasih balik 2/);
+bad(12,'benerin',1,U(12).benerin[1].code.replace('> 10','>= 10'),/banyak_digit\(472\) ngasih balik 2/);
+bad(12,'bikin',0,'def jumlah_digit(n):\n    total = 0\n    while n > 0:\n        n = n // 10\n        total = total + n % 10\n    return total',/ngasih balik 11/);
+bad(12,'bikin',0,'def jumlah_digit(n):\n    total = 0\n    while n > 0:\n        total = total + n % 10\n    return total',/Kelamaan.*gak pernah berhenti/);
+bad(12,'bikin',1,'def hitung(n, d):\n    ada = 0\n    while n > 0:\n        if n % 10 == d:\n            ada = ada + 1\n            n = n // 10\n    return ada',/Kelamaan/);
+test('Visualizer: break dan continue punya cerita sendiri',()=>{const t=q=>run(q).steps.map(s=>strip(tell(s)[0]));
+ assert(t(U(12).ver[0].code).includes('break keluar dari pengulangan'));assert(t(U(12).ver[1].code).includes('Sisa putaran ini dilewatin'));
+ assert.match(strip(judge({},run('if 1:\n    continue')).join(' ')),/continue di baris 2 ada di luar pengulangan/)});
 test('input: ketikan muncul di output, jawaban habis jadi EOFError',()=>{
  const r=run('a = input("Nama? ")\nprint("Hai " + a)',{inp:['Ayu']});assert.equal(r.out,'Nama? Ayu\nHai Ayu\n');assert.deepEqual(r.echo,[[0,10]]);assert.equal(r.steps[0].frames[0].vars[0][1],"'Ayu'");
  const e=run('a = input("X? ")\nb = input("Y? ")',{inp:['1']});assert.equal(e.error.type,'EOFError');assert.equal(e.error.line,2)});

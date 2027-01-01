@@ -91,8 +91,8 @@ def kind(n):
         return 'return'
     if isinstance(n, (ast.If, ast.While)):
         return type(n).__name__.lower()
-    if isinstance(n, ast.For):
-        return 'for'
+    if isinstance(n, (ast.For, ast.Break, ast.Continue)):
+        return type(n).__name__.lower()
     if isinstance(n, ast.Expr) and isinstance(n.value, ast.Call):
         f = n.value.func
         return 'print' if isinstance(f, ast.Name) and f.id == 'print' else 'expr'
