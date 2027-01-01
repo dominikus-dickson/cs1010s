@@ -1,5 +1,5 @@
 import test from 'node:test';import assert from 'node:assert/strict';import {run} from './py.mjs';
-import {UNITS} from '../app/units.js';import {judge,judgePaper,paper,asks,clean,tell} from '../app/check.js';
+import {UNITS} from '../app/units.js';import {POLA} from '../app/pola.js';import {kisi} from '../app/kisi.js';import {judge,judgePaper,paper,asks,clean,tell} from '../app/check.js';
 const strip=s=>s.replace(/<[^>]+>/g,''),J=(q,code)=>judge(q,run(code,asks(q)));
 const words=[];(function walk(x){typeof x=='string'?words.push(x):x&&typeof x=='object'&&Object.values(x).forEach(walk)})(UNITS);
 test('gaya tulisan: tanpa em dash, tag code berpasangan',()=>words.forEach(w=>{assert(!/[\u2013\u2014]/.test(w),w);assert.equal((w.match(/<code>/g)||[]).length,(w.match(/<\/code>/g)||[]).length,w)}));
@@ -28,20 +28,23 @@ const U=n=>UNITS.find(u=>u.n==n),V=(q,k)=>Object.fromEntries(run(q).steps.at(-1)
 /* yang muncul di output, atau isi satu variabel di akhir. dicocokin sama teks pilihan yang bener */
 const lines=(q,inp=[])=>clean(run(q,{inp}).out).split('\n'),key=q=>q.opts[q.r][0],all=x=>x.join(', lalu ');
 test('kunci soal pilihan cocok sama Python',()=>{
- const want={0:x=>x[0],1:x=>x[0],4:x=>x.at(-1),10:x=>x.join(', '),12:x=>x.join(', ')};
+ const want={0:x=>x[0],1:x=>x[0],4:x=>x.at(-1),10:x=>x.join(', '),12:x=>x.join(', '),17:x=>String(x.length)};
  for(const u of UNITS)assert.equal((want[u.n]||all)(lines(u.ver[0].code,u.ver[0].inp)),key(u.ask),'Tebak unit '+u.n);
  const q0=U(0).quiz,r=run(q0.code);assert.equal(clean(r.out).split('\n').join(', '),key(q0));assert(r.error);
  assert.equal(lines(U(1).quiz.code)[0],`<class '${key(U(1).quiz)}'>`);
  assert.equal(V(U(2).quiz.code,'b'),key(U(2).quiz));assert.equal(V(U(7).quiz.code,'x'),key(U(7).quiz));assert.equal(V(U(10).quiz.code,'n'),key(U(10).quiz));
- for(const n of [3,4,5,6,8,9,13])assert.equal(all(lines(U(n).quiz.code)),key(U(n).quiz),'Paham unit '+n);
- for(const n of [11,12,14])assert.equal(lines(U(n).quiz.code).join(', '),key(U(n).quiz));
+ for(const n of [3,4,5,6,8,9,13,18])assert.equal(all(lines(U(n).quiz.code)),key(U(n).quiz),'Paham unit '+n);
+ for(const n of [11,12,14,17])assert.equal(lines(U(n).quiz.code).join(', '),key(U(n).quiz));
+ /* unit 16: cuma satu rumus yang ngasih deretan yang sama */
+ {const q=U(16).quiz,w=lines(q.code).join();q.opts.forEach((o,i)=>assert.equal(lines(`for k in range(1, 5):\n    print(${o[0]})`).join()==w,i==q.r,o[0]))}
  /* unit 15: cuma satu nilai awal yang bikin versi loop-nya sama dengan versi rekursi */
  const q=U(15).quiz;q.opts.forEach((o,i)=>assert.equal(lines(`h = ${o[0]}\nfor i in range(3):\n    h = h + 2\nprint(h)`)[0]==lines(q.code)[0],i==q.r,o[0]))});
 test('isi kunci kertas',()=>assert.deepEqual(Object.fromEntries(UNITS.map(u=>[u.n,u.kertas.map(q=>paper(run(q.code)).join('|'))])),{
  0:['Buka laptop|Login|Error','Dua|Satu|Mulai|Error'],1:['4.0|31|True|Error','10|1|5.0|None|Error'],2:['7|11','9|19'],3:['3|1|4.0|8|8','2|3|3.0|9|0'],
  4:['r|i|444|12|Error','105|15|510|0'],5:['A|B|False','Satu|Tiga|10'],6:['5|12|10','Mulai|4|8|1|2'],7:['2|3|3|4','6|6|None'],8:['6|1|12','30|2|3'],9:['8|5|4','b|a|9|a|2'],
  10:['8|7','5|5|8|8|9'],11:['1|5|12|7','11|3'],12:['1|4|9|7','4|48|483|0'],
- 13:['sem|ang|at|smna|gat','p|ap|iap|ap'],14:['5|3|1|15','4|47|472|3','.|.cba'],15:['4321|1234|2112|False','53|5|5|12']}));
+ 13:['sem|ang|at|smna|gat','p|ap|iap|ap'],14:['5|3|1|15','4|47|472|3','.|.cba'],15:['4321|1234|2112|False','53|5|5|12'],
+ 16:['2|5|10|17|16','4|9|20|2'],17:['2|4|6','0|1|3'],18:['7|True|7','...#|..###|.#####']}));
 const bad=(n,k,i,code,re)=>test(`salah umum, unit ${n} ${k} ${i}: ${re}`,()=>assert.match(strip((J(U(n)[k][i],code)||['LOLOS']).join(' / ')),re));
 bad(0,'ubah',0,'print("Bangun")\nprint("Sarapan")\nprint("Sikat gigi")',/baris 2 belum pas/);
 bad(0,'ubah',0,'print("Bangun")\nprint(Sikat gigi)\nprint("Sarapan")',/baris 2/);
@@ -156,6 +159,31 @@ bad(15,'ubah',1,U(15).ubah[1].code,/masih pakai pengulangan/);
 bad(15,'benerin',0,U(15).benerin[0].code,/jumlah\(4\) ngasih balik 4/);
 bad(15,'bikin',0,U(15).bikin[0].sol.replace(/\n\ndef hitung_rekursi[\s\S]*/,''),/Fungsi hitung_rekursi belum ada/);
 bad(15,'bikin',0,U(15).bikin[0].sol.replace(/hitung_rekursi\(kata\[1:\], h\)/g,'hitung_loop(kata[1:], h)'),/hitung_rekursi belum manggil dirinya sendiri/);
+bad(16,'ubah',0,'total = 0\nfor k in range(1, 4):\n    total = total + k\n    print(total)',/baris 1 belum pas.*1/);
+bad(16,'ubah',0,'total = 0\nfor k in range(3):\n    total = total + 4 * k\n    print(total)',/Yang keluar 0/);
+bad(16,'benerin',0,U(16).benerin[0].code,/batang\(1\) ngasih balik 3/);
+bad(16,'benerin',0,'def batang(n):\n    return 4 * n\n\nprint(batang(2))',/batang\(5\) ngasih balik 20/);
+bad(16,'bikin',0,'def lampu(n):\n    return 6 * n - 2',/lampu\(4\) ngasih balik 22/);
+test('unit 16: rumus langsung juga diterima',()=>assert.equal(J(U(16).bikin[0],'def lampu(n):\n    return n * (n + 3)'),null));
+bad(17,'ubah',0,U(17).ubah[0].code.replace('j in range(4)','j in range(i)'),/baris/);
+bad(17,'benerin',0,U(17).benerin[0].code,/baris 2 belum pas/);
+bad(17,'benerin',1,U(17).benerin[1].code,/kursi\(2, 5\) ngasih balik 5/);
+bad(17,'bikin',0,U(17).bikin[0].sol.replace('        print(baris)','    print(baris)'),/papan\(3\) nulis #\.#/);
+bad(17,'bikin',1,U(17).bikin[1].sol.replace('print(baris)','return baris'),/belum nulis apa pun/);
+bad(18,'ubah',0,U(18).ubah[0].code,/Fungsi bayar belum ada/);
+bad(18,'ubah',0,'def bayar(harga, jumlah):\n    print(harga * jumlah + 5)\n\nbayar(12, 3)\nbayar(20, 2)',/yang dikirim balik None/);
+bad(18,'benerin',0,U(18).benerin[0].code,/jumlah\(1\) ngasih balik 2/);
+bad(18,'benerin',1,U(18).benerin[1].code,/genap_semua\(18\) ngasih balik True/);
+bad(18,'benerin',1,'def genap_semua(n):\n    while n > 0:\n        if n % 2 == 1:\n            return False\n        n = n // 10\n\nprint(genap_semua(418))',/genap_semua\(248\) ngasih balik None/);
+bad(18,'bikin',0,U(18).bikin[0].sol.replace('range(1, n)','range(1, n + 1)'),/jumlah_faktor\(6\) ngasih balik 12/);
+bad(18,'bikin',0,'def jumlah_faktor(n):\n    total = 0\n    for i in range(1, n):\n        if n % i == 0:\n            total = total + i\n    return total\n\ndef sempurna(n):\n    return n == 6 or n == 28',/sempurna belum manggil jumlah_faktor/);
+test('pattern bank: semua kode jalan, unitnya ada, muat di kartu',()=>POLA.forEach(p=>{const r=run(p.code);assert.equal(r.error,null,p.name);assert.equal(clean(r.out),p.o,p.name);assert(U(p.n),p.name);assert(p.code.split('\n').length<=7&&p.code.split('\n').every(l=>l.length<=34),p.name);assert(!/[\u2013\u2014]/.test(p.name+p.when))}));
+test('grid: kotak persegi, segitiga, dan yang lagi jalan',()=>{const a=run(U(17).ver[0].code),b=run(U(17).ver[1].code),n=(h,k)=>(h.match(new RegExp(`<i class="${k}">`,'g'))||[]).length,end=r=>kisi(r,r.steps.length-1);
+ assert.equal(n(end(a),'ok'),6);assert.equal(n(end(a),'on'),0);assert.equal(n(end(b),'ok'),3);assert.equal(n(end(b),'no'),1);
+ assert.match(kisi(a,2),/sekarang i 0 dan j 0/);assert.equal(n(kisi(a,2),'on'),1);assert(!/sekarang/.test(kisi(a,0)));assert(!/sekarang/.test(kisi(a,7)));assert(!/sekarang/.test(kisi(a,8)));assert.match(kisi(a,9),/i 1 dan j 0/);
+ assert.equal(kisi(run('for i in range(3):\n    print(i)'),1),'');assert.equal(kisi(run('for i in range(2):\n    for j in range(20):\n        x = 1'),3),'');
+ const g=run('for i in range(3):\n    for j in range(i):\n        x = 1');assert.match(end(g),/<b class="">0<\/b><i class="no"><\/i><i class="no"><\/i>/);assert.equal(n(end(g),'ok'),3);assert.equal(kisi(run(U(17).bikin[1].sol+'\n\ntangga(3)'),9),'');
+ const f=run('def f(n):\n    for i in range(n):\n        for j in range(n):\n            x = 1\nf(2)\nf(3)');assert.equal(n(end(f),'ok'),9)});
 test('rekursi dalam: kode utama selalu ada, yang dilewatin dihitung',()=>{const r=run('def f(n):\n    if n == 0:\n        return 0\n    return 1 + f(n - 1)\nprint(f(50))');assert.equal(r.out,'50\n');
  const d=r.steps.reduce((a,b)=>(b.skip||0)>(a.skip||0)?b:a);assert.equal(d.frames.length,12);assert.equal(d.frames[0].id,0);assert.equal(d.skip,40);assert.equal(d.frames.at(-1).vars[0][1],'0');
  assert(r.steps.filter(s=>!s.skip).every(s=>s.frames.length<=12));assert(JSON.stringify(run('def f(n):\n    return f(n + 1)\nf(0)')).length<2e6)});

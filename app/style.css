@@ -88,7 +88,7 @@ h1 .hp{display:none}
 
 
 /* ---- kotak kode: satu-satunya bagian bergaya VS Code ---- */
-.vs,.eg{--ed:#1f1f1f;--side:#181818;--line:#2b2b2b;--fg:#ccc;--kw:#569cd6;--ctl:#c586c0;--fn:#dcdcaa;--va:#9cdcfe;--num:#b5cea8;
+.vs,.eg,.p-k{--ed:#1f1f1f;--side:#181818;--line:#2b2b2b;--fg:#ccc;--kw:#569cd6;--ctl:#c586c0;--fn:#dcdcaa;--va:#9cdcfe;--num:#b5cea8;
  background:var(--ed);color:var(--fg);overflow:hidden}
 .tabs{background:var(--side);border-bottom:1px solid var(--line);display:flex;justify-content:space-between}
 .tab{background:var(--ed);border-top:1px solid #0078d4;border-right:1px solid var(--line);height:36px;padding:0 20px 0 18px;display:flex;align-items:center;gap:8px;color:#fff;margin-bottom:-1px;font-size:14px}
@@ -398,3 +398,13 @@ button.d-c{background:var(--s4);box-shadow:inset 0 1px 0 #ffffff1c,0 2px 0 #1114
 }
 /* HP, rekursi: satu panggilan satu baris, biar tumpukannya keliatan sampai ke bawah */
 @media(max-width:560px){.memo:has(.padat){padding-block:5px}.padat .zone{grid-template-columns:104px minmax(0,1fr) auto;height:auto;min-height:28px;padding-block:1px;border-radius:8px}.padat .zone+.zone{margin-top:1px}.padat .st{grid-column:3;grid-row:1}.padat .cells{grid-row:1;grid-column:2;flex-wrap:nowrap}.padat .who{font-size:14px;overflow:hidden;text-overflow:ellipsis}.padat .cell{height:24px;font-size:15px;line-height:24px;border-radius:7px}.padat .cell i{font-size:14px;line-height:24px}.padat .cell b{min-width:32px;padding:0 9px}.padat :is(.cell.none,.cell.gone),.padat :is(.cell.none,.cell.gone) i{line-height:22px}}
+/* grid nested loop: baris = loop luar, kolom = loop dalam */
+.kisi{display:grid;justify-content:start;gap:4px;margin:8px 10px 0;font:500 14px/26px var(--mono);text-align:center}.kisi b{font-weight:500;color:var(--mu)}.kisi b.on{color:#fff}.kisi i{height:26px;border-radius:7px;box-shadow:inset 0 0 0 1px var(--ln)}.kisi i.ok{background:#ffffff2e}.kisi i.on{background:#ffffff2e;box-shadow:inset 0 0 0 2px var(--ac)}.kisi i.no{box-shadow:none}.kisi.mini{gap:3px;margin-top:5px;font-size:13px;line-height:17px}.kisi.mini i{height:17px;border-radius:5px}
+/* Patterns */
+.p-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:12px}.p-k{display:flex;flex-direction:column;border-radius:14px;background:var(--s2);box-shadow:inset 0 0 0 1px var(--ln2);overflow:hidden}.p-k h3{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:0;padding:14px 16px 0;font-size:17px;font-weight:600}.p-k h3 small{font-size:13px;font-weight:400;color:var(--mu);white-space:nowrap}.p-k p{flex:1;padding:2px 16px 12px;font-size:14px;color:var(--mu)}.p-k .eg-c{background:#0b0d12}
+.p-t{display:flex;gap:8px;margin:22px 0 10px;font-size:14px;font-weight:600;color:var(--mu)}.p-t span{color:var(--mu2)}.pola .m-p em{color:var(--mu)}
+@media(max-width:900px){.d-h:has(.p-c)>div{order:0;flex:1}.p-g{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){.rame .zone .cells{flex-wrap:wrap;gap:2px 5px}.rame .zone .who small{display:none}.rame .zone.live{grid-template-columns:104px minmax(0,1fr)}.rame .zone.live .cells{grid-row:1/3}.rame .zone.live .st{grid-column:1;grid-row:2;justify-self:start}.kisi.mini{margin-top:3px;gap:2px;font-size:12px;line-height:15px}.kisi.mini i{height:15px}.kisi{gap:3px;margin-top:4px;font-size:12px;line-height:18px}.kisi i{height:18px;border-radius:5px}}
+/* lembar cetak A4 */
+.cetak{display:none}
+@media print{@page{size:A4;margin:10mm}html,body{height:auto;background:#fff}body::before,body>:not(.cetak){display:none!important}.cetak{display:block;color:#000;font:8.5pt/1.35 var(--ui)}.cetak h1{margin:0 0 3mm;font-size:13pt}.cetak>div{columns:3;column-gap:5mm}.cetak section{break-inside:avoid;margin-bottom:3.5mm;padding-top:1.5mm;border-top:.3mm solid #000}.cetak h2{font-size:9.5pt;font-weight:700}.cetak p{color:#333}.cetak pre{margin-top:1mm;font-variant-ligatures:none;font-size:7.6pt;line-height:1.35;white-space:pre}}

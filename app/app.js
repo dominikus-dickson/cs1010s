@@ -12,11 +12,13 @@ import * as akun from './akun.js';
 import * as login from './login.js';
 import * as dash from './dashboard.js';
 import * as mist from './mistakes.js';
+import * as pola from './patterns.js';
+import {kisi} from './kisi.js';
 import {note,misses} from './salah.js';
 import {APP_VERSION,CREDIT} from './version.js';
 
 /* ---------- keadaan ----------
- * page  learn | play | miss | dash   u, step  unit dan langkah (8 = selesai)
+ * page  learn | play | bank | miss | dash   u, step  unit dan langkah (8 = selesai)
  * ver   versi kode (Liat)     p        halaman di langkah Paham
  * tr    {res,notes,s}         kode yang lagi ditonton per baris. s = -1 artinya belum mulai
  * redo  {v, home}             lagi ngulang soal dari catatan: varian soalnya, dan unit yang tadinya dibuka
@@ -153,6 +155,8 @@ function zones(){const r=res(),s=at(),out=[],all=r?.steps||[],c=all[s];
  return out}
 
 /* paling banyak berapa baris yang bakal muncul di panel variabel. dihitung dari seluruh jalannya kode, biar ukurannya gak ganti di tengah */
+/* nested loop di dalam fungsi yang variabelnya banyak: panelnya dirapetin biar grid-nya tetap keliatan */
+const rame=r=>r?.facts?.nest?.length==1&&r.steps.some(s=>s.frames.at(-1).vars.length>(s.frames.length>1?3:phone.matches?2:99));
 const tallest=r=>!r?0:r.tall??=Math.max(0,...r.steps.map(s=>s.frames.length+r.defs.filter(d=>!s.frames.some(f=>f.fn==d[0])).length+(s.skip?1:0)));
 
 /* catatan kecil di ujung baris kode */
@@ -179,7 +183,7 @@ function langkah(){const on=pilih>=0&&phone.matches,e=$('.langkah');$('.nav').cl
  put(e,`<h3>Unit ${u.n}</h3>`+STEPS.map((x,i)=>`${DOING[i]!=DOING[i-1]?`<p class="jenis" data-k="${DOING[i]}">${DOING[i]}</p>`:''}<button data-a="loncat" data-i="${i}" class="${i==at?'cur':s.now[i]?'done':''}" ${i==at?'aria-current="step"':''}><i aria-hidden="true">${s.now[i]&&i!=at?ic(I.ok,12,3.4):i+1}</i>${x}</button>`).join(''))}
 const MENU='<path d="M4 7h16M4 12h16M4 17h16"/>';
 function shell(){$('#app').innerHTML=`<nav class="nav card low" lang="en" aria-label="Main menu"><button class="shut" data-a="rail" aria-label="Close menu">${ic(I.x.replace(/pathLength="1" /g,''),22,2.2)}</button><div class="brand">${LOGO}<div class="name"><span role="img" aria-label="CS1010S"><b aria-hidden="true">CS1010S</b></span><p class="made">${CREDIT} · ${APP_VERSION}</p></div></div>
- ${[['learn','Learn','Main'],['play','Visualizer','Practice'],['miss','Mistakes','']].map(([i,t,h])=>`${h?`<h2>${h}</h2>`:''}<button data-tip="${t}" aria-label="${t}" data-a="page" data-i="${i}">${ic(i=='miss'?I.book:I[i])}<span>${t}</span>${i=='miss'?'<span class="sisa" hidden></span>':''}</button>`).join('')}
+ ${[['learn','Learn','Main'],['play','Visualizer','Practice'],['bank','Patterns',''],['miss','Mistakes','']].map(([i,t,h])=>`${h?`<h2>${h}</h2>`:''}<button data-tip="${t}" aria-label="${t}" data-a="page" data-i="${i}">${ic(i=='miss'?I.book:I[i])}<span>${t}</span>${i=='miss'?'<span class="sisa" hidden></span>':''}</button>`).join('')}
  <div class="units">${phases.map((p,k)=>`<button class="ph" data-a="fase" data-i="${k}" aria-controls="ph-${k}">${ic('<path d="M9 5l7 7-7 7"/>',16,2.4)}<strong>${p}</strong><small></small></button><div class="ph-b" id="ph-${k}"><div>${UNITS.map((u,i)=>u.phase==p?`<button data-a="unit" data-i="${i}"><b>${u.n}</b><strong>${u.title}</strong><em hidden aria-label="selesai">${ic(I.ok,13,3.4)}</em></button>`:'').join('')}</div></div>`).join('')}</div>
  <div class="foot">${akun.owner()?`<button data-tip="Dashboard" aria-label="Dashboard" data-a="page" data-i="dash">${ic(I.dash)}<span>Dashboard</span></button>`:''}<button data-tip="Settings" aria-label="Settings" data-a="set">${ic(I.set)}<span>Settings</span></button><p id="msg" role="status"></p><button class="fold" data-a="rail">${ic(I.fold)}</button></div></nav>
 <div class="langkah" role="group"></div>
@@ -187,8 +191,8 @@ function shell(){$('#app').innerHTML=`<nav class="nav card low" lang="en" aria-l
 <main><header class="top card"><button class="burger" data-a="rail" aria-label="Open menu" aria-expanded="false">${ic(MENU)}</button><div class="ttl"><div class="ttl-r"><h1></h1><button class="live-p" data-a="cloud"><i class="ss-dot" aria-hidden="true"></i><span></span></button></div><p data-r="sub"></p></div><ol class="steps" aria-label="Progres pelajaran">${STEPS.map((x,i)=>`<li><button data-a="step" data-i="${i}"><i aria-hidden="true"><svg width="13" height="13" viewBox="0 0 13 13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 7l2.8 2.8 5.200-6"/></svg></i>${x}</button></li>`).join('')}<li class="bar" aria-hidden="true"></li></ol></header>
  <div class="desk"><div class="grip col g-col" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Lebar kode dan tutor"></div>
  <div class="ide card"><section class="vs" aria-label="Kode"><div class="tabs"><div class="tab"><span class="py">py</span><span data-r="file">latihan.py</span></div><div class="runs" data-r="runs"></div><div class="ver" role="group" aria-label="Versi kode"><button data-a="pick" data-i="0"></button><button data-a="pick" data-i="1"></button></div></div><div class="lines"></div></section><div class="grip row g-code" role="separator" tabindex="0" aria-orientation="horizontal" aria-label="Tinggi kode dan hasil"></div><div class="panel">
- <div class="see" role="group" aria-label="Hasil"><button data-a="see" data-i="out">Output</button><button data-a="see" data-i="memo">Variabel</button></div><section class="out" aria-label="Output"><h2>Output</h2><div class="term"data-r="term"></div></section><section class="memo" aria-label="Variabel"><h2>Variabel</h2><div data-r="zones"></div></section></div></div>
- <section class="tutor card" aria-label="Tutor"><header class="here" data-r="here"></header><div class="box" data-r="box"><div class="body" data-r="body" aria-live="polite"></div><div data-r="acts"></div></div><div class="dock" data-r="dock"></div></section><section class="dash card" aria-label="Dashboard" hidden></section><section class="dash card salah" aria-label="Mistakes" hidden></section></div></main>${settings.html()}`}
+ <div class="see" role="group" aria-label="Hasil"><button data-a="see" data-i="out">Output</button><button data-a="see" data-i="memo">Variabel</button></div><section class="out" aria-label="Output"><h2>Output</h2><div class="term"data-r="term"></div></section><section class="memo" aria-label="Variabel"><h2>Variabel</h2><div data-r="zones"></div><div data-r="kisi"></div></section></div></div>
+ <section class="tutor card" aria-label="Tutor"><header class="here" data-r="here"></header><div class="box" data-r="box"><div class="body" data-r="body" aria-live="polite"></div><div data-r="acts"></div></div><div class="dock" data-r="dock"></div></section><section class="dash card" aria-label="Dashboard" hidden></section><section class="dash card salah" aria-label="Mistakes" hidden></section><section class="dash card pola" aria-label="Patterns" hidden></section></div></main>${settings.html()}`}
 
 /* baris kode: dibikin ulang cuma kalau kodenya atau caranya dipakai berubah */
 function lines(text,edit,build){const L=$('.lines'),sig=JSON.stringify([edit||text,build,draftKey(),S.u,S.page]);
@@ -203,9 +207,9 @@ function runs(){const on=poin()&&!S.tr,off=S.busy?'disabled':'';put($('[data-r=f
  put($('[data-r=runs]'),on?`${draft()!==eg().code?`<button data-a="undo" ${off}>Kode awal</button>`:''}<button data-a="watch" ${off}>Per baris</button><button data-a="try" ${off}>${ic(I.play,15,2.2)}Jalanin</button>`:'')}
 let adv=false,seenAt=null;
 const see=x=>{$('.desk').dataset.see=x;$$('.see button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.i==x))};
-function paint(){const k=kindOf(),c=cur(),act=document.activeElement?.dataset?.a,inBox=$('[data-r=box]').contains(document.activeElement),inAns=document.activeElement?.matches?.('.ans')&&document.activeElement.selectionEnd,play=S.page=='play',miss=S.page=='miss',off=S.page!='learn'||!!S.redo,board=S.page=='dash'||miss;
- const t=play?'Visualizer':miss?'Mistakes':board?'Dashboard':U().title;/* laptop: judul unit. HP: nomor unitnya aja, langkahnya udah keliatan dari garis progres */
- put($('h1'),`<span class="lap">${t}</span><span class="hp">${off&&!S.redo?t:`Unit ${U().n}`}</span>`);document.title='CS1010S: '+t;put($('[data-r=sub]'),play?'Tempel kode, jalanin per baris':miss?'Soal yang pernah salah':board?'Progres semua orang':S.redo?`Ngulang soal dari Unit ${U().n}`:`Unit ${U().n}, ${U().phase}`);
+function paint(){const k=kindOf(),c=cur(),act=document.activeElement?.dataset?.a,inBox=$('[data-r=box]').contains(document.activeElement),inAns=document.activeElement?.matches?.('.ans')&&document.activeElement.selectionEnd,play=S.page=='play',miss=S.page=='miss',bank=S.page=='bank',off=S.page!='learn'||!!S.redo,board=S.page=='dash'||miss||bank;
+ const t=play?'Visualizer':miss?'Mistakes':bank?'Patterns':board?'Dashboard':U().title;/* laptop: judul unit. HP: nomor unitnya aja, langkahnya udah keliatan dari garis progres */
+ put($('h1'),`<span class="lap">${t}</span><span class="hp">${off&&!S.redo?t:`Unit ${U().n}`}</span>`);document.title='CS1010S: '+t;put($('[data-r=sub]'),play?'Tempel kode, jalanin per baris':miss?'Soal yang pernah salah':bank?'Pola kode yang kepakai terus':board?'Progres semua orang':S.redo?`Ngulang soal dari Unit ${U().n}`:`Unit ${U().n}, ${U().phase}`);
  langkah();$('.steps').hidden=off;
  $$('.steps li:not(.bar)').forEach((e,i)=>{e.className=i==S.step?'cur':P().now[i]?'done':'';const b=e.firstChild;i==S.step?b.setAttribute('aria-current','step'):b.removeAttribute('aria-current')});
  $('.steps .bar').style.transform=`scaleX(${Math.min(S.step,7)/7})`;
@@ -217,7 +221,7 @@ function paint(){const k=kindOf(),c=cur(),act=document.activeElement?.dataset?.a
  /* daftar unit bisa digeser kalau layarnya pendek. unit yang lagi dibuka selalu keliatan */
  const un=$('.units'),ub=$('.units [aria-current]');if(ub&&un._u!==S.u){un._u=S.u;const a=ub.offsetTop-un.offsetTop;if(a<un.scrollTop+30||a+ub.offsetHeight>un.scrollTop+un.clientHeight)un.scrollTop=a-un.clientHeight/2}
  /* dashboard nutupin meja. tombol di baliknya dikosongin, biar gak kepencet lewat keyboard */
- $('.desk').classList.toggle('board',board);$('.dash').hidden=!board||miss;mist.root().hidden=!miss;if(miss)mist.draw(misses(store.data().units));if(board){['body','acts','dock','here'].forEach(r=>put($(`[data-r=${r}]`),''));return}
+ $('.desk').classList.toggle('board',board);$('.dash').hidden=!board||miss||bank;pola.root().hidden=!bank;if(bank)pola.draw(store.finished,n=>UNITS.findIndex(u=>u.n==n));mist.root().hidden=!miss;if(miss)mist.draw(misses(store.data().units));if(board){['body','acts','dock','here'].forEach(r=>put($(`[data-r=${r}]`),''));return}
  $('.desk').classList.toggle('idle',!res());$('.desk').classList.toggle('paper',k=='kertas'&&!S.tr);$('.desk').classList.toggle('poin',k=='paham'&&!quizOn());
  const V=$('.ver');V.hidden=k!='liat';if(k=='liat'){V.classList.toggle('ret',S.ver==1);$$('button',V).forEach((b,i)=>{put(b,esc(U().ver[i].label));b.setAttribute('aria-pressed',i==S.ver)})}
  lines(code(),writes()&&!S.tr&&!S.told?draftKey():'',k=='susun'&&!S.win&&!S.told);
@@ -229,8 +233,9 @@ function paint(){const k=kindOf(),c=cur(),act=document.activeElement?.dataset?.a
  /* isi variabel */
  const Z=zones(),zb=$('[data-r=zones]');while(zb.children.length>Z.length)zb.lastChild.remove();
  while(zb.children.length<Z.length)zb.insertAdjacentHTML('beforeend','<div class="zone"><p class="who"></p><div class="cells"></div><p class="st"></p></div>');
- zb.classList.toggle('padat',tallest(res())>4);
+ zb.classList.toggle('padat',tallest(res())>4||rame(res()));zb.classList.toggle('rame',rame(res())&&tallest(res())<5);
  $$('.zone').forEach((e,i)=>{const z=Z[i],st=$('.st',e);e.dataset.z=z.key;e.classList.toggle('live',z.st=='live');put($('.who',e),`${z.who[0]}<small>${z.who[1]}</small>`);st.className='st '+z.st;put(st,z.say||ST[z.st]);if(put($('.cells',e),z.body))$$('.cell',e).forEach(x=>fadeIn(x))});
+ put($('[data-r=kisi]'),c?kisi(S.tr.res,S.tr.s):'');
  /* HP: output dan variabel gantian di satu tempat. yang muncul = yang barusan berubah. bisa diganti sendiri */
  if(said)see(!c||$('[data-m=out],.err',$('.term'))?'out':'memo');else if(c&&seenAt!==c)see('memo');seenAt=c;
  const lv=$('.zone.live'),M=$('.memo');if(c&&lv){const a=lv.offsetTop-M.offsetTop,b=a+lv.offsetHeight;if(a<M.scrollTop)M.scrollTop=a-8;else if(b>M.scrollTop+M.clientHeight)M.scrollTop=b-M.clientHeight+12}
@@ -355,7 +360,8 @@ const ACT={
   if(k=='kertas'){if(!S.ans.trim())return void $('.ans').focus();S.sent=S.ans;const r=await wait(trace(q.code));if(!r)return;const e=judgePaper(S.ans,paper(r));e?lose(e):win(PRAISE[k])}
   else{const r=await wait(python(code(),asks(q)));if(!r)return;S.ran=r;const e=judge(q,r);e?lose(e):win(PRAISE[k])}
   const ok=S.win;return()=>verdict(ok,null)},
- page(b){if(phone.matches)rail(true);if(b.dataset.i==S.page&&!S.redo)return;if(S.redo)S.u=S.redo.home;if(b.dataset.i=='learn')return openUnit(S.u);const page=b.dataset.i=='miss'?'miss':b.dataset.i=='dash'&&akun.owner()?'dash':'play';token_++;Object.assign(S,fresh(),{page});if(page=='dash')return dash.open},
+ cetak(){return()=>pola.print(store.finished)},
+ page(b){if(phone.matches)rail(true);if(b.dataset.i==S.page&&!S.redo)return;if(S.redo)S.u=S.redo.home;if(b.dataset.i=='learn')return openUnit(S.u);const page=['miss','bank'].includes(b.dataset.i)?b.dataset.i:b.dataset.i=='dash'&&akun.owner()?'dash':'play';token_++;Object.assign(S,fresh(),{page});if(page=='dash')return dash.open},
  /* klik progress bar: loncat ke langkah mana aja */
  step(b){const i=+b.dataset.i;if(i!=S.step)return move(i,i<S.step?-1:1)},
  loncat(b){const i=+b.dataset.i,u=pilih;rail(true);if(S.page!='learn'||S.redo||u!=S.u)return moveUnit(u,i);if(i!=S.step)return move(i,i<S.step?-1:1)},
@@ -413,8 +419,8 @@ function key(e){if(e.isComposing)return;
  const lr={ArrowLeft:'.dock .l',ArrowRight:'.dock .r'}[k],ud={ArrowUp:-1,ArrowDown:1}[k],go=()=>{eat();if(!e.repeat)press(lr)};
  if(ty)snap=shot(ty);
  if(on?.matches?.('.grip')&&tabbed&&(lr||ud)&&!mod&&!e.altKey)return;
- if(['dash','miss'].includes(S.page)&&!(e.altKey&&ud&&!mod)&&!(phone.matches&&!$('#app').classList.contains('rail')))return S.page=='dash'?dash.key(e):dash.key(e,mist.root(),()=>{});
- if(e.altKey&&!mod){if(lr)go();else if(ud){eat();if(e.repeat)return;const N=$$('.nav :is([data-i=play],[data-i=miss],[data-i=dash],[data-a=unit])'),i=N.findIndex(b=>S.redo?b.dataset.i=='miss':S.page!='learn'?b.dataset.i==S.page:b.dataset.a=='unit'&&+b.dataset.i==S.u);N[i+ud]?.click()}return}
+ if(['dash','miss','bank'].includes(S.page)&&!(e.altKey&&ud&&!mod)&&!(phone.matches&&!$('#app').classList.contains('rail')))return S.page=='dash'?dash.key(e):dash.key(e,S.page=='bank'?pola.root():mist.root(),()=>{});
+ if(e.altKey&&!mod){if(lr)go();else if(ud){eat();if(e.repeat)return;const N=$$('.nav :is([data-i=play],[data-i=bank],[data-i=miss],[data-i=dash],[data-a=unit])'),i=N.findIndex(b=>S.redo?b.dataset.i=='miss':S.page!='learn'?b.dataset.i==S.page:b.dataset.a=='unit'&&+b.dataset.i==S.u);N[i+ud]?.click()}return}
  if(mod){const z=k.toLowerCase();if(free()&&ty?.matches('.ans')&&/^[zy]$/.test(z))return;   /* kotak jawaban input: batal bawaan browser */
   if(k=='Enter'){eat();if(!e.repeat)press(MAIN)||press('.dock .ready')}
   else if(z=='z'||z=='y'){const back=z=='z'&&!e.shiftKey,f=field();if(kindOf()=='susun'){eat();if(!S.win&&!S.told)act(back?'unset':'reset')}else if(f){eat();undoText(f,back)}}

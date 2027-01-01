@@ -323,6 +323,12 @@ def facts(tree):
         'rec': [x.name for x in W if isinstance(x, ast.FunctionDef) and any(
             isinstance(y, ast.Call) and isinstance(y.func, ast.Name) and y.func.id == x.name for y in ast.walk(x))],
         'loop': [x.name for x in W if isinstance(x, ast.FunctionDef) and any(isinstance(y, (ast.For, ast.While)) for y in ast.walk(x))],
+        # loop di dalam loop: [baris luar, nama luar, baris dalam, nama dalam]. dipakai tampilan grid
+        'nest': [[x.lineno, x.target.id, y.lineno, y.target.id] for x in W if isinstance(x, ast.For) and isinstance(x.target, ast.Name)
+                 for y in x.body if isinstance(y, ast.For) and isinstance(y.target, ast.Name)],
+        # fungsi apa aja yang dipanggil di dalam tiap fungsi
+        'isi': {x.name: sorted({y.func.id for y in ast.walk(x) if isinstance(y, ast.Call) and isinstance(y.func, ast.Name)})
+                for x in W if isinstance(x, ast.FunctionDef)},
         'returns': sum(isinstance(x, ast.Return) and x.value is not None for x in W),
         'sets': [[stored(x), sorted({y.id for y in ast.walk(x.value) if isinstance(y, ast.Name)}
                                     | (set(stored(x)) if isinstance(x, ast.AugAssign) else set()))]

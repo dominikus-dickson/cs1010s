@@ -3,6 +3,7 @@ export const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'
 const c=s=>`<code>${esc(s)}</code>`;
 export const clean=s=>s.split('\n').map(x=>x.trimEnd()).join('\n').trim();
 /* q.rec / q.loop = nama fungsi yang wajib rekursi / wajib pengulangan */
+/* q.pakai = [fungsi utama, helper yang wajib dipanggil di dalamnya] */
 /* q.inp = yang diketik pas ditanya. q.tes = [[ketikan], output] buat ngetes kode yang sama pakai ketikan lain. q.says = output satu panggilan fungsi */
 export const asks=q=>({calls:[...Object.keys(q.calls||{}),...Object.keys(q.says||{})],vars:Object.keys(q.vars||{}),inp:q.inp||[],tries:(q.tes||[]).map(t=>t[0])});
 /* output tanpa pertanyaan input() dan ketikannya, jadi teks pertanyaannya boleh bebas */
@@ -63,6 +64,7 @@ export function judge(q,r){
   if(!r.facts.rec.includes(f))return[`Hasilnya cocok, tapi ${c(f)} belum manggil dirinya sendiri`,'Yang diminta rekursi']}
  for(const f of q.loop||[]){if(r.facts.rec.includes(f))return[`Hasilnya cocok, tapi ${c(f)} masih manggil dirinya sendiri`,'Yang diminta pengulangan, jadi tanpa rekursi'];
   if(!r.facts.loop.includes(f))return[`Hasilnya cocok, tapi ${c(f)} belum pakai pengulangan`,`Ulangi pakai ${c('for')}`]}
+ if(q.pakai&&!(r.facts.isi[q.pakai[0]]||[]).includes(q.pakai[1]))return[`Hasilnya cocok, tapi ${c(q.pakai[0])} belum manggil ${c(q.pakai[1])}`,'Helper-nya udah ada, tinggal dipakai'];
  const miss=(q.must||[]).find(x=>!r.facts.syntax.includes(x)&&!r.facts.calls.includes(x));
  if(miss)return[`Hasilnya cocok, tapi belum pakai ${miss=='slice'?'slicing':c(miss)}`,miss=='slice'?`Bentuknya ${c('kata[a:b]')}`:'Unit ini latihan pakai itu'];
  if(q.self&&!r.facts.sets.some(([l,from])=>l.includes(q.self)&&from.includes(q.self)))return[`Output-nya cocok, tapi ${c(q.self)} belum dihitung dari isi lamanya`,`Sisi kanannya harus pakai ${c(q.self)} juga`];
