@@ -11,20 +11,23 @@ import * as sync from './sync.js';
 import * as akun from './akun.js';
 import * as login from './login.js';
 import * as dash from './dashboard.js';
+import * as mist from './mistakes.js';
+import {note,misses} from './salah.js';
 import {APP_VERSION,CREDIT} from './version.js';
 
 /* ---------- keadaan ----------
- * page  learn | play | dash   u, step  unit dan langkah (8 = selesai)
+ * page  learn | play | miss | dash   u, step  unit dan langkah (8 = selesai)
  * ver   versi kode (Liat)     p        halaman di langkah Paham
  * tr    {res,notes,s}         kode yang lagi ditonton per baris. s = -1 artinya belum mulai
+ * redo  {v, home}             lagi ngulang soal dari catatan: varian soalnya, dan unit yang tadinya dibuka
  * ran   hasil Jalanin terakhir, belum ditonton */
 const S={page:'learn',u:0,step:0};
-const fresh=()=>({ver:0,p:0,tr:null,ran:null,busy:'',tried:[],told:false,wrong:0,win:false,msg:null,set:[],un:[],re:[],ans:'',sent:null,dead:''});
+const fresh=()=>({ver:0,p:0,tr:null,ran:null,busy:'',tried:[],told:false,wrong:0,win:false,msg:null,set:[],un:[],re:[],ans:'',sent:null,dead:'',redo:null});
 Object.assign(S,fresh());
 const U=()=>UNITS[S.u],P=()=>store.unit(U().n);
 const KIND=['ask','liat','paham','susun','ubah','benerin','bikin','kertas'];
 const kindOf=()=>S.page=='learn'?KIND[S.step]||'end':S.page;
-const vi=()=>P().v[S.step]||0;                                  /* varian soal yang lagi dipakai */
+const vi=()=>S.redo?S.redo.v:P().v[S.step]||0;                                  /* varian soal yang lagi dipakai */
 const Q=()=>{const l=U()[kindOf()];return Array.isArray(l)?l[vi()%l.length]:null};
 /* poin = lagi baca penjelasan di Paham. editornya bebas dipakai coba coba, mulai dari contoh poin itu, dan gak dinilai */
 const poin=()=>kindOf()=='paham'&&!quizOn();
@@ -32,7 +35,7 @@ const eg=()=>{const x=pages()[S.p][2],v=U().ver[x.v];return{code:x.c??v.code,inp
 const free=()=>S.page=='play'||poin();
 const writes=()=>['ubah','benerin','bikin','play'].includes(kindOf())||poin();
 /* nomor poinnya dihitung dari belakang, soalnya halaman "Tadi kamu nebak" kadang ada kadang enggak */
-const draftKey=()=>poin()?'2-'+(pages().length-S.p):S.step+'-'+vi();
+const draftKey=()=>poin()?'2-'+(pages().length-S.p):(S.redo?'ulang-':'')+S.step+'-'+vi();   /* ngulang punya coretan sendiri, jadi kode lamanya gak ketimpa */
 const draft=()=>S.page=='play'?store.ui().play??PLAY:P().code[draftKey()]??(poin()?eg():Q()).code;
 const keepDraft=t=>{if(S.page=='play')store.ui().play=t;else P().code[draftKey()]=t;S.ran=null;S.msg=null;store.save()};
 const PLAY='a = 1\nb = a + 1\nprint(b)';
@@ -75,9 +78,15 @@ const task=([a,b])=>`<p class="txt short-t">${a}${b?`<small>${b}</small>`:''}</p
 const goal=(t,x)=>`<div class="goal well"><small>${t}</small>${esc(x).replace(/\n/g,'<br>')}</div>`;
 const say=()=>{const m=S.msg;if(!m)return'';return `<p class="hint tight ${S.told?'':S.win?'win':'lose'}" role="status">${m.v?`<b class="verdict">${m.v}</b>`:''}${m.t[0]}<small>${m.t[1]}</small>${m.h?`<small>${m.h}</small>`:''}</p>`};
 
+/* lagi ngulang: kasih tau soalnya masih di catatan atau udah keluar */
+const redoSay=()=>!S.redo?'':S.told||S.wrong?'Masih di catatan. Ulang sampai sekali coba langsung bener':'Langsung bener, soal ini beres';
+const more=()=>S.redo?btn('redo','Coba lagi'):btn('other','Soal lain');
+const todo=()=>misses(store.data().units).filter(x=>!x.ok);
+/* soal berikutnya di catatan, lanjut dari yang sekarang lalu muter ke atas */
+const nextMiss=()=>{const L=todo(),me=x=>x.i==S.u&&x.s==S.step&&x.v==vi(),pos=x=>x.i*1e4+x.s*100+x.v,at=S.u*1e4+S.step*100+vi(),R=L.filter(x=>!me(x));return R.find(x=>pos(x)>at)||R[0]};
 function choices(q,done){const last=S.tried.at(-1),wrong=S.tried.filter(i=>i!=q.r).length,ok=solved();
  return `<h2 class="q">${q.q}</h2><div class="opts">${q.opts.map((o,i)=>{const t=S.tried.includes(i);return `<button data-a="opt" data-i="${i}" class="${t?(i==q.r?S.told?'shown':'good':'bad'):ok?'rest':''}" ${t||ok?'disabled':''}><kbd>${'ABCD'[i]}</kbd><span>${esc(o[0])}</span>${t?ic(i==q.r?I.ok:I.x,22,2.5):''}</button>`}).join('')}</div>
- <p class="hint ${last===undefined?'idle':S.told?'':last==q.r?'win':'lose'}">${last===undefined?'':`<b class="verdict">${S.told?'The answer':last==q.r?'Correct!':'Not quite'}</b>${q.opts[last][1].map(esc).join('<br>')}`}</p>
+ <p class="hint ${last===undefined?'idle':S.told?'':last==q.r?'win':'lose'}">${last===undefined?'':`<b class="verdict">${S.told?'The answer':last==q.r?'Correct!':'Not quite'}</b>${q.opts[last][1].map(esc).join('<br>')}${ok&&redoSay()?`<small>${redoSay()}</small>`:''}`}</p>
  ${row(done(ok),wrong>=2&&!ok&&lnk('tell','Liat jawabannya'))}`}
 
 const asked=()=>nanya()?`<p class="${poin()?'hint tight':'txt short-t'}"><small>Kodenya nanya lewat <code>input()</code>. Tulis jawabannya di sini, satu baris satu</small></p><textarea class="ans" aria-label="Jawaban buat input" spellcheck="false">${esc(answers())}</textarea>`:'';
@@ -87,7 +96,7 @@ function watching(){const {res:r,s,notes}=S.tr,c=cur(),n=r.steps.length,end=s>=n
  const t=notes?.[s]||(c.k=='error'?explain(r.error):tell(c)),more=end&&r.full?'<small>Cuma 1000 langkah pertama yang ditampilin</small>':'';
  const liat=kindOf()=='liat',back=btn('back','Mundur','up',{s:1,off:s==0&&!(liat&&S.ver)}),lv=poin()?'Balik ke poin':'Balik ngedit',fwd=btn('next',end&&liat&&!S.ver?'Ganti kodenya':'Maju','down',{off:end&&!(liat&&!S.ver)});
  let R;if(kindOf()=='liat')R=row(back,fwd,end&&S.ver&&lnk('swap',U().sw.btn[1]));
- else R=row(back,end&&S.told&&!mc()?btn('other','Soal lain'):end&&stuck()?btn('leave',lv):fwd,!(end&&stuck())&&lnk('leave',writes()?lv:'Balik ke soal'));
+ else R=row(back,end&&S.told&&!mc()?more():end&&stuck()?btn('leave',lv):fwd,!(end&&stuck())&&lnk('leave',writes()?lv:'Balik ke soal'));
  return head(`Baris ${c.l}`,`${s+1} dari ${n}`)+`<p class="txt">${t[0]}<small>${t[1]}</small>${more}</p>`+R}
 
 function box(){const k=kindOf(),q=Q();
@@ -98,29 +107,31 @@ function box(){const k=kindOf(),q=Q();
   if(!S.ver)return `<p class="txt">${S.busy||'Siap dijalanin'}<small>Satu klik, satu baris</small></p>`+row(up,btn('next','Mulai','down'));
   return `<h2 class="q">Baris ${w.l} udah diganti</h2><div class="diff"><span class="old">${esc(o)}</span>${ic(I.fwd,20,2.2)}<span class="new">${esc(n)}</span></div><p class="txt">${v.ask[0]}<small>${v.ask[1]}</small></p>`+row(up,btn('next','Mulai','down'))}
  if(k=='paham'){const L=pages(),n=L.length+1;if(!quizOn())return head(`Poin ${S.p+1}`,`${S.p+1} dari ${n}`)+`<p class="txt">${L[S.p][0]}<small>${L[S.p][1]}</small></p>`+example(L[S.p][2])+asked()+row(btn('back','Mundur','up',{s:1,off:!S.p}),btn('next',S.p+2<n?'Maju':'Jawab soal','down'));
-  return choices(U().quiz,ok=>[btn('back','Mundur','up',{s:1}),btn('next','Maju','down',{off:1}),ok&&lnk('watch','Liat per baris')])}
+  return choices(U().quiz,ok=>[...S.redo?[S.told&&more()]:[btn('back','Mundur','up',{s:1}),btn('next','Maju','down',{off:1})],ok&&lnk('watch','Liat per baris')])}
  if(k=='susun'){const free=bag().map((x,i)=>[x,i]).filter(([,i])=>!S.set.includes(i)),over=S.win||S.told;
   return task(['Pilih potongan buat masukin ke kode',S.msg?'':'Ada satu yang gak kepakai'])+wanted(q)+(over?'':`<div class="pool">${free.map(([x,i])=>`<button class="piece" data-a="add" data-i="${i}">${hi(x)}</button>`).join('')}</div>`)+say()+
-  row(S.win?'':S.told?btn('other','Soal lain'):S.set.length>0&&btn('check',S.busy||'Cek jawaban'),over&&lnk('watch','Liat per baris'),!over&&S.wrong>=2&&lnk('tell','Liat jawabannya'))}
+  row(S.win?'':S.told?more():S.set.length>0&&btn('check',S.busy||'Cek jawaban'),over&&lnk('watch','Liat per baris'),!over&&S.wrong>=2&&lnk('tell','Liat jawabannya'))}
  if(k=='play')return head('Visualizer')+task(['Tempel atau ketik kode apa aja di kiri','Jalanin per baris, terus liat isi variabelnya berubah'])+asked()+say()+row(btn('watch',S.busy||'Per baris'),btn('try','Jalanin','',{s:1}));
  if(writes()){
   return task(q.task)+(q.out&&k!='bikin'?wanted(q):'')+say()+
-  row(S.win?'':S.told?btn('other','Soal lain'):btn('check',S.busy||'Cek jawaban'),!S.win&&!S.told&&btn('try','Jalanin','',{s:1}),(S.ran||S.win||S.told)&&lnk('watch','Liat per baris'),!S.win&&!S.told&&S.wrong>=2&&lnk('tell','Liat jawabannya'),!S.win&&!S.told&&k!='bikin'&&P().code[draftKey()]!==undefined&&P().code[draftKey()]!==q.code&&lnk('undo','Kode awal'))}
+  row(S.win?'':S.told?more():btn('check',S.busy||'Cek jawaban'),!S.win&&!S.told&&btn('try','Jalanin','',{s:1}),(S.ran||S.win||S.told)&&lnk('watch','Liat per baris'),!S.win&&!S.told&&S.wrong>=2&&lnk('tell','Liat jawabannya'),!S.win&&!S.told&&k!='bikin'&&P().code[draftKey()]!==undefined&&P().code[draftKey()]!==q.code&&lnk('undo','Kode awal'))}
  if(k=='kertas'){const over=S.win||S.told;
   return task(['Ambil kertas, jalanin kodenya di kepala',S.msg?'Berhenti karena error? Tulis <code>Error</code> di baris terakhir':'Tulis output-nya, satu baris satu. Kalau berhenti karena error, tulis <code>Error</code> di baris terakhir'])+`<textarea class="ans" aria-label="Output menurut kamu" spellcheck="false" ${over?'readonly':''}>${esc(S.ans)}</textarea>`+say()+
-  row(S.win?'':S.told?btn('other','Soal lain'):btn('check',S.busy||'Cek jawaban'),over&&lnk('watch','Liat per baris'),!over&&S.wrong>=2&&lnk('tell','Liat jawabannya'))}
+  row(S.win?'':S.told?more():btn('check',S.busy||'Cek jawaban'),over&&lnk('watch','Liat per baris'),!over&&S.wrong>=2&&lnk('tell','Liat jawabannya'))}
  /* selesai */
  const miss=STEPS.filter((_,i)=>!P().now[i]);
  return `<h2 class="q">${miss.length?`Tinggal ${miss.join(', ')}`:`Unit ${U().n} selesai`}</h2><p class="txt short-t">Coba jelasin ini pakai kata-katamu sendiri<small>${U().points.map(p=>p[0]).join('<br>')}</small></p>`+
  row(miss.length>0&&btn('miss',`Kerjain ${miss[0]}`),lnk('again','Ulang unit ini'))}
 
 /* pindah langkah: selalu dua tombol ini, selalu di tempat yang sama. biru = langkah ini udah beres, lanjut */
-const ready=()=>S.page=='learn'&&S.step<8&&!!P().now[S.step];
+const ready=()=>S.page=='learn'&&S.step<8&&(S.redo?!S.told&&solved():!!P().now[S.step]);
 const stuck=()=>writes()&&!S.told&&!S.win&&!ready();
-const nextUnit=()=>{const k=UNITS.findIndex((u,i)=>i!=S.u&&!store.finished(u.n));return k};
+/* selalu unit sesudahnya, mulai dari Tebak. di unit terakhir: unit paling awal yang belum selesai */
+const nextUnit=()=>S.u<UNITS.length-1?S.u+1:UNITS.findIndex((u,i)=>i!=S.u&&!store.finished(u.n));
 function dock(){if(S.page!='learn')return'';const b=(a,small,name,side,o='')=>{const g=`<i>${ic(side=='l'?I.bwd:I.fwd,18,2.4)}</i>`,m=`<span>${name}</span>`;return `<button class="hopb ${side} ${o.c||''}" data-a="${a}" aria-label="${small}: ${name}" ${o.d||''}>${side=='l'?g+m:m+g}</button>`},n=S.step;
+ if(S.redo){const x=nextMiss(),c=ready()?'ready':'';return b('page','Balik','Mistakes','l',{d:'data-i="miss"'})+(x?b('redo','Berikutnya','Soal berikutnya','r',{c,d:`data-i="${x.i}" data-k="${x.key}"`}):c?b('page','Balik','Selesai','r',{c,d:'data-i="miss"'}):'')}
  const L=n>0?b('prev',`Langkah ${n}`,STEPS[n-1],'l'):'<span></span>',k=nextUnit();
- return L+(n<8?b('go',n<7?`Langkah ${n+2}`:'Terakhir',STEPS[n+1]||'Selesai','r',{c:ready()?'ready':''}):k>=0?b('unit',`Unit ${UNITS[k].n}`,UNITS[k].title,'r',{c:P().now.every(Boolean)?'ready':'',d:`data-i="${k}"`}):'')}
+ return L+(n<8?b('go',n<7?`Langkah ${n+2}`:'Terakhir',STEPS[n+1]||'Selesai','r',{c:ready()?'ready':''}):k>=0?b('unit',`Unit ${UNITS[k].n}`,UNITS[k].title,'r',{c:P().now.every(Boolean)?'ready':'',d:`data-i="${k}" data-s="0"`}):'')}
 const here=()=>S.page=='learn'?`<b>${S.step<8?S.step+1:ic(I.ok,18,2.8)}</b><p>${STEPS[S.step]||'Selesai'}<small>${ABOUT[S.step]}</small></p>`:'';
 /* ---------- isi variabel ---------- */
 const cell=(k,v,c='')=>`<div class="cell ${c}" data-var="${esc(k)}"><i>${esc(k)}</i><b><span data-val>${esc(v)}</span></b></div>`;
@@ -157,11 +168,11 @@ const folds=new Set();let foldAt=-1;
 let pilih=-1;
 function langkah(){const on=pilih>=0&&phone.matches,e=$('.langkah');$('.nav').classList.toggle('sorot',on);e.classList.toggle('on',on);e.inert=!on;
  $$('.units [data-a=unit]').forEach(b=>{b.classList.toggle('pilih',on&&+b.dataset.i==pilih);phone.matches?b.setAttribute('aria-expanded',on&&+b.dataset.i==pilih):b.removeAttribute('aria-expanded')});
- if(!on)return;const u=UNITS[pilih],s=store.unit(u.n),at=pilih==S.u&&S.page=='learn'?S.step:s.at||0;e.setAttribute('aria-label',`Langkah Unit ${u.n}`);
+ if(!on)return;const u=UNITS[pilih],s=store.unit(u.n),at=pilih==S.u&&S.page=='learn'&&!S.redo?S.step:s.at||0;e.setAttribute('aria-label',`Langkah Unit ${u.n}`);
  put(e,`<h3>Unit ${u.n}</h3>`+STEPS.map((x,i)=>`${DOING[i]!=DOING[i-1]?`<p class="jenis" data-k="${DOING[i]}">${DOING[i]}</p>`:''}<button data-a="loncat" data-i="${i}" class="${i==at?'cur':s.now[i]?'done':''}" ${i==at?'aria-current="step"':''}><i aria-hidden="true">${s.now[i]&&i!=at?ic(I.ok,12,3.4):i+1}</i>${x}</button>`).join(''))}
 const MENU='<path d="M4 7h16M4 12h16M4 17h16"/>';
 function shell(){$('#app').innerHTML=`<nav class="nav card low" lang="en" aria-label="Main menu"><button class="shut" data-a="rail" aria-label="Close menu">${ic(I.x.replace(/pathLength="1" /g,''),22,2.2)}</button><div class="brand">${LOGO}<div class="name"><span role="img" aria-label="CS1010S"><b aria-hidden="true">CS1010S</b></span><p class="made">${CREDIT} · ${APP_VERSION}</p></div></div>
- ${[['learn','Learn','Main'],['play','Visualizer','Practice']].map(([i,t,h])=>`<h2>${h}</h2><button data-tip="${t}" aria-label="${t}" data-a="page" data-i="${i}">${ic(I[i])}<span>${t}</span></button>`).join('')}
+ ${[['learn','Learn','Main'],['play','Visualizer','Practice'],['miss','Mistakes','']].map(([i,t,h])=>`${h?`<h2>${h}</h2>`:''}<button data-tip="${t}" aria-label="${t}" data-a="page" data-i="${i}">${ic(i=='miss'?I.book:I[i])}<span>${t}</span>${i=='miss'?'<span class="sisa" hidden></span>':''}</button>`).join('')}
  <div class="units">${phases.map((p,k)=>`<button class="ph" data-a="fase" data-i="${k}" aria-controls="ph-${k}">${ic('<path d="M9 5l7 7-7 7"/>',16,2.4)}<strong>${p}</strong><small></small></button><div class="ph-b" id="ph-${k}"><div>${UNITS.map((u,i)=>u.phase==p?`<button data-a="unit" data-i="${i}"><b>${u.n}</b><strong>${u.title}</strong><em hidden aria-label="selesai">${ic(I.ok,13,3.4)}</em></button>`:'').join('')}</div></div>`).join('')}</div>
  <div class="foot">${akun.owner()?`<button data-tip="Dashboard" aria-label="Dashboard" data-a="page" data-i="dash">${ic(I.dash)}<span>Dashboard</span></button>`:''}<button data-tip="Settings" aria-label="Settings" data-a="set">${ic(I.set)}<span>Settings</span></button><p id="msg" role="status"></p><button class="fold" data-a="rail">${ic(I.fold)}</button></div></nav>
 <div class="langkah" role="group"></div>
@@ -170,7 +181,7 @@ function shell(){$('#app').innerHTML=`<nav class="nav card low" lang="en" aria-l
  <div class="desk"><div class="grip col g-col" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Lebar kode dan tutor"></div>
  <div class="ide card"><section class="vs" aria-label="Kode"><div class="tabs"><div class="tab"><span class="py">py</span><span data-r="file">latihan.py</span></div><div class="runs" data-r="runs"></div><div class="ver" role="group" aria-label="Versi kode"><button data-a="pick" data-i="0"></button><button data-a="pick" data-i="1"></button></div></div><div class="lines"></div></section><div class="grip row g-code" role="separator" tabindex="0" aria-orientation="horizontal" aria-label="Tinggi kode dan hasil"></div><div class="panel">
  <div class="see" role="group" aria-label="Hasil"><button data-a="see" data-i="out">Output</button><button data-a="see" data-i="memo">Variabel</button></div><section class="out" aria-label="Output"><h2>Output</h2><div class="term"data-r="term"></div></section><section class="memo" aria-label="Variabel"><h2>Variabel</h2><div data-r="zones"></div></section></div></div>
- <section class="tutor card" aria-label="Tutor"><header class="here" data-r="here"></header><div class="box" data-r="box"><div class="body" data-r="body" aria-live="polite"></div><div data-r="acts"></div></div><div class="dock" data-r="dock"></div></section><section class="dash card" aria-label="Dashboard" hidden></section></div></main>${settings.html()}`}
+ <section class="tutor card" aria-label="Tutor"><header class="here" data-r="here"></header><div class="box" data-r="box"><div class="body" data-r="body" aria-live="polite"></div><div data-r="acts"></div></div><div class="dock" data-r="dock"></div></section><section class="dash card" aria-label="Dashboard" hidden></section><section class="dash card salah" aria-label="Mistakes" hidden></section></div></main>${settings.html()}`}
 
 /* baris kode: dibikin ulang cuma kalau kodenya atau caranya dipakai berubah */
 function lines(text,edit,build){const L=$('.lines'),sig=JSON.stringify([edit||text,build,draftKey(),S.u,S.page]);
@@ -185,20 +196,21 @@ function runs(){const on=poin()&&!S.tr,off=S.busy?'disabled':'';put($('[data-r=f
  put($('[data-r=runs]'),on?`${draft()!==eg().code?`<button data-a="undo" ${off}>Kode awal</button>`:''}<button data-a="watch" ${off}>Per baris</button><button data-a="try" ${off}>${ic(I.play,15,2.2)}Jalanin</button>`:'')}
 let adv=false,seenAt=null;
 const see=x=>{$('.desk').dataset.see=x;$$('.see button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.i==x))};
-function paint(){const k=kindOf(),c=cur(),act=document.activeElement?.dataset?.a,inBox=$('[data-r=box]').contains(document.activeElement),inAns=document.activeElement?.matches?.('.ans')&&document.activeElement.selectionEnd,play=S.page=='play',off=S.page!='learn',board=S.page=='dash';
- const t=play?'Visualizer':board?'Dashboard':U().title;/* laptop: judul unit. HP: nomor unitnya aja, langkahnya udah keliatan dari garis progres */
- put($('h1'),`<span class="lap">${t}</span><span class="hp">${off?t:`Unit ${U().n}`}</span>`);document.title='CS1010S: '+t;put($('[data-r=sub]'),play?'Tempel kode, jalanin per baris':board?'Progres semua orang':`Unit ${U().n}, ${U().phase}`);
+function paint(){const k=kindOf(),c=cur(),act=document.activeElement?.dataset?.a,inBox=$('[data-r=box]').contains(document.activeElement),inAns=document.activeElement?.matches?.('.ans')&&document.activeElement.selectionEnd,play=S.page=='play',miss=S.page=='miss',off=S.page!='learn'||!!S.redo,board=S.page=='dash'||miss;
+ const t=play?'Visualizer':miss?'Mistakes':board?'Dashboard':U().title;/* laptop: judul unit. HP: nomor unitnya aja, langkahnya udah keliatan dari garis progres */
+ put($('h1'),`<span class="lap">${t}</span><span class="hp">${off&&!S.redo?t:`Unit ${U().n}`}</span>`);document.title='CS1010S: '+t;put($('[data-r=sub]'),play?'Tempel kode, jalanin per baris':miss?'Soal yang pernah salah':board?'Progres semua orang':S.redo?`Ngulang soal dari Unit ${U().n}`:`Unit ${U().n}, ${U().phase}`);
  langkah();$('.steps').hidden=off;
  $$('.steps li:not(.bar)').forEach((e,i)=>{e.className=i==S.step?'cur':P().now[i]?'done':'';const b=e.firstChild;i==S.step?b.setAttribute('aria-current','step'):b.removeAttribute('aria-current')});
  $('.steps .bar').style.transform=`scaleX(${Math.min(S.step,7)/7})`;
- $$('.nav [data-a=page]').forEach(b=>b.dataset.i==S.page?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
+ $$('.nav [data-a=page]').forEach(b=>b.dataset.i==(S.redo?'miss':S.page)?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
  $$('.nav [data-a=unit]').forEach(b=>{const i=+b.dataset.i;!off&&i==S.u?b.setAttribute('aria-current','true'):b.removeAttribute('aria-current');$('em',b).hidden=!store.finished(UNITS[i].n)});
+ {const n=todo().length,b=$('.sisa');put(b,String(n));b.hidden=!n;b.setAttribute('aria-label',`${n} perlu diulang`)}
  if(S.u!==foldAt){foldAt=S.u;folds.add(phases.indexOf(U().phase))}
  $$('.ph').forEach((b,i)=>{const on=folds.has(i),L=UNITS.filter(u=>u.phase==phases[i]),d=L.filter(u=>store.finished(u.n)).length;b.setAttribute('aria-expanded',on);b.nextElementSibling.inert=!on;b.classList.toggle('has',!off&&U().phase==phases[i]);b.classList.toggle('full',d==L.length);put($('small',b),`${d}/${L.length}`)});
  /* daftar unit bisa digeser kalau layarnya pendek. unit yang lagi dibuka selalu keliatan */
  const un=$('.units'),ub=$('.units [aria-current]');if(ub&&un._u!==S.u){un._u=S.u;const a=ub.offsetTop-un.offsetTop;if(a<un.scrollTop+30||a+ub.offsetHeight>un.scrollTop+un.clientHeight)un.scrollTop=a-un.clientHeight/2}
  /* dashboard nutupin meja. tombol di baliknya dikosongin, biar gak kepencet lewat keyboard */
- $('.desk').classList.toggle('board',board);$('.dash').hidden=!board;if(board){['body','acts','dock','here'].forEach(r=>put($(`[data-r=${r}]`),''));return}
+ $('.desk').classList.toggle('board',board);$('.dash').hidden=!board||miss;mist.root().hidden=!miss;if(miss)mist.draw(misses(store.data().units));if(board){['body','acts','dock','here'].forEach(r=>put($(`[data-r=${r}]`),''));return}
  $('.desk').classList.toggle('idle',!res());$('.desk').classList.toggle('paper',k=='kertas'&&!S.tr);$('.desk').classList.toggle('poin',k=='paham'&&!quizOn());
  const V=$('.ver');V.hidden=k!='liat';if(k=='liat'){V.classList.toggle('ret',S.ver==1);$$('button',V).forEach((b,i)=>{put(b,esc(U().ver[i].label));b.setAttribute('aria-pressed',i==S.ver)})}
  lines(code(),writes()&&!S.tr&&!S.told?draftKey():'',k=='susun'&&!S.win&&!S.told);
@@ -255,7 +267,7 @@ async function wait(p,label=isReady()?'Sebentar...':'Nyiapin Python...'){const m
  try{const r=await p;clearTimeout(slow);if(my!=token_)return null;S.busy='';return r}
  catch(e){clearTimeout(slow);if(my==token_){S.busy='';S.dead=e.message;paint()}return null}}
 const done=i=>{const p=P();if(!p.done[i]||!p.now[i]){p.done[i]=p.now[i]=true;store.save()}};
-function goto(step){token_++;stop();swapEnd();Object.assign(S,fresh(),{step});P().at=step;store.save();warm()}
+function goto(step,redo=null){token_++;stop();swapEnd();Object.assign(S,fresh(),{step,redo});if(redo){if(step==2)S.p=pages().length}else P().at=step;store.save();warm()}
 /* ---------- pindah langkah ----------
  *    0  kartu judul langkah baru masuk dari arah tujuan, nutupin langkah lama
  *  260  garis progres di atas maju, isi di baliknya diganti
@@ -288,21 +300,24 @@ const moveUnit=(i,s)=>{const n=store.unit(UNITS[i].n),f=()=>{openUnit(i,s);first
 function openUnit(i,s){S.page='learn';S.u=i;goto(s??Math.min(P().at||0,8));store.ui().unit=U().n}
 const warm=()=>{if(S.page=='learn')U().ver.forEach(v=>trace(v.code,v.inp).catch(()=>{}))};
 async function watch(s0){const src=code(),r=known(src,typedIn())||await wait(trace(src,typedIn()));if(!r)return;S.tr={res:r,s:r.steps.length?s0:-1,notes:kindOf()=='liat'?U().ver[S.ver].notes:null};return true}
-function win(t){S.win=true;S.msg={v:'Correct!',t};done(S.step)}
-function lose(t){S.wrong++;const h=Q().hints,made=kindOf()=='bikin'&&S.ran&&!S.ran.error&&code().trim(),k=Math.min(S.wrong,h.length)-1;
+function win(t){S.win=true;S.msg={v:'Correct!',t,h:redoSay()};if(S.redo&&!S.wrong)note(P(),S.step+'-'+vi(),true);done(S.step);store.save()}
+function lose(t){S.wrong++;if(code().trim()&&!(writes()&&code()===Q().code)){note(P(),S.step+'-'+vi(),false);store.save()}const h=Q().hints,made=kindOf()=='bikin'&&S.ran&&!S.ran.error&&code().trim(),k=Math.min(S.wrong,h.length)-1;
  /* kodenya udah jadi dan jalan: pancingan cara mulai udah gak nyambung, langsung ke contoh bentuknya */
  S.msg={v:'Not quite',t,h:made?S.wrong>1?h.at(-1):'':h[k]}}
 const PRAISE={susun:['Urutannya pas','Coba liat per baris kalau mau mastiin'],ubah:['Output-nya udah sesuai','Kode orang udah bisa kamu ubah'],benerin:['Bug-nya ketemu','Kodenya udah jalan lagi'],bikin:['Ini kode kamu sendiri','Ditulis dari halaman kosong'],kertas:['Persis sama kayak Python','Ini yang bakal dites di midterm dan final']};
 
 const ACT={
  opt(b){const i=+b.dataset.i,q=mc();if(!q||S.tr||S.tried.includes(i)||solved())return;const first=!S.tried.length;S.tried.push(i);
-  if(kindOf()=='ask'){if(first){P().first=i}done(0)}else if(i==q.r)done(2);store.save();
+  if(kindOf()=='ask'){if(first){P().first=i}done(0)}else{if(i!=q.r){S.wrong++;note(P(),'2-0',false)}else{if(S.redo&&!S.wrong)note(P(),'2-0',true);done(2)}}store.save();
   return()=>verdict(i==q.r,$(`.opts [data-i="${i}"]`),first)},
  tell(){S.told=true;S.ran=null;if(mc()){S.tried.push(mc().r);if(quizOn())done(2);return}
   const k=kindOf();S.msg={v:'The answer',t:k=='kertas'?['Ini output yang bener','Liat per baris buat nyari bedanya']:['Bandingin sama punyamu','Habis itu coba soal lain yang mirip']};
   if(k=='kertas'){const src=Q().code;return trace(src).then(r=>{S.ans=paper(r).join('\n');paint()})}},
  other(){const l=U()[kindOf()],p=P();p.v[S.step]=(vi()+1)%l.length;delete p.code[draftKey()];goto(S.step)},
  undo(){hist().un.push({v:draft(),p:0});delete P().code[draftKey()];S.ran=S.msg=null;$('.lines')._sig='';store.save()},
+ /* ngulang satu soal dari catatan, mulai dari kosong. tanpa data = soal yang sekarang */
+ redo(b){const k=b.dataset.k,i=k?+b.dataset.i:S.u,[s,v]=k?k.split('-').map(Number):[S.step,vi()],home=S.redo?S.redo.home:S.u;if(phone.matches)rail(true);
+  const f=()=>{S.page='learn';S.u=i;goto(s,{v,home});delete P().code[draftKey()];$('.lines')._sig=''};if(!k)return f();f.peek=()=>[i,s];return turn(1,f)},
  go(){return move(Math.min(8,S.step+1),1)},
  prev(){return move(Math.max(0,S.step-1),-1)},
  miss(){return move(P().now.findIndex(x=>!x),-1)},
@@ -332,11 +347,11 @@ const ACT={
   if(k=='kertas'){if(!S.ans.trim())return void $('.ans').focus();S.sent=S.ans;const r=await wait(trace(q.code));if(!r)return;const e=judgePaper(S.ans,paper(r));e?lose(e):win(PRAISE[k])}
   else{const r=await wait(python(code(),asks(q)));if(!r)return;S.ran=r;const e=judge(q,r);e?lose(e):win(PRAISE[k])}
   const ok=S.win;return()=>verdict(ok,null)},
- page(b){if(phone.matches)rail(true);if(b.dataset.i==S.page)return;if(b.dataset.i=='learn')return openUnit(S.u);const page=b.dataset.i=='dash'&&akun.owner()?'dash':'play';token_++;Object.assign(S,fresh(),{page});if(page=='dash')return dash.open},
+ page(b){if(phone.matches)rail(true);if(b.dataset.i==S.page&&!S.redo)return;if(S.redo)S.u=S.redo.home;if(b.dataset.i=='learn')return openUnit(S.u);const page=b.dataset.i=='miss'?'miss':b.dataset.i=='dash'&&akun.owner()?'dash':'play';token_++;Object.assign(S,fresh(),{page});if(page=='dash')return dash.open},
  /* klik progress bar: loncat ke langkah mana aja */
  step(b){const i=+b.dataset.i;if(i!=S.step)return move(i,i<S.step?-1:1)},
- loncat(b){const i=+b.dataset.i,u=pilih;rail(true);if(S.page!='learn'||u!=S.u)return moveUnit(u,i);if(i!=S.step)return move(i,i<S.step?-1:1)},
- unit(b){const i=+b.dataset.i;if(phone.matches&&b.closest('.units')&&!$('#app').classList.contains('rail')){pilih=pilih==i?-1:i;return}if(phone.matches)rail(true);if(S.page=='learn'&&i==S.u&&S.step<8)return;return moveUnit(i)},
+ loncat(b){const i=+b.dataset.i,u=pilih;rail(true);if(S.page!='learn'||S.redo||u!=S.u)return moveUnit(u,i);if(i!=S.step)return move(i,i<S.step?-1:1)},
+ unit(b){const i=+b.dataset.i;if(phone.matches&&b.closest('.units')&&!$('#app').classList.contains('rail')){pilih=pilih==i?-1:i;return}if(phone.matches)rail(true);if(S.page=='learn'&&!S.redo&&i==S.u&&S.step<8)return;return moveUnit(i,b.dataset.s?+b.dataset.s:undefined)},
  fase(b){const i=+b.dataset.i;pilih=-1;folds.has(i)?folds.delete(i):folds.add(i)},
  cloud(){settings.open()},
  see(b){see(b.dataset.i)},
@@ -390,8 +405,8 @@ function key(e){if(e.isComposing)return;
  const lr={ArrowLeft:'.dock .l',ArrowRight:'.dock .r'}[k],ud={ArrowUp:-1,ArrowDown:1}[k],go=()=>{eat();if(!e.repeat)press(lr)};
  if(ty)snap=shot(ty);
  if(on?.matches?.('.grip')&&tabbed&&(lr||ud)&&!mod&&!e.altKey)return;
- if(S.page=='dash'&&!(e.altKey&&ud&&!mod)&&!(phone.matches&&!$('#app').classList.contains('rail')))return dash.key(e);
- if(e.altKey&&!mod){if(lr)go();else if(ud){eat();if(e.repeat)return;const N=$$('.nav :is([data-i=play],[data-i=dash],[data-a=unit])'),i=N.findIndex(b=>S.page!='learn'?b.dataset.i==S.page:b.dataset.a=='unit'&&+b.dataset.i==S.u);N[i+ud]?.click()}return}
+ if(['dash','miss'].includes(S.page)&&!(e.altKey&&ud&&!mod)&&!(phone.matches&&!$('#app').classList.contains('rail')))return S.page=='dash'?dash.key(e):dash.key(e,mist.root(),()=>{});
+ if(e.altKey&&!mod){if(lr)go();else if(ud){eat();if(e.repeat)return;const N=$$('.nav :is([data-i=play],[data-i=miss],[data-i=dash],[data-a=unit])'),i=N.findIndex(b=>S.redo?b.dataset.i=='miss':S.page!='learn'?b.dataset.i==S.page:b.dataset.a=='unit'&&+b.dataset.i==S.u);N[i+ud]?.click()}return}
  if(mod){const z=k.toLowerCase();if(free()&&ty?.matches('.ans')&&/^[zy]$/.test(z))return;   /* kotak jawaban input: batal bawaan browser */
   if(k=='Enter'){eat();if(!e.repeat)press(MAIN)||press('.dock .ready')}
   else if(z=='z'||z=='y'){const back=z=='z'&&!e.shiftKey,f=field();if(kindOf()=='susun'){eat();if(!S.win&&!S.told)act(back?'unset':'reset')}else if(f){eat();undoText(f,back)}}

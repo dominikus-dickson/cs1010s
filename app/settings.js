@@ -10,7 +10,7 @@ export const get=k=>store.ui().set?.[k]??DEF[k];
 export function apply(){const D=document.documentElement;D.style.setProperty('--code',get('code')+'px');D.classList.toggle('still',get('anim')=='off')}
 
 const KEYS=[
- ['Pindah',[['← →','Langkah'],['↑ ↓','Baris, poin, atau pilihan'],['Alt+← →','Langkah, sambil ngetik'],['Alt+↑ ↓','Unit atau Visualizer']]],
+ ['Pindah',[['← →','Langkah'],['↑ ↓','Baris, poin, atau pilihan'],['Alt+← →','Langkah, sambil ngetik'],['Alt+↑ ↓','Unit dan menu lain']]],
  ['Jawab',[['Enter','Pakai yang dipilih, atau lanjut'],['A B C D','Pilih jawaban langsung'],['Ctrl+Enter','Tombol biru'],['Ctrl+Z','Batalin'],['Ctrl+Y','Ulangi']]],
  ['Ngetik',[['Enter','Masuk ke kotak kode'],['Esc','Keluar dari kotak, atau balik'],['Shift+Enter','Jalanin kode'],['Tab','Geser ke kanan']]],
  ['Layar',[['Ctrl+scroll','Zoom'],['Ctrl+0','Ukuran awal'],['F','Layar penuh'],['Ctrl+,','Settings']]]];
