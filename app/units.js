@@ -3,6 +3,8 @@
    o output, e jenis error, inp yang diketik, t tabel, loop = gak pernah berhenti. Opsi: [teks, [pancingan 1, pancingan 2], kenapa]. hints: pertanyaan, baris yang dilihat, contoh mirip. */
 export const STEPS=['Tebak','Liat','Paham','Susun','Ubah','Benerin','Bikin','Kertas'];
 export const ABOUT=['Tebak hasilnya sebelum dijalanin','Jalanin kodenya baris demi baris','Kenapa hasilnya bisa begitu','Urutin potongan kodenya','Ganti kode yang udah jalan','Cari dan benerin bug-nya','Tulis sendiri dari nol','Tebak output-nya tanpa Run','Rangkuman unit ini'];
+/* kamu ngapain di tiap langkah. dipakai di kartu langkah di sidebar HP */
+export const DOING=['Jawab','Baca','Baca','Ngoding','Ngoding','Ngoding','Ngoding','Jawab'];
 export const UNITS=[
 {n:0,title:'First run',phase:'Phase A: Python basics',
  ver:[

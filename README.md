@@ -20,4 +20,4 @@ Each person logs in with a username and password. Progress is saved in the brows
 node --test
 ```
 
-CS1010S v1.6 by Dominic
+CS1010S v1.6.1 by Dominic
