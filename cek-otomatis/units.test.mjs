@@ -44,7 +44,7 @@ test('isi kunci kertas',()=>assert.deepEqual(Object.fromEntries(UNITS.map(u=>[u.
  4:['r|i|444|12|Error','105|15|510|0'],5:['A|B|False','Satu|Tiga|10'],6:['5|12|10','Mulai|4|8|1|2'],7:['2|3|3|4','6|6|None'],8:['6|1|12','30|2|3'],9:['8|5|4','b|a|9|a|2'],
  10:['8|7','5|5|8|8|9'],11:['1|5|12|7','11|3'],12:['1|4|9|7','4|48|483|0'],
  13:['sem|ang|at|smna|gat','p|ap|iap|ap'],14:['5|3|1|15','4|47|472|3','.|.cba'],15:['4321|1234|2112|False','53|5|5|12'],
- 16:['2|5|10|17|16','4|9|20|2'],17:['2|4|6','0|1|3'],18:['7|True|7','...#|..###|.#####']}));
+ 16:['2|5|10|17|16','4|9|20|2'],17:['2|4|6','0|1|3'],18:['6|7|True|7','...#|..###|.#####']}));
 const bad=(n,k,i,code,re)=>test(`salah umum, unit ${n} ${k} ${i}: ${re}`,()=>assert.match(strip((J(U(n)[k][i],code)||['LOLOS']).join(' / ')),re));
 bad(0,'ubah',0,'print("Bangun")\nprint("Sarapan")\nprint("Sikat gigi")',/baris 2 belum pas/);
 bad(0,'ubah',0,'print("Bangun")\nprint(Sikat gigi)\nprint("Sarapan")',/baris 2/);

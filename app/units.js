@@ -1060,9 +1060,9 @@ export const UNITS=[
   ['5',['Itu 2 + 3','Dua loop itu gantian, atau yang satu di dalam yang lain?'],'Loop dalam ada di dalam loop luar, jadi dikali, bukan ditambah: 2 x 3.'],
   ['6',['2 putaran luar, masing-masing 3 putaran dalam','2 x 3 jadi 6'],'']]},
  points:[
-  ['Loop dalam muter penuh tiap loop luar maju satu','Kayak baca tabel: satu baris dari kiri ke kanan, baru turun ke baris berikutnya.',
+  ['Loop dalam muter penuh tiap loop luar maju satu','Kayak baca tabel: satu baris dari kiri ke kanan, baru turun ke baris berikutnya. Tiap pindah baris, <code>j</code> mulai lagi dari 0.',
    {v:0,l:[1,2],n:{1:"i itu baris",2:"j itu kolom"},o:"0 0\n0 1\n0 2\n1 0\n1 1\n1 2"}],
-  ['Gambar satu baris dulu, baru di-print','Loop dalam ngumpulin teksnya, loop luar nge-print sekali per baris.',
+  ['Gambar satu baris dulu, baru di-print','Loop dalam ngumpulin teksnya, loop luar nge-print sekali per baris. Makanya <code>print</code> sejajar sama <code>for j</code>, bukan di dalamnya.',
    {c:"for i in range(2):\n    baris = \"\"\n    for j in range(4):\n        baris = baris + \"*\"\n    print(baris)",l:[2,5],n:{2:"kosongin dulu",5:"baru print"},o:"****\n****"}],
   ['Wadahnya harus dikosongin di dalam loop luar','Kalau <code>baris = ""</code> ditaruh paling atas, isi baris lama kebawa ke baris berikutnya.',
    {c:"baris = \"\"\nfor i in range(2):\n    for j in range(4):\n        baris = baris + \"*\"\n    print(baris)",l:[1],n:{1:"salah tempat, cuma sekali"},o:"****\n********"}],
@@ -1136,9 +1136,9 @@ export const UNITS=[
    {v:0,l:[6],n:{2:"ditulis belakangan",6:"pakai dulu"},o:"#\n##"}],
   ['Helper ngasih balik, yang utama nge-print','Kalau helper-nya <code>return</code>, hasilnya masih bisa ditempel, dihitung, atau dibandingin.',
    {c:"def ulang(ch, k):\n    return ch * k\n\nfor i in range(1, 4):\n    titik = ulang(\".\", 3 - i)\n    pagar = ulang(\"#\", i)\n    print(titik + pagar)",l:[2,7],n:{2:"return",7:"baru di sini"},o:"..#\n.##\n###"}],
-  ['Dipisah jadi fungsi, variabelnya gak tabrakan','Dua-duanya pakai <code>i</code>, tapi beda kotak.',
+  ['Dipisah jadi fungsi, variabelnya gak tabrakan','Dua-duanya pakai <code>i</code>, tapi beda kotak. Kalau ditumpuk jadi satu nested loop, namanya harus beda. <code>prima</code> juga langsung berhenti begitu ketemu satu pembagi.',
    {c:"def prima(n):\n    for i in range(2, n):\n        if n % i == 0:\n            return False\n    return True\nada = 0\nfor i in range(2, 10):\n    if prima(i):\n        ada = ada + 1\nprint(ada)",l:[2,7],n:{5:"lolos semua"},o:"4"}],
-  ['Hasilnya salah? Intip isinya pakai <code>print</code>','Taruh <code>print</code> sebelum baris yang dicurigai, bandingin sama tabel di kertas. Baris pertama yang beda, di situ bug-nya.',
+  ['Hasilnya salah? Intip isinya pakai <code>print</code>','Taruh <code>print</code> sebelum baris yang dicurigai, bandingin sama tabel di kertas. Baris pertama yang beda, di situ bug-nya. Di sini <code>total</code> ketimpa terus, bukan ditambah. Kalau udah ketemu, hapus <code>print</code>-nya.',
    {c:"total = 0\nfor i in range(3):\n    print(i, total)\n    total = i\nprint(total)",l:[3],n:{3:"ngintip",4:"ketauan: ketimpa"},o:"0 0\n1 0\n2 1\n2"}]],
  quiz:{q:'Apa output-nya?',code:'def dobel(n):\n    return n * 2\n\ndef total(n):\n    t = 0\n    for i in range(1, n + 1):\n        t = t + dobel(i)\n    return t\n\nprint(total(3))',r:3,opts:[
   ['6',['dobel(3) emang 6','Yang dijumlahin cuma dobel(3), atau ada yang lain?'],''],
@@ -1164,6 +1164,6 @@ export const UNITS=[
   {task:['Tulis <code>jumlah_digit(n)</code>, terus <code>cocok(n)</code> yang manggil dia','jumlah_digit(18) itu 9. cocok(n) ngasih True kalau n habis dibagi jumlah digitnya, jadi cocok(18) itu True'],code:'',sol:'def jumlah_digit(n):\n    total = 0\n    while n > 0:\n        total = total + n % 10\n        n = n // 10\n    return total\n\ndef cocok(n):\n    return n % jumlah_digit(n) == 0',calls:{'jumlah_digit(18)':'9','jumlah_digit(405)':'9','cocok(18)':'True','cocok(19)':'False','cocok(12)':'True','cocok(405)':'True'},pakai:['cocok','jumlah_digit'],
    hints:['Kerjain helper-nya dulu sampai bener, baru yang kedua','<code>jumlah_digit</code> pernah kamu bikin di Unit 12. Ambil digit terakhir, buang, ulangi','<code>cocok</code> cukup satu baris: sisa baginya sama dengan 0 atau enggak']}],
  kertas:[
-  {code:'def f(n):\n    t = 0\n    for i in range(1, n):\n        if n % i == 0:\n            t = t + i\n    return t\ndef g(a, b):\n    return f(a) == b\nprint(f(8))\nprint(g(4, 3))\nprint(f(f(10)))',hints:['<code>f</code> ngumpulin semua angka di bawah n yang ngebagi habis n','Buat 8: yang masuk 1, 2, dan 4','<code>f(f(10))</code> dihitung dari dalam dulu: f(10) itu 1 + 2 + 5']},
+  {code:'def f(n):\n    t = 0\n    for i in range(1, n):\n        if n % i == 0:\n            t = t + i\n    return t\n\ndef g(a, b):\n    return f(a) == b\n\nprint(f(6))\nprint(f(8))\nprint(g(4, 3))\nprint(f(f(10)))',hints:['<code>f</code> ngumpulin semua angka di bawah n yang ngebagi habis n','Buat 8: yang masuk 1, 2, dan 4','<code>f(f(10))</code> dihitung dari dalam dulu: f(10) itu 1 + 2 + 5']},
   {code:'def bar(k, ch):\n    return ch * k\n\nfor i in range(1, 4):\n    print(bar(4 - i, ".") + bar(2 * i - 1, "#"))',hints:['Bikin tabel: i, 4 - i, dan 2 * i - 1','Titiknya 3, 2, 1. Pagarnya 1, 3, 5','Tiap baris: titiknya dulu, langsung disambung pagar tanpa spasi']}]}
 ];
