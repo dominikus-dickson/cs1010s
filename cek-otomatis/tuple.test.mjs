@@ -1,0 +1,37 @@
+/* Unit 19 dan 20: jawaban salah yang umum, aturan `is`, pengecek ADT, dan gambar kotak dan panah */
+import test from 'node:test';import assert from 'node:assert/strict';import {run} from './py.mjs';
+import {UNITS} from '../app/units.js';import {judge,judgePaper,asks,clean} from '../app/check.js';import {kotak,susun,gambar} from '../app/panah.js';
+const strip=s=>s.replace(/<[^>]+>/g,''),J=(q,code)=>judge(q,run(code,asks(q))),U=n=>UNITS.find(u=>u.n==n);
+const bad=(n,k,i,code,re)=>test(`salah umum, unit ${n} ${k} ${i}: ${re}`,()=>assert.match(strip((J(U(n)[k][i],code)||['LOLOS']).join(' / ')),re));
+bad(19,'susun',0,'def genap(t):\n    hasil = ()\n    for n in t:\n        if n % 2 == 0:\n            hasil = hasil + (n)\n    return hasil\nprint(genap((1, 2, 3, 4)))',/bukan tuple.*\(5,\)/);
+bad(19,'susun',1,'titik = (3, 4)\ntitik[1] = 7\nprint(titik)',/Isi tuple di baris 2 gak bisa diganti/);
+bad(19,'ubah',0,U(19).ubah[0].code,/Yang keluar \('Ayu'/);
+bad(19,'ubah',1,'x = (9, 2, 3)\nprint(x)',/belum pakai slicing/);
+bad(19,'ubah',1,'x = (1, 2, 3)\nx = 9 + x[1:]\nprint(x)',/Tuple kecampur/);
+bad(19,'benerin',1,U(19).benerin[1].code.replace('(i, i * i)','((i, i * i))'),/baris 1 belum pas|ngasih balik/);
+bad(19,'bikin',0,'def balik(t):\n    hasil = ()\n    for x in t:\n        hasil = hasil + (x,)\n    return hasil',/ngasih balik \(1, 2, 3\)/);
+bad(19,'bikin',1,'def ganti(t, i, baru):\n    t[i] = baru\n    return t',/TypeError.*Bikin yang baru/);
+bad(19,'bikin',1,'def ganti(t, i, baru):\n    return t[:i] + (baru,) + t[i:]',/ngasih balik \(1, 9, 2, 3\)/);
+bad(19,'bikin',2,'def cari(data, nama):\n    for orang in data:\n        if orang[0] == nama:\n            return orang[1]\n        return -1',/"Raka"\) ngasih balik -1/);
+bad(20,'ubah',0,U(20).ubah[0].code.replace('return (judul, harga)','return (harga, judul)'),/ngasih balik 5.*'A'/);
+bad(20,'ubah',1,U(20).ubah[1].code,/masih ngambil isi pakai \[ \]/);
+bad(20,'benerin',0,U(20).benerin[0].code,/ngasih balik 'Raka'/);
+bad(20,'benerin',0,U(20).benerin[0].sol.replace('return orang(ambil_nama(p), ambil_umur(p) + 1)','return (ambil_umur(p) + 1, ambil_nama(p))'),/rusak kalau cara nyimpennya diganti/);
+bad(20,'benerin',1,U(20).benerin[1].code,/Dua tuple gak bisa dihitung/);
+bad(20,'bikin',0,U(20).bikin[0].sol.replace('return pecahan(','return ('),/rusak kalau cara nyimpennya diganti/);
+bad(20,'bikin',0,U(20).bikin[0].sol.replace('atas(p) * atas(q)','p[0] * q[0]'),/masih ngambil isi/);
+bad(20,'bikin',1,U(20).bikin[1].sol.replace('    if ambil_stok(b) < n:\n        return b\n',''),/ngasih balik -1/);
+bad(20,'bikin',2,U(20).bikin[2].sol.replace('(ambil_nama(b),)','ambil_nama(b)'),/TypeError.*butuh koma/);
+test('unit 20: susunan isi kotak bebas',()=>assert.equal(J(U(20).bikin[0],U(20).bikin[0].sol.replace('return (a, b)','return (b, a)').replace('p[0]','p[9]').replace('p[1]','p[0]').replace('p[9]','p[1]')),null));
+test('tuple di kertas: spasi habis koma gak dinilai',()=>{assert.equal(judgePaper('(1,2)\n((5,6),)',['(1, 2)','((5, 6),)']),null);assert(judgePaper('(5)',['(5,)']));assert(judgePaper('1,2',['1, 2']))});
+test('is: tiap tuple yang ditulis itu kotak baru, kayak di ujian',()=>{const o=q=>clean(run(q).out);
+ assert.equal(o('a = (1, 2)\nb = (1, 2)\nprint(a is b, a == b)'),'False True');assert.equal(o('a = (1, (2, 3))\nb = a\nprint(a is b, a[1] is b[1], ("x", 1) is ("x", 1))'),'True True False');
+ assert.equal(o('def f(a, b=(1, 2)):\n    c, d = b\n    return d, c\nfor x, y in ((1, 2), (3, 4)):\n    print(f(x), y)\nprint("%d-%d" % (1, 2), 3 in (3, 4), (1, 2) + (3,))'),'(2, 1) 2\n(2, 1) 4\n1-2 True (1, 2, 3)');
+ assert.equal(run('def f():\n    return (1, 2)\nx = f()').error,null)});
+test('kotak dan panah: satu kotak buat satu tuple, dan gak ada yang tumpang tindih',()=>{const r=run('x = (1, 2)\ny = (3, 4)\nz = (x, y, x)\nw = x'),s=r.steps.at(-1);
+ assert.deepEqual(s.heap,[['1','2'],['3','4'],[0,1,0]]);assert.deepEqual(s.frames[0].vars.map(v=>v[2]),[0,1,2,0]);
+ const g=kotak(s);assert.equal((g.match(/<rect/g)||[]).length,7);assert.equal((g.match(/pn-o/g)||[]).length,4);assert(!/NaN|undefined/.test(g));assert.equal(kotak(run('x = 1').steps[0]),'');
+ for(const q of ['x = (1, 2)\ny = (3, 4)\nz = (x, y, x)\nw = x','a = ((1, (2, 3)), ((4,), 5), (6, 7, 8))\nb = a[0]\nc = b[1]\nd = (c, c, a)','t = ()\nfor i in range(9):\n    t = t + ((i, i * i),)']){const s=run(q).steps.at(-1),V=s.frames[0].vars.filter(v=>v[2]!==undefined).map(v=>[v[0],v[2],'']),{B}=susun(V,s.heap);assert(!/NaN|undefined/.test(gambar(V,s.heap)));
+  for(const a of B)for(const b of B)if(a!==b)assert(a.x+a.w<=b.x-b.pre||b.x+b.w<=a.x-a.pre||a.y+a.h<=b.y||b.y+b.h<=a.y,q+': '+[a.i,b.i])}
+ const big=run('t = ()\nfor i in range(200):\n    t = t + ((i,),)');assert(big.steps.at(-1).heap.length<=24);assert(JSON.stringify(big).length<3e6);
+ const f=run('def f(p):\n    return p[0]\nx = (1, 2)\nprint(f(x))'),c=f.steps.find(s=>s.k=='call');assert.deepEqual(c.heap,[['1','2']]);assert.match(kotak(c),/pn-f[^>]*>f</)});

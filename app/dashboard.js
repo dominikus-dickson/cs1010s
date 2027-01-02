@@ -23,6 +23,7 @@ const people=()=>head('Semua orang',`${L.length} orang`)+`<div class="d-list">${
 const cell=(u,i,s)=>{const d=u.done[s],c=u.code.some(x=>x.s==s),say=`${STEPS[s]}: ${d?'beres':'belum beres'}`,k=`d-c ${d?'ok':''}`;
  return `<td>${c?`<button class="${k}" data-d="step" data-k="${i}-${s}" aria-label="Unit ${u.n}, ${say}. Liat kodenya">${ic('<path d="M8.500 7L3.500 12l5 5M15.500 7l5 5-5 5"/>',18,2.4)}</button>`:`<span class="${k}" role="img" aria-label="${say}">${d?ic(I.ok,18,2.8):''}</span>`}</td>`};
 const one=p=>head(esc(p.name),`${p.steps} dari ${p.total} langkah, ${p.full} unit tamat. Sekarang di ${where(p)}. Terakhir aktif ${ago(p.t).toLowerCase()}`.replace('Sekarang di Belum mulai. ','')+(p.hard?`. Paling sering salah di Unit ${p.hard.unit}`:''),back('Semua orang'))
+ +(p.exams.length?`<ul class="d-e" aria-label="Nilai simulasi">${p.exams.map(x=>`<li><small>${x.name}</small><b>${String(x.skor).replace('.',',')} dari ${x.dari}</b><small>${x.kali}x dicoba</small></li>`).join('')}</ul>`:'')
  +`<table class="d-m"><thead><tr><th scope="col">Unit</th>${STEPS.map(x=>`<th scope="col">${x}</th>`).join('')}</tr></thead><tbody>${p.units.map((u,i)=>`<tr><th scope="row"><b>${u.n}</b><span>${u.title}</span>${u.miss?`<small>${u.miss}x salah</small>`:''}</th>${STEPS.map((_,s)=>cell(u,i,s)).join('')}</tr>`).join('')}</tbody></table>`;
 function step(p){const u=p.units[V.u],C=u.code.filter(x=>x.s==V.s),d=u.done[V.s];
  return head(`Unit ${u.n}, ${STEPS[V.s]}`,`${u.title}. <b class="${d?'d-ok':''}">${d?'Udah beres':'Belum beres'}</b>`,back(esc(p.name)))

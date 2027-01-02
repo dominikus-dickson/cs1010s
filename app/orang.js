@@ -1,6 +1,8 @@
 /* Ngerapiin progres orang lain buat dashboard. Isinya ditulis dari perangkat mereka, jadi gak ada yang dipercaya mentah mentah. */
 import {UNITS} from './units.js';
 import {misses,hardest} from './salah.js';
+import {PAPERS} from './ujian-soal.js';
+import {total} from './nilai.js';
 export const CODED={4:'ubah',5:'benerin',6:'bikin'};          /* langkah yang kodenya disimpan */
 const obj=x=>x&&typeof x=='object'?x:{};
 export function person(name,D){D=obj(D);const all=obj(D.units),miss=misses(all);let now=null;
@@ -11,7 +13,9 @@ export function person(name,D){D=obj(D);const all=obj(D.units),miss=misses(all);
   /* lagi di unit mana = unit yang paling baru diubah. kalau seri, yang terakhir dibuka */
   if((x.at||r.done.some(Boolean)||r.code.length)&&(!now||r.t>now.t||r.t==now.t&&obj(D.ui).unit===u.n))now=r;
   return r});
- return{name,units,now,hard:hardest(miss),t:+D.t||0,steps:units.reduce((s,u)=>s+u.done.filter(Boolean).length,0),total:UNITS.length*8,full:units.filter(u=>u.done.every(Boolean)).length}}
+ /* nilai simulasi: cuma angkanya, yang paling bagus dari semua percobaan */
+ const exams=PAPERS.flatMap(p=>{const x=obj(obj(all[p.id]).ujian),h=obj(x.hasil),max=total(p),S=[h.skor,...(Array.isArray(x.lalu)?x.lalu:[]).map(l=>Array.isArray(l)?l[1]:null)].filter(n=>typeof n=='number'&&n>=0&&n<=max);return S.length?[{name:p.name,skor:Math.max(...S),dari:max,kali:S.length}]:[]});
+ return{name,units,now,exams,hard:hardest(miss),t:+D.t||0,steps:units.reduce((s,u)=>s+u.done.filter(Boolean).length,0),total:UNITS.length*8,full:units.filter(u=>u.done.every(Boolean)).length}}
 const BLN=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
 export function ago(t,now=Date.now()){if(!t)return'Belum pernah';const m=Math.floor((now-t)/6e4);if(m<1)return'Barusan';if(m<60)return m+' menit lalu';
  const a=new Date(t),b=new Date(now),day=Math.round((new Date(b.getFullYear(),b.getMonth(),b.getDate())-new Date(a.getFullYear(),a.getMonth(),a.getDate()))/864e5);

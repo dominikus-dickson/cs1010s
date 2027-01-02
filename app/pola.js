@@ -14,7 +14,10 @@ export const POLA=[
  {n:17,name:'Baris dan kolom',when:'Kosongin, isi satu baris, baru print',code:'for i in range(2):\n    baris = ""\n    for j in range(4):\n        baris = baris + "*"\n    print(baris)',o:'****\n****'},
  {n:17,name:'Segitiga',when:'Batas loop dalam ikut i',code:'for i in range(3):\n    baris = ""\n    for j in range(i + 1):\n        baris = baris + "*"\n    print(baris)',o:'*\n**\n***'},
  {n:18,name:'Cek semuanya',when:'Satu yang gagal langsung False. True baru di akhir',code:'def prima(n):\n    for i in range(2, n):\n        if n % i == 0:\n            return False\n    return True\nprint(prima(7))',o:'True'},
- {n:18,name:'Pakai helper',when:'Satu fungsi satu kerjaan, hasilnya dikirim balik',code:'def kuadrat(n):\n    return n * n\ntotal = 0\nfor i in range(1, 4):\n    total = total + kuadrat(i)\nprint(total)',o:'14'}];
+ {n:18,name:'Pakai helper',when:'Satu fungsi satu kerjaan, hasilnya dikirim balik',code:'def kuadrat(n):\n    return n * n\ntotal = 0\nfor i in range(1, 4):\n    total = total + kuadrat(i)\nprint(total)',o:'14'},
+ {n:19,name:'Ngumpulin ke tuple',when:'Saring atau ubah isi tuple. Jangan lupa koma',code:'hasil = ()\nfor n in (3, 8, 5):\n    if n > 4:\n        hasil = hasil + (n,)\nprint(hasil)',o:'(8, 5)'},
+ {n:19,name:'Ganti satu isi',when:'Tuple gak bisa diubah, jadi bikin yang baru',code:'t = (1, 2, 3)\ni = 1\nt = t[:i] + (9,) + t[i + 1:]\nprint(t)',o:'(1, 9, 3)'},
+ {n:20,name:'ADT',when:'Constructor bikin, selector ngambil. Yang lain dilarang pakai [ ]',code:'def titik(x, y):\n    return (x, y)\ndef ambil_x(p):\n    return p[0]\ndef geser(p, n):\n    return ambil_x(p) + n\nprint(geser(titik(3, 4), 10))',o:'13'}];
 export const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
 /* lembar cetak: satu halaman A4, hitam putih */
 export const sheet=L=>`<h1>CS1010S: pola kode</h1><div>${L.map(p=>`<section><h2>${p.name}</h2><p>${esc(p.when)}</p><pre>${esc(p.code)}</pre></section>`).join('')}</div>`;

@@ -7,7 +7,7 @@ function boot(){up=false;const me=w=new Worker('worker.js');
  ready.catch(()=>{})}
 export const isReady=()=>up;
 boot();
-const stuck={steps:[],out:'',error:{type:'Kelamaan',msg:'baris',line:0,text:''},full:false,defs:[],calls:{},vars:{},facts:null,echo:[],tries:[]};
+const stuck={steps:[],out:'',error:{type:'Kelamaan',msg:'baris',line:0,text:''},full:false,defs:[],calls:{},vars:{},facts:null,echo:[],tries:[],tukar:{}};
 async function one(code,asks){
  try{await ready}catch(e){boot();await ready}
  const id=++seq;return new Promise((ok,no)=>{const t=setTimeout(()=>{wait.delete(id);w.terminate();boot();ok(structuredClone(stuck))},LIMIT);

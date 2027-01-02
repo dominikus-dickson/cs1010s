@@ -14,7 +14,7 @@ export async function walk(i,mode='bener'){const u=UNITS[i],log=[],pos=new Set()
  for(const [k,v] of u.ver.entries()){if(k){await click('next','ganti');tight();await until(()=>/udah diganti/.test(text()),'layar ganti');await click('next','liat');
   /* mundur nyebrang pergantian kode, lalu balik lagi */
   await click('back','mundur 1');await until(()=>/udah diganti/.test(text()),'mundur ke layar ganti');tight();dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowUp',bubbles:true}));await until(()=>text().includes(u.ver[0].notes.length+' dari '+u.ver[0].notes.length),'mundur ke versi 1');tight();await click('next','maju 1');await click('next','maju 2')}for(let n=1;n<v.notes.length;n++){tight();await click('next','liat '+n)}tight()}
- await click('go','liat');for(let n=0;n<9&&!$('[data-a=opt]');n++){tight();await click('next','paham')}await pick(u.quiz);await click('go','paham');
+ await click('go','liat');for(let n=0;n<14&&!$("[data-a=opt]");n++){tight();await click('next','paham')}await pick(u.quiz);await click('go','paham');
  for(const k of ['susun','ubah','benerin','bikin','kertas']){const L=u[k],want=['Susun','Ubah','Benerin','Bikin','Kertas'][['susun','ubah','benerin','bikin','kertas'].indexOf(k)];await until(()=>!$('.turn')&&cur()==want,k);const was=!!$('.dock .ready');
   const put=async(q,right)=>{if(k=='susun'){$$('.build .ln[data-a]').forEach(()=>$('.build .ln[data-a]').click());for(const x of right?q.lines:q.lines.slice(1)){$$('.piece').find(p=>p.innerText==x).click();await nap(10)}}
    else if(k=='kertas'){const w=paper(await run(q.code));type(right?w.join('\n'):'salah')}else type(right?q.sol:q.code||'x')};
@@ -37,7 +37,7 @@ export async function keys(i){const u=UNITS[i],box=()=>$('.ed')||$('.ans'),say=(
  for(let n=0;n<40&&!$('.dock .ready');n++){await tap('ArrowDown');await nap(60)}
  let n=0;for(;n<40&&!/1 dari/.test($('.at')?.innerText||'')||$('.diff')||$('.ver [aria-pressed=true]').dataset.i=='1';n++){need(n<40,'gak bisa mundur ke awal');await tap('ArrowUp');await nap(60)}
  for(n=0;n<40&&!$('.dock .ready');n++){await tap('ArrowDown');await nap(60)}
- await tap('ArrowRight');await step('Paham');for(n=0;n<9&&!$('[data-a=opt]');n++)await tap('ArrowDown');await quiz(u.quiz);await tap('Enter');
+ await tap('ArrowRight');await step('Paham');for(n=0;n<14&&!$('[data-a=opt]');n++)await tap('ArrowDown');await quiz(u.quiz);await tap('Enter');
  await step('Susun');const q=u.susun[0];await tap('ArrowDown');await tap('Enter');await tap('Enter');need($$('.build .ln').length==2,'potongan gak masuk');
  await tap('z',{ctrlKey:true});await tap('z',{ctrlKey:true});need(!$('.build .ln'),'ctrl z gak ngosongin');await tap('y',{ctrlKey:true});need($$('.build .ln').length==1,'ctrl y');await tap('z',{ctrlKey:true});
  for(const x of q.lines){await goTo(b=>b.innerText==x);await tap('Enter')}await goTo(b=>b.dataset.a=='check');await tap('Enter');await until(()=>$('.verdict'),'cek susun');need($('.verdict').innerText=='Correct!','susun');

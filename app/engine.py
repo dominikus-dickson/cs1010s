@@ -13,6 +13,8 @@ FN = 'latihan.py'
 MAX_STEPS = 1000       # langkah yang disimpan buat ditonton
 MAX_LINES = 60_000     # baris yang boleh jalan sebelum dianggap gak selesai
 MAX_OUT = 20_000
+KOTAK = 24             # tuple yang digambar paling banyak sekaligus
+ISI = 12               # isi satu tuple yang digambar
 DEEP = 12              # panggilan yang ditampilin sekaligus. sisanya diringkas jadi satu angka
 
 
@@ -116,6 +118,24 @@ def stored(n):
     return out
 
 
+def boxes(heap, seen, v):
+    """Nomor kotaknya di heap kalau v itu tuple. Tuple yang sama selalu dapet nomor yang sama."""
+    if type(v) is not tuple or not v:
+        return None
+    if id(v) in seen:
+        return seen[id(v)]
+    if len(heap) >= KOTAK:
+        return None
+    i = seen[id(v)] = len(heap)
+    heap.append([])
+    row = []
+    for x in v[:ISI]:
+        r = boxes(heap, seen, x)
+        row.append(show(x) if r is None else r)
+    heap[i] = row + ['...'] * (len(v) > ISI)
+    return i
+
+
 class Tracer:
     def __init__(self, src, out):
         self.src, self.out = src, out
@@ -128,7 +148,7 @@ class Tracer:
 
     # ---- isi layar pada satu saat
     def snap(self):
-        fr, st = [], self.stack
+        fr, st, heap, seen = [], self.stack, [], {}
         if len(st) > DEEP:      # rekursi dalam: kode utama, 3 panggilan pertama, sama yang paling baru
             st = st[:4] + st[4 - DEEP:]
         for f in st:
@@ -138,9 +158,10 @@ class Tracer:
                     continue
                 if f['id'] == 0 and callable(v):
                     continue
-                vs.append([k, show(v)])
+                r = boxes(heap, seen, v)
+                vs.append([k, show(v)] if r is None else [k, show(v), r])
             fr.append({'id': f['id'], 'fn': f['name'], 'line': f['line'], 'vars': vs})
-        return fr
+        return {'frames': fr, 'heap': heap} if heap else {'frames': fr}
 
     def skip(self):
         return {'skip': len(self.stack) - DEEP} if len(self.stack) > DEEP else {}
@@ -150,7 +171,7 @@ class Tracer:
             self.full = True
             return
         self.busy = True
-        self.steps.append({'k': k, 'l': line, 'frames': self.snap(), 'out': len(self.out.s), **self.skip(), **kw})
+        self.steps.append({'k': k, 'l': line, **self.snap(), 'out': len(self.out.s), **self.skip(), **kw})
         self.busy = False
         self.mark = len(self.out.s)
 
@@ -259,7 +280,7 @@ class Tracer:
             f['exc'] = True
             if self.crash is None or self.crash[0] is not arg[1]:
                 self.busy = True
-                self.crash = (arg[1], {'k': 'error', 'l': f['line'], 'frames': self.snap(), 'out': len(self.out.s), **self.skip()})
+                self.crash = (arg[1], {'k': 'error', 'l': f['line'], **self.snap(), 'out': len(self.out.s), **self.skip()})
                 self.busy = False
         elif event == 'return':
             if not f['exc']:
@@ -305,10 +326,27 @@ def typed(answers):
     return ask_user
 
 
-def space(answers):
-    """Tempat kosong buat jalanin satu program."""
+class TupleBaru(ast.NodeTransformer):
+    """Python ngehemat: dua tuple yang ditulis sama persis dijadiin satu kotak, jadi `is` jawabnya True.
+    Di CS1010S hematnya dianggap gak ada. Di sini tiap tuple yang ditulis selalu bikin kotak baru."""
+
+    def visit_Tuple(self, n):
+        self.generic_visit(n)
+        if not isinstance(n.ctx, ast.Load) or not n.elts:
+            return n
+        new = ast.Call(ast.Name('.tuple', ast.Load()), [ast.List(n.elts, ast.Load())], [])
+        for x in (new, new.func, new.args[0]):
+            ast.copy_location(x, n)
+        return new
+
+
+def space(answers, pre=''):
+    """Tempat kosong buat jalanin satu program. pre = fungsi yang udah disediain soal."""
     b = __builtins__.__dict__ if hasattr(__builtins__, '__dict__') else __builtins__
-    return {'__name__': '__main__', '__builtins__': {**b, 'input': typed(answers)}}
+    ns = {'__name__': '__main__', '__builtins__': {**b, 'input': typed(answers), '.tuple': tuple}}
+    if pre:
+        exec(compile(pre, '<soal>', 'exec'), ns)
+    return ns
 
 
 def facts(tree):
@@ -329,6 +367,8 @@ def facts(tree):
         # fungsi apa aja yang dipanggil di dalam tiap fungsi
         'isi': {x.name: sorted({y.func.id for y in ast.walk(x) if isinstance(y, ast.Call) and isinstance(y.func, ast.Name)})
                 for x in W if isinstance(x, ast.FunctionDef)},
+        # fungsi yang ngambil isi pakai [ ]
+        'intip': [x.name for x in W if isinstance(x, ast.FunctionDef) and any(isinstance(y, ast.Subscript) for y in ast.walk(x))],
         'returns': sum(isinstance(x, ast.Return) and x.value is not None for x in W),
         'sets': [[stored(x), sorted({y.id for y in ast.walk(x.value) if isinstance(y, ast.Name)}
                                     | (set(stored(x)) if isinstance(x, ast.AugAssign) else set()))]
@@ -341,21 +381,21 @@ def run(code, asks='{}'):
     code = code.replace('\r\n', '\n')
     linecache.cache[FN] = (len(code), None, [x + '\n' for x in code.split('\n')], FN)
     out = Out()
-    res = {'steps': [], 'out': '', 'error': None, 'full': False, 'defs': [], 'calls': {}, 'vars': {}, 'facts': None, 'echo': [], 'tries': []}
+    res = {'steps': [], 'out': '', 'error': None, 'full': False, 'defs': [], 'calls': {}, 'vars': {}, 'facts': None, 'echo': [], 'tries': [], 'tukar': {}}
     try:
         src = Source(code)
         prog = ast.parse(code, FN)
         for x in ast.walk(prog):      # `except:` kosong gak boleh nelan sinyal berhenti dari Tracer
             if isinstance(x, ast.ExceptHandler) and x.type is None:
                 x.type = ast.copy_location(ast.Name('Exception', ast.Load()), x)
-        prog = compile(prog, FN, 'exec')
+        prog = compile(TupleBaru().visit(prog), FN, 'exec')
     except (SyntaxError, ValueError) as e:
         res['error'] = problem(e)
         return json.dumps(res)
     res['facts'] = facts(src.tree)
     res['defs'] = [[n.name, n.lineno] for n in ast.walk(src.tree) if isinstance(n, ast.FunctionDef)]
     tr = Tracer(src, out)
-    ns = space(asks.get('inp', []))
+    ns = space(asks.get('inp', []), asks.get('pre', ''))
     old, limit = sys.stdout, sys.getrecursionlimit()
     sys.stdout = out
     sys.setrecursionlimit(400)
@@ -376,6 +416,10 @@ def run(code, asks='{}'):
         if not res['error']:
             for expr in asks.get('calls', []):
                 res['calls'][expr] = ask(lambda: eval(expr, ns))
+            if asks.get('tukar'):      # cara nyimpen datanya diganti. kode yang rapi tetap jalan
+                exec(compile(asks['tukar'], '<soal>', 'exec'), ns)
+                for expr in asks.get('calls', []):
+                    res['tukar'][expr] = ask(lambda: eval(expr, ns))
             for answers in asks.get('tries', []):      # program yang sama, ketikannya beda
                 res['tries'].append(ask(lambda: exec(prog, space(answers))))
     finally:

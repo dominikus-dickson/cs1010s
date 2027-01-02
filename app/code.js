@@ -36,7 +36,7 @@ export function editor(value,on){const e=document.createElement('textarea');
  e.addEventListener('input',()=>{/* keyboard HP suka ngubah kutip lurus jadi melengkung, dan Python gak kenal itu */
   if(/[\t\r\u2018\u2019\u201c\u201d]/.test(e.value)){const p=e.selectionStart;e.value=e.value.replace(/\t/g,'    ').replace(/\r/g,'').replace(/[\u2018\u2019]/g,"'").replace(/[\u201c\u201d]/g,'"');e.selectionEnd=p}fit();on(e.value);caret()});
  const c=document.createElement('div');c.className='caret';c.setAttribute('aria-hidden','true');c.innerHTML=`<span></span><s>${'0'.repeat(10)}</s><i></i>`;E={e,c};
- ['focus','blur'].forEach(t=>e.addEventListener(t,()=>setTimeout(caret)));
+ const me=E;['focus','blur'].forEach(t=>e.addEventListener(t,()=>{if(t=='focus')E=me}));['focus','blur'].forEach(t=>e.addEventListener(t,()=>setTimeout(caret)));
  let touch=false;e.addEventListener('pointerdown',k=>{touch=k.pointerType=='touch'});
  e.addEventListener('click',k=>{if(!touch||k.detail>1||e.selectionStart!=e.selectionEnd)return;const p=tap(k),v=e.value,set=()=>{if(e.value===v&&e.selectionStart==e.selectionEnd)e.setSelectionRange(p,p);caret()};set();setTimeout(set,40)});
  let out=false;

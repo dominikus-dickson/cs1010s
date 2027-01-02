@@ -5,7 +5,8 @@ export const clean=s=>s.split('\n').map(x=>x.trimEnd()).join('\n').trim();
 /* q.rec / q.loop = nama fungsi yang wajib rekursi / wajib pengulangan */
 /* q.pakai = [fungsi utama, helper yang wajib dipanggil di dalamnya] */
 /* q.inp = yang diketik pas ditanya. q.tes = [[ketikan], output] buat ngetes kode yang sama pakai ketikan lain. q.says = output satu panggilan fungsi */
-export const asks=q=>({calls:[...Object.keys(q.calls||{}),...Object.keys(q.says||{})],vars:Object.keys(q.vars||{}),inp:q.inp||[],tries:(q.tes||[]).map(t=>t[0])});
+/* q.pre = fungsi yang disediain soal. q.adt = fungsi yang gak boleh ngintip isi pakai [ ]. q.tukar = cara nyimpen lain: hasilnya harus tetap sama */
+export const asks=q=>({...(q.pre?{pre:q.pre}:{}),...(q.tukar?{tukar:q.tukar}:{}),calls:[...Object.keys(q.calls||{}),...Object.keys(q.says||{})],vars:Object.keys(q.vars||{}),inp:q.inp||[],tries:(q.tes||[]).map(t=>t[0])});
 /* output tanpa pertanyaan input() dan ketikannya, jadi teks pertanyaannya boleh bebas */
 const printed=r=>clean([...(r.echo||[])].reverse().reduce((s,[a,b])=>s.slice(0,a)+s.slice(b),r.out));
 /* arti error buat yang baru mulai: [inti, yang dicek] */
@@ -25,12 +26,19 @@ export function explain(e){const at=e.line?`baris ${e.line}`:'kode ini',name=(e.
    return[`Tulisan di ${at} belum kebaca Python`,'Cek kutip, kurung, dan titik dua di baris itu, atau baris tepat di atasnya'];
   case'TypeError':
    if(/NoneType/.test(e.msg))return[`Ada ${c('None')} yang ikut dihitung di ${at}`,`Fungsi mana yang gak punya ${c('return')}?`];
+   if(/can only concatenate tuple/.test(e.msg))return[`Yang disambung ke tuple di ${at} bukan tuple`,`Satu isi pun harus dibungkus dulu, dan butuh koma: ${c('(5,)')}`];
+   if(/'tuple' and 'tuple'/.test(e.msg))return[`Dua tuple gak bisa dihitung di ${at}`,'Yang bisa dihitung itu isinya. Ambil dulu angkanya'];
+   if(/tuple.*(int|str|float).*concatenate|(int|str|float).*tuple/.test(e.msg))return[`Tuple kecampur sama nilai biasa di ${at}`,'Ambil dulu isinya, atau bungkus nilainya jadi tuple'];
+   if(/does not support item assignment/.test(e.msg))return[`Isi ${/str/.test(e.msg)?'teks':'tuple'} di ${at} gak bisa diganti`,`Bikin yang baru, terus simpan lagi ke namanya: ${c('x = ...')}`];
+   if(/is not subscriptable/.test(e.msg))return[`Yang dikasih ${c('[ ]')} di ${at} gak punya isi`,`Cuma teks dan tuple yang bisa diambil isinya. ${c('(5)')} tanpa koma itu angka biasa`];
+   if(/is not iterable/.test(e.msg))return[`Yang diulang di ${at} bukan kumpulan`,`${c('for')} dan ${c('in')} butuh teks, tuple, atau range. ${c('(5)')} tanpa koma itu angka biasa`];
+   if(/tuple' object is not callable/.test(e.msg))return[`Ada tuple yang dipanggil kayak fungsi di ${at}`,'Kurang koma di antara dua tuple, atau nama fungsinya ketimpa variabel'];
    if(/positional argument/.test(e.msg))return[`Jumlah nilai yang dikirim ke fungsi gak pas di ${at}`,'Cocokin sama jumlah parameternya'];
    if(/['"]function['"]/.test(e.msg))return[`Ada fungsi yang belum dipanggil di ${at}`,'Manggil fungsi selalu pakai kurung, isinya nilai yang mau dikirim'];
    if(/str/.test(e.msg))return[`Teks dan angka kecampur di ${at}`,'Angka di dalam kutip itu teks'];
    return[`Jenis nilainya gak cocok di ${at}`,'Cek isi tiap variabel di baris itu'];
   case'ZeroDivisionError':return[`Ada pembagian dengan nol di ${at}`,'Cek isi pembaginya'];
-  case'IndexError':return[`Nomor hurufnya kelewatan di ${at}`,'Nomor mulai dari 0, jadi nomor terakhir itu panjangnya dikurangi 1'];
+  case'IndexError':return[`Nomor ${/tuple/.test(e.msg)?'isinya':'hurufnya'} kelewatan di ${at}`,'Nomor mulai dari 0, jadi nomor terakhir itu panjangnya dikurangi 1'];
   case'ValueError':if(/invalid literal/.test(e.msg))return[`Teks di ${at} gak bisa dijadiin angka`,`${c('int()')} cuma nerima teks yang isinya angka bulat`];return[`Nilainya gak bisa dipakai di ${at}`,esc(e.msg)];
   case'EOFError':return[`Programnya nanya di ${at}, tapi jawabannya udah habis`,`Hitung lagi ada berapa ${c('input()')} yang jalan`];
   case'RecursionError':return['Fungsinya manggil diri sendiri terus','Belum ada yang bikin dia berhenti'];
@@ -65,6 +73,8 @@ export function judge(q,r){
  for(const f of q.loop||[]){if(r.facts.rec.includes(f))return[`Hasilnya cocok, tapi ${c(f)} masih manggil dirinya sendiri`,'Yang diminta pengulangan, jadi tanpa rekursi'];
   if(!r.facts.loop.includes(f))return[`Hasilnya cocok, tapi ${c(f)} belum pakai pengulangan`,`Ulangi pakai ${c('for')}`]}
  if(q.pakai&&!(r.facts.isi[q.pakai[0]]||[]).includes(q.pakai[1]))return[`Hasilnya cocok, tapi ${c(q.pakai[0])} belum manggil ${c(q.pakai[1])}`,'Helper-nya udah ada, tinggal dipakai'];
+ for(const f of q.adt||[])if(r.facts.intip.includes(f))return[`Hasilnya cocok, tapi ${c(f)} masih ngambil isi pakai ${c('[ ]')}`,'Dia gak boleh tau isinya disusun gimana. Pakai selector-nya'];
+ if(q.tukar)for(const [k,want] of Object.entries(q.calls||{})){const a=r.tukar[k];if(a&&(a.error||a.got!==want))return['Sekarang cocok, tapi rusak kalau cara nyimpennya diganti',`${c(k)} jadi ${a.error?'error':esc(a.got)}. Ada bagian yang gak lewat constructor atau selector`]}
  const miss=(q.must||[]).find(x=>!r.facts.syntax.includes(x)&&!r.facts.calls.includes(x));
  if(miss)return[`Hasilnya cocok, tapi belum pakai ${miss=='slice'?'slicing':c(miss)}`,miss=='slice'?`Bentuknya ${c('kata[a:b]')}`:'Unit ini latihan pakai itu'];
  if(q.self&&!r.facts.sets.some(([l,from])=>l.includes(q.self)&&from.includes(q.self)))return[`Output-nya cocok, tapi ${c(q.self)} belum dihitung dari isi lamanya`,`Sisi kanannya harus pakai ${c(q.self)} juga`];
@@ -72,7 +82,10 @@ export function judge(q,r){
  return null}
 /* kertas: output yang ditulis tangan */
 export const paper=r=>[...clean(r.out).split('\n').filter(Boolean),...(r.error?['Error']:[])];
-export function judgePaper(text,want){const got=text.split('\n').map(x=>x.trim()).filter(Boolean),low=x=>x.toLowerCase();
+/* spasi habis koma di tuple gak dinilai, soalnya di kertas juga gak keliatan */
+export const rapi=x=>x[0]=='('?x.replace(/\s*,\s*/g,', ').replace(/, \)/g,',)').replace(/\(\s+/g,'(').replace(/\s+\)/g,')'):x;
+export const ditulis=t=>t.split('\n').map(x=>rapi(x.trim())).filter(Boolean);
+export function judgePaper(text,want){const got=ditulis(text),low=x=>x.toLowerCase();
  const k=want.findIndex((x,i)=>got[i]===undefined||(x=='Error'?!low(got[i]).startsWith('error'):got[i]!==x));
  if(k<0)return got.length>want.length?['Ada baris yang kelebihan',`Yang bener cuma sampai baris ${want.length}`]:null;
  if(got[k]===undefined)return['Masih ada yang kurang',`${k} baris pertama udah pas`];
