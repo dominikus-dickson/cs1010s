@@ -1,6 +1,6 @@
 /* Isi pelajaran. Semua soal dibuat baru. Semua kode, kunci, dan jawaban salah dijalanin di cek-otomatis/units.test.mjs.
    Teks: [inti, alasan]. Poin: [inti, alasan, contoh]. contoh: c kode (atau v = pakai ver ke-v), l baris yang disorot, n catatan per baris,
-   o output, e jenis error, b gambar kotak dan panah di akhir ({v: [[nama, nomor kotak]], h: isi tiap kotak}), inp yang diketik, t tabel, loop = gak pernah berhenti. Opsi: [teks, [pancingan 1, pancingan 2], kenapa]. hints: pertanyaan, baris yang dilihat, contoh mirip. */
+   o output, e jenis error, b gambar kotak dan panah di akhir ({v: [[nama, nomor kotak]], h: isi tiap kotak, o: nomor kotak yang list}), inp yang diketik, t tabel, loop = gak pernah berhenti. Opsi: [teks, [pancingan 1, pancingan 2], kenapa]. hints: pertanyaan, baris yang dilihat, contoh mirip. */
 export const STEPS=['Tebak','Liat','Paham','Susun','Ubah','Benerin','Bikin','Kertas'];
 export const ABOUT=['Tebak hasilnya sebelum dijalanin','Jalanin kodenya baris demi baris','Kenapa hasilnya bisa begitu','Urutin potongan kodenya','Ganti kode yang udah jalan','Cari dan benerin bug-nya','Tulis sendiri dari nol','Tebak output-nya tanpa Run','Rangkuman unit ini'];
 /* kamu ngapain di tiap langkah. dipakai di kartu langkah di sidebar HP */
@@ -1297,5 +1297,213 @@ export const UNITS=[
    hints:['Ini pola ngumpulin ke tuple dari Unit 19. Wadahnya mulai dari apa?','Tiap putaran kamu megang satu barang. Cek stoknya lewat selector','Yang dikumpulin itu namanya, bukan barangnya. Bungkus dulu: <code>(..., )</code>']}],
  kertas:[
   {code:'def titik(x, y):\n    return (y, x)\n\ndef ambil_x(p):\n    return p[1]\n\ndef ambil_y(p):\n    return p[0]\n\na = titik(2, 5)\nprint(ambil_x(a))\nprint(a)\nb = titik(ambil_y(a), ambil_x(a) + 1)\nprint(ambil_x(b), ambil_y(b))\nprint(a == b)',hints:['Constructor-nya nyimpen kebalik: y dulu, baru x','<code>print(a)</code> nampilin isi kotaknya apa adanya, bukan lewat selector','Buat <code>b</code>, hitung dulu dua nilai yang dikirim ke <code>titik</code>, baru dibalik susunannya']},
-  {code:'def tambah(k, nama, n):\n    return k + ((nama, n),)\n\ndef total(k):\n    t = 0\n    for b in k:\n        t = t + b[1]\n    return t\n\nk = ()\ntambah(k, "teh", 2)\nprint(len(k))\nk = tambah(k, "kopi", 3)\nk = tambah(k, "roti", 4)\nprint(total(k))\nprint(k[0])\nprint(k[1][0][0])',hints:['<code>tambah</code> ngasih balik tuple baru. Di baris 11, hasilnya disimpan gak?','Waktu tuple di-print, teks di dalamnya tetap pakai kutip satu','<code>k[1][0][0]</code> dibaca dari kiri: isi nomor 1, terus namanya, terus huruf pertamanya']}]}
+  {code:'def tambah(k, nama, n):\n    return k + ((nama, n),)\n\ndef total(k):\n    t = 0\n    for b in k:\n        t = t + b[1]\n    return t\n\nk = ()\ntambah(k, "teh", 2)\nprint(len(k))\nk = tambah(k, "kopi", 3)\nk = tambah(k, "roti", 4)\nprint(total(k))\nprint(k[0])\nprint(k[1][0][0])',hints:['<code>tambah</code> ngasih balik tuple baru. Di baris 11, hasilnya disimpan gak?','Waktu tuple di-print, teks di dalamnya tetap pakai kutip satu','<code>k[1][0][0]</code> dibaca dari kiri: isi nomor 1, terus namanya, terus huruf pertamanya']}]},
+
+{n:21,title:'Lambda, map',phase:'Phase E: Data',
+ ver:[
+  {label:'dobel',code:'def dobel(n):\n    return n * 2\n\ndef pakai(f, n):\n    return f(n)\n\nprint(pakai(dobel, 5))',notes:[
+   ['Python kenalan sama <code>dobel</code>','Fungsi itu nilai juga. Namanya nunjuk ke fungsinya, sama kayak nama lain nunjuk ke angka'],
+   ['Python kenalan sama <code>pakai</code>','Parameternya <code>f</code>. Belum ketauan fungsi apa yang bakal masuk'],
+   ['<code>dobel</code> masuk ke <code>f</code>','Di baris 7, <code>dobel</code> ditulis tanpa kurung. Jadi yang dikirim fungsinya, belum dijalanin'],
+   ['<code>f(n)</code> itu sekarang <code>dobel(5)</code>','Begitu ketemu kurung, baru fungsinya jalan'],
+   ['<code>dobel</code> ngirim balik 10','Dia gak tau siapa yang manggil'],
+   ['<code>pakai</code> nerusin 10 itu','<code>return f(n)</code> ngirim balik apa pun hasil <code>f</code>'],
+   ['Nulis 10','<code>pakai</code> gak pernah nyebut nama <code>dobel</code>, tapi bisa jalanin dia']]},
+  {label:'lambda',code:'def dobel(n):\n    return n * 2\n\ndef pakai(f, n):\n    return f(n)\n\nprint(pakai(lambda n: n + 3, 5))',ask:['Sekarang yang keluar berapa?','<code>lambda n: n + 3</code> itu fungsi yang ditulis langsung di tempat'],notes:[
+   ['<code>dobel</code> masih ada','Tapi kali ini gak ada yang makai'],
+   ['<code>pakai</code> gak berubah','Dia nerima fungsi apa aja'],
+   ['Fungsi tanpa nama masuk ke <code>f</code>','<code>lambda n: n + 3</code> artinya: nerima n, ngirim balik n + 3'],
+   ['<code>f(5)</code> jalanin lambda itu','Lambda baru jalan waktu dipanggil, bukan waktu ditulis'],
+   ['Hasilnya 8','Gak ada tulisan <code>return</code>. Yang di kanan titik dua otomatis dikirim balik'],
+   ['<code>pakai</code> nerusin 8','Sama kayak tadi'],
+   ['Nulis 8','Fungsinya ganti, <code>pakai</code> gak disentuh']]}],
+ sw:{l:7,btn:['Ganti jadi lambda','Balik ke dobel'],pre:['print(pakai(','print(pakai('],old:'dobel',nw:'lambda n: n + 3',post:[', 5))',', 5))']},
+ ask:{q:'Apa yang muncul?',r:1,opts:[
+  ['5',['5 itu yang dikirim ke n','Di dalam pakai, 5 itu diapain sama f?'],'5 masuk ke f(n) dulu. f isinya dobel, jadi yang balik 10.'],
+  ['10',['f itu sekarang nama lain buat dobel','Jadi f(n) sama aja dobel(5)'],''],
+  ['None',['Dua fungsinya punya return gak?','pakai ngirim balik hasil f(n)'],'Dua duanya punya return, jadi hasilnya sampai ke print.'],
+  ['Error',['Di baris 7, dobel emang gak pakai kurung','Fungsi boleh dikirim kayak angka gak?'],'Boleh. Nama fungsi tanpa kurung itu fungsinya sendiri, dan bisa dikirim ke fungsi lain kayak angka atau teks.']]},
+ points:[
+  ['Tanpa kurung itu fungsinya, pakai kurung itu hasilnya','<code>f = dobel</code> gak jalanin apa apa. Cuma bikin satu nama lagi buat fungsi yang sama. <code>dobel(4)</code> baru beneran jalan, dan yang didapet angka.',
+   {c:'def dobel(n):\n    return n * 2\n\nf = dobel\nprint(f(4))\nprint(dobel(4))',l:[4,5],n:{4:'belum jalan',5:'baru jalan'},o:'8\n8'}],
+  ['Fungsi bisa jadi isi parameter','<code>dua_kali</code> gak tau <code>f</code> itu apa. Dia cuma janji: apa pun yang dikasih, dijalanin dua kali. Bacanya dari dalam ke luar: <code>f(10)</code> dulu, hasilnya masuk ke <code>f</code> lagi.',
+   {c:'def dua_kali(f, x):\n    return f(f(x))\n\ndef tambah3(n):\n    return n + 3\n\nprint(dua_kali(tambah3, 10))',l:[2,7],n:{2:'dari dalam dulu',7:'tanpa kurung'},o:'16'}],
+  ['Salah yang paling sering: kurungnya kebawa','<code>tambah3(10)</code> langsung jalan dan jadi 13. Yang dikirim ke <code>f</code> jadinya angka 13, dan angka gak bisa dipanggil.',
+   {c:'def dua_kali(f, x):\n    return f(f(x))\n\ndef tambah3(n):\n    return n + 3\n\nprint(dua_kali(tambah3(10), 10))',l:[7],n:{2:'13(10) gak masuk akal',7:'yang dikirim 13'},o:'',e:'TypeError'}],
+  ['<code>lambda</code> itu fungsi sekali pakai, tanpa nama','Bentuknya <code>lambda masukan: hasil</code>. Kanan titik dua cuma boleh satu hitungan, dan otomatis dikirim balik, jadi gak usah nulis <code>return</code>. Kalau butuh <code>if</code> bertingkat atau beberapa baris, balik ke <code>def</code>.',
+   {c:'tambah3 = lambda n: n + 3\nprint(tambah3(10))\n\nluas = lambda p, l: p * l\nprint(luas(2, 5))',l:[1,4],n:{1:'satu masukan',4:'dua masukan'},o:'13\n10'}],
+  ['<code>map</code>: semua isi diolah, jumlahnya tetap','<code>map(f, t)</code> jalanin <code>f</code> ke tiap isi satu satu. Hasilnya dibungkus <code>tuple(...)</code> biar bisa dibaca. Ini pengganti pola ngumpulin yang tiap putarannya cuma <code>hasil + (f(n),)</code>.',
+   {c:'def dobel(n):\n    return n * 2\n\nangka = (3, 8, 5)\nprint(tuple(map(dobel, angka)))\nprint(tuple(map(lambda n: n + 1, angka)))',l:[5,6],n:{5:'pakai nama fungsi',6:'pakai lambda'},o:'(6, 16, 10)\n(4, 9, 6)'}],
+  ['<code>filter</code>: isi dipilih, nilainya tetap','Fungsi yang dikasih ke <code>filter</code> tugasnya ngejawab: ini ikut atau enggak? Yang jawabannya True ikut, apa adanya. Kalau syarat yang sama dikasih ke <code>map</code>, yang keluar malah jawabannya.',
+   {c:'angka = (3, 8, 5)\nprint(tuple(filter(lambda n: n > 4, angka)))\nprint(tuple(map(lambda n: n > 4, angka)))',l:[2,3],n:{2:'yang lolos',3:'jawabannya'},o:'(8, 5)\n(False, True, True)'}],
+  ['Hasil <code>map</code> dan <code>filter</code> cuma bisa dipakai sekali','Sebelum dibungkus, itu bukan tuple. Kayak antrean: sekali diambil, habis. Yang kedua kosong, dan gak ada error yang ngasih tau. Dia juga gak bisa diambil pakai nomor. Aman kalau langsung disimpan sebagai tuple.',
+   {c:'m = map(lambda n: n * 2, (3, 8, 5))\nprint(tuple(m))\nprint(tuple(m))\n\nt = tuple(map(lambda n: n * 2, (3, 8, 5)))\nprint(t[0], t[0])',l:[3,5],n:{2:'kepakai habis',3:'udah kosong',5:'aman'},o:'(6, 16, 10)\n()\n6 6'}],
+  ['Disambung: saring dulu atau olah dulu?','Tanya dulu: syaratnya soal nilai <strong>asli</strong> atau nilai <strong>yang udah diolah</strong>? Nilai asli, <code>filter</code> dulu. Nilai hasil, <code>map</code> dulu. Kasih nama tiap tahap biar gampang dibaca.',
+   {c:'angka = (1, 2, 3, 4, 5)\nganjil = filter(lambda n: n % 2 == 1, angka)\nkuadrat = map(lambda n: n * n, ganjil)\nprint(sum(kuadrat))',l:[2,3],n:{2:'1, 3, 5',3:'1, 9, 25'},o:'35'}],
+  ['Lambda boleh pakai nama dari luar','<code>k</code> bukan masukan lambda, tapi dia ada di fungsi yang ngebungkus. Ini yang bikin lambda enak dipakai: syaratnya bisa ikut parameter.',
+   {c:'def skala(t, k):\n    return tuple(map(lambda n: n * k, t))\n\nprint(skala((1, 2, 3), 10))\nprint(skala((1, 2, 3), 5))',l:[2],n:{2:'k dari baris 1'},o:'(10, 20, 30)\n(5, 10, 15)'}]],
+ quiz:{q:'Apa yang muncul?',code:'t = (1, 2, 3, 4)\nprint(tuple(filter(lambda n: n % 2 == 0, t)))\nprint(tuple(map(lambda n: n % 2 == 0, t)))',r:2,opts:[
+  ['(2, 4), lalu (2, 4)',['Yang pertama udah bener','map gak pernah ngebuang isi. Masuk empat, keluar empat'],''],
+  ['(False, True, False, True), lalu (2, 4)',['Kebalik','Yang milih isi itu yang mana, filter atau map?'],''],
+  ['(2, 4), lalu (False, True, False, True)',['filter ngasih isinya, map ngasih jawabannya','Jumlah hasil map selalu sama kayak masukannya'],''],
+  ['(1, 3), lalu (False, True, False, True)',['Yang kedua udah bener','filter nyimpen yang jawabannya True, bukan yang False'],'']]},
+ susun:[
+  {out:'(20, 50)',lines:['harga = (10, 25)','def dobel(n):','    return n * 2','print(tuple(map(dobel, harga)))'],extra:['print(tuple(map(dobel(n), harga)))'],hints:['Data dulu, fungsinya, baru dipakai','Dua potongan mirip. Yang dikirim ke <code>map</code> itu fungsinya atau hasilnya?']},
+  {out:'(16, 36)',lines:['t = (4, 5, 6)','genap = filter(lambda n: n % 2 == 0, t)','hasil = map(lambda n: n * n, genap)','print(tuple(hasil))'],extra:['genap = map(lambda n: n % 2 == 0, t)'],hints:['Yang keluar cuma 16 dan 36. 25 ke mana?','Saring yang genap dulu, baru dikuadratin. Yang nyaring itu <code>map</code> atau <code>filter</code>?']}],
+ ubah:[
+  {task:['Ganti <code>tambah5</code> jadi lambda yang ditulis langsung di dalam <code>map</code>','Hasilnya harus tetap sama'],code:'def tambah5(n):\n    return n + 5\n\nprint(tuple(map(tambah5, (1, 2, 3))))',sol:'print(tuple(map(lambda n: n + 5, (1, 2, 3))))',out:'(6, 7, 8)',must:['map','lambda'],
+   hints:['Masukan <code>tambah5</code> apa, dan hasilnya apa?','Bentuknya <code>lambda masukan: hasil</code>. Taruh di tempat nama <code>tambah5</code> tadi','Contoh: <code>lambda n: n * 2</code>. Gak pakai <code>return</code>, gak pakai kurung di belakangnya']},
+  {task:['Kode ini ngasih kuadrat semua angka. Ubah biar cuma angka yang <strong>lebih dari 3</strong> yang dikuadratin','2 gak boleh ikut, 7 dan 4 ikut'],code:'t = (2, 7, 4)\nprint(tuple(map(lambda n: n * n, t)))',sol:'t = (2, 7, 4)\nbesar = filter(lambda n: n > 3, t)\nprint(tuple(map(lambda n: n * n, besar)))',out:'(49, 16)',must:['filter','map'],
+   hints:['Syaratnya soal angka asli atau angka yang udah dikuadratin?','Saring dulu <code>t</code>, simpan ke satu nama, baru kasih ke <code>map</code>','Nyaringnya: <code>filter(lambda n: ..., t)</code>. Isi titik titiknya syarat yang jawabannya True atau False']}],
+ benerin:[
+  {task:['<code>pakai(f, n)</code> harusnya jalanin f ke n, jadi keluarnya 10','Sekarang malah error'],code:'def dobel(n):\n    return n * 2\n\ndef pakai(f, n):\n    return f(n)\n\nprint(pakai(dobel(5), 5))',sol:'def dobel(n):\n    return n * 2\n\ndef pakai(f, n):\n    return f(n)\n\nprint(pakai(dobel, 5))',out:'10',calls:{'pakai(dobel, 7)':'14'},no:['10'],
+   hints:['Baca errornya: apa yang dipanggil padahal bukan fungsi?','Di baris 7, <code>dobel(5)</code> jalan duluan. Yang sampai ke <code>f</code> jadi apa?','Kirim fungsinya aja: namanya, tanpa kurung']},
+  {task:['<code>lulus(nilai)</code> harusnya ngasih nilai yang 60 ke atas: (80, 60)','Yang keluar malah True dan False'],code:'def lulus(nilai):\n    return tuple(map(lambda n: n >= 60, nilai))\n\nprint(lulus((80, 45, 60)))',sol:'def lulus(nilai):\n    return tuple(filter(lambda n: n >= 60, nilai))\n\nprint(lulus((80, 45, 60)))',out:'(80, 60)',calls:{'lulus((10, 20))':'()','lulus((59, 60, 61))':'(60, 61)'},
+   hints:['Lambda-nya ngejawab pertanyaan. Siapa yang makai jawaban itu buat milih?','Baris 2. Jumlah hasilnya sama kayak jumlah masukannya, padahal harusnya berkurang','<code>map</code> ngasih jawabannya, <code>filter</code> ngasih isinya']}],
+ bikin:[
+  {task:['Tulis fungsi <code>diskon(harga, d)</code> yang ngasih balik tuple semua harga dikurangi d','diskon((50, 30), 5) itu (45, 25). Pakai <code>map</code> dan <code>lambda</code>, tanpa <code>for</code>'],code:'',sol:'def diskon(harga, d):\n    return tuple(map(lambda h: h - d, harga))',calls:{'diskon((50, 30), 5)':'(45, 25)','diskon((10,), 0)':'(10,)','diskon((), 5)':'()','diskon((9, 8, 7), 7)':'(2, 1, 0)'},must:['map','lambda'],
+   hints:['Semua harga diolah, gak ada yang dibuang. Jadi <code>map</code> atau <code>filter</code>?','Lambda-nya nerima satu harga. <code>d</code> boleh langsung dipakai, soalnya ada di fungsi luarnya','Jangan lupa dibungkus <code>tuple(...)</code> sebelum dikirim balik']},
+  {task:['Tulis fungsi <code>panjang(kata, n)</code> yang ngasih balik tuple kata yang hurufnya lebih dari n','panjang(("es", "kopi", "teh"), 2) itu ("kopi", "teh"). Pakai <code>filter</code>'],code:'',sol:'def panjang(kata, n):\n    return tuple(filter(lambda k: len(k) > n, kata))',calls:{'panjang(("es", "kopi", "teh"), 2)':"('kopi', 'teh')",'panjang(("es", "kopi", "teh"), 3)':"('kopi',)",'panjang(("es",), 5)':'()'},must:['filter'],
+   hints:['Kata yang lolos tetap utuh, cuma dipilih. Jadi pakai yang mana?','Syaratnya dihitung dari satu kata: <code>len(k)</code> dibandingin sama <code>n</code>','Susunannya <code>filter(fungsi, data)</code>. Fungsinya dulu, baru datanya']},
+  {task:['Tulis fungsi <code>nama_lulus(data, batas)</code> yang ngasih balik tuple <strong>nama</strong> yang nilainya minimal batas','data isinya pasangan, misalnya (("Ayu", 80), ("Raka", 45)). Pakai <code>filter</code> dan <code>map</code>'],code:'',sol:'def nama_lulus(data, batas):\n    lolos = filter(lambda p: p[1] >= batas, data)\n    return tuple(map(lambda p: p[0], lolos))',calls:{'nama_lulus((("Ayu", 80), ("Raka", 45), ("Sari", 60)), 60)':"('Ayu', 'Sari')",'nama_lulus((("Raka", 45),), 60)':'()','nama_lulus((("Raka", 45),), 0)':"('Raka',)"},must:['filter','map'],
+   hints:['Ada dua kerjaan: milih orangnya, terus ngambil namanya. Mana yang harus duluan?','Kalau namanya diambil duluan, nilainya udah ilang. Jadi saring dulu','Di dua lambda itu, masukannya satu pasangan. Nama di nomor 0, nilai di nomor 1']}],
+ kertas:[
+  {code:'def f(g, x):\n    return g(x) + 1\n\ndef h(n):\n    return n * 3\n\nprint(f(h, 2))\nprint(f(lambda n: n - 5, 2))\nprint(f(lambda x: h(x + 1), 0))',hints:['Di tiap panggilan, ganti <code>g</code> sama fungsi yang dikirim','+ 1 di baris 2 dikerjain paling akhir, sesudah <code>g(x)</code> selesai','Baris terakhir: <code>x</code> di lambda isinya 0. <code>h</code> dapet berapa?']},
+  {code:'t = (5, 2, 8, 1)\na = tuple(map(lambda n: n - 2, t))\nb = tuple(filter(lambda n: n > 2, t))\nprint(a)\nprint(b)\nm = filter(lambda n: n > 2, a)\nprint(tuple(m))\nprint(len(tuple(m)))',hints:['<code>map</code> jumlahnya tetap, <code>filter</code> nilainya tetap','Baris 6 nyaring <code>a</code>, bukan <code>t</code>','<code>m</code> udah dipakai sekali di baris 7. Waktu baris 8, isinya tinggal apa?']}]},
+
+{n:22,title:'Lists',phase:'Phase E: Data',
+ ver:[
+  {label:'l.append(4)',code:'l = [3, 8]\nl[0] = 9\nl.append(4)\nprint(l)',notes:[
+   ['<code>l</code> nunjuk ke list isi dua','Gambarnya kotak tanpa tutup. Artinya isinya boleh diganti'],
+   ['Isi nomor 0 diganti jadi 9','Di tuple ini error. Di list boleh, dan kotaknya tetap yang itu'],
+   ['4 nempel di paling belakang','<code>append</code> ngubah list-nya langsung. Gak perlu disimpan lagi ke <code>l</code>'],
+   ['Nulis isi list yang sekarang','Gak ada list baru yang dibikin dari tadi']]},
+  {label:'l = l.append(4)',code:'l = [3, 8]\nl[0] = 9\nl = l.append(4)\nprint(l)',ask:['Kalau hasilnya disimpan lagi ke <code>l</code>, apa yang keluar?','Ini salah yang paling sering kejadian di list. Tebak dulu'],notes:[
+   ['Sama kayak tadi','List isi dua'],
+   ['Sama kayak tadi','Isi nomor 0 jadi 9'],
+   ['List-nya keisi, tapi <code>l</code> jadi <code>None</code>','<code>append</code> kerjanya ngubah list, dan yang dia kirim balik cuma <code>None</code>. Terus <code>None</code> itu disimpan ke <code>l</code>'],
+   ['Nulis None','List-nya ilang, soalnya udah gak ada nama yang nunjuk ke situ. Dan gak ada error sama sekali']]}],
+ sw:{l:3,btn:['Simpan hasilnya ke l','Balikin'],pre:['',''],old:'l.append(4)',nw:'l = l.append(4)',post:['','']},
+ ask:{q:'Apa yang muncul?',r:0,opts:[
+  ['[9, 8, 4]',['Isi nomor 0 diganti, terus ada tambahan','Yang ditambah masuknya ke belakang'],''],
+  ['[3, 8, 4]',['Baris 2 ngapain?','Kurung siku artinya list, bukan tuple'],'Di list, isi boleh diganti langsung. Baris 2 ngubah 3 jadi 9.'],
+  ['[4, 9, 8]',['4 emang masuk ke list','Append itu nambah di depan atau di belakang?'],'append selalu nambah di paling belakang.'],
+  ['Error',['Itu kalau l isinya tuple','Cek lagi kurungnya'],'Kalau tuple, baris 2 memang error. List pakai kurung siku, dan isinya boleh diganti.']]},
+ points:[
+  ['List itu tuple yang isinya boleh diganti','Nulisnya pakai <code>[ ]</code>. Nomor, slicing, <code>len</code>, dan <code>in</code> sama persis kayak tuple. List isi satu gak butuh koma.',
+   {c:'l = [3, 8, 5]\nprint(l[0], l[-1])\nprint(l[1:])\nprint(len(l), 8 in l)\nprint([5])',l:[1],n:{3:'list baru',5:'gak usah koma'},o:'3 5\n[8, 5]\n3 True\n[5]'}],
+  ['Kotak tertutup itu tuple, kotak tanpa tutup itu list','Notasi ini yang dipakai di kelas. Bisa diganti isinya itu namanya <strong>mutable</strong>, gak bisa diganti itu <strong>immutable</strong>.',
+   {c:'t = (3, 8)\nl = [3, 8]\nl[1] = 7\nprint(l)\nt[1] = 7',l:[3,5],n:{3:'boleh',5:'gak boleh'},o:'[3, 7]',e:'TypeError',b:{v:[['t',0],['l',1]],h:[['3','8'],['3','7']],o:[1]}}],
+  ['<code>append</code> satu, <code>extend</code> banyak','Dua duanya <strong>method</strong>: fungsi yang nempel di datanya, dipanggil pakai titik. <code>append([2, 3])</code> masukin list itu sebagai <strong>satu</strong> isi. <code>extend([2, 3])</code> masukin isinya satu satu.',
+   {c:'a = [1]\na.append([2, 3])\nprint(a)\nb = [1]\nb.extend([2, 3])\nprint(b)',l:[2,5],n:{3:'isinya dua',6:'isinya tiga'},o:'[1, [2, 3]]\n[1, 2, 3]',b:{v:[['a',0],['b',2]],h:[['1',1],['2','3'],['1','2','3']],o:[0,1,2]}}],
+  ['Ngapus: <code>pop</code> pakai nomor, <code>remove</code> pakai isi','<code>pop(1)</code> ngambil isi nomor 1, ngapusnya, dan <strong>ngasih balik</strong> isinya. <code>pop()</code> tanpa angka ngambil yang terakhir. <code>remove(5)</code> nyari nilai 5 yang pertama ketemu. <code>del l[0]</code> ngapus pakai nomor, tanpa ngasih apa apa.',
+   {c:'l = [5, 8, 5, 3]\nx = l.pop(1)\nprint(x, l)\nl.remove(5)\nprint(l)\ndel l[0]\nprint(l)',l:[2,4,6],n:{2:'isi nomor 1',4:'5 yang pertama',6:'isi nomor 0'},o:'8 [5, 5, 3]\n[5, 3]\n[3]'}],
+  ['Yang ngubah list ngasih balik <code>None</code>','<code>append</code>, <code>extend</code>, <code>insert</code>, <code>remove</code>, <code>reverse</code>, <code>clear</code>: kerjanya ngubah list di tempat, jadi jangan disimpan ke nama. Yang ngasih balik nilai cuma yang emang ngejawab sesuatu: <code>pop</code>, <code>index</code>, <code>count</code>, <code>copy</code>.',
+   {c:'l = [4, 1, 4]\nx = l.append(2)\nprint(x)\nprint(l)\nprint(l.count(4), l.index(1))',l:[2],n:{2:'jangan begini',5:'ini ngejawab'},o:'None\n[4, 1, 4, 2]\n2 1'}],
+  ['<code>insert</code> dan <code>reverse</code>','<code>insert(1, 9)</code> nyelipin 9 di nomor 1: <strong>nomor dulu, baru isi</strong>. Yang di belakangnya geser semua. <code>reverse()</code> ngebalik urutannya di tempat.',
+   {c:'l = [4, 1, 4]\nl.insert(1, 9)\nprint(l)\nl.reverse()\nprint(l)',l:[2,4],n:{2:'nomor 1, isi 9'},o:'[4, 9, 1, 4]\n[4, 1, 9, 4]'}],
+  ['Teks juga punya method, tapi gak ngubah aslinya','Teks itu immutable, jadi <code>s.upper()</code> ngasih balik teks baru. Kebalikan dari list: di sini hasilnya <strong>harus</strong> disimpan. <code>split("-")</code> motong teks jadi list, dan isinya masih teks semua.',
+   {c:'s = "kopi"\ns.upper()\nprint(s)\ns = s.upper()\nprint(s)\nprint("17-8-45".split("-"))',l:[2,4],n:{2:'hasilnya kebuang',4:'disimpan',6:'isinya teks'},o:"kopi\nKOPI\n['17', '8', '45']"}],
+  ['Ngumpulin ke list: mulai dari <code>[]</code>, terus <code>append</code>','Polanya sama kayak tuple, tapi gak perlu bikin yang baru tiap putaran. Gak ada koma yang bisa kelupaan, dan gak ada <code>hasil =</code> di dalam loop.',
+   {c:'hasil = []\nfor n in (3, 8, 5):\n    if n > 4:\n        hasil.append(n)\nprint(hasil)',l:[1,4],n:{1:'wadah kosong',4:'tanpa hasil ='},o:'[8, 5]'}],
+  ['Jangan ngapus isi list yang lagi diulang','Habis 1 dihapus, 2 geser ke nomor 0. Tapi <code>for</code> lanjut ke nomor 1, jadi 2 kelewatan. Jalan amannya: ulangi salinannya, <code>for n in l.copy()</code>, atau kumpulin yang mau disimpan ke list baru.',
+   {c:'l = [1, 2, 8]\nfor n in l:\n    if n < 5:\n        l.remove(n)\nprint(l)\n\nl = [1, 2, 8]\nfor n in l.copy():\n    if n < 5:\n        l.remove(n)\nprint(l)',l:[4,8],n:{4:'sisanya geser',5:'2 kelewatan',8:'aman'},o:'[2, 8]\n[8]'}],
+  ['Kapan tuple, kapan list?','Tuple buat satu data yang bagiannya tetap, misalnya nama dan umur. List buat kumpulan yang bisa nambah atau berkurang. Sering dipakai bareng: list isi tuple. Tapi <code>+</code> gak bisa nyampur list sama tuple.',
+   {c:'data = [("Ayu", 19)]\ndata.append(("Raka", 21))\nprint(len(data))\nprint(data[1][0])',l:[2],n:{2:'satu isi, sebuah tuple'},o:'2\nRaka',b:{v:[['data',0]],h:[[1,2],["'Ayu'",'19'],["'Raka'",'21']],o:[0]}}]],
+ quiz:{q:'Apa yang muncul?',code:'l = [1, 2]\nl.append([3, 4])\nl.extend([5, 6])\nprint(len(l))\nprint(l[2])',r:3,opts:[
+  ['6, lalu 3',['append([3, 4]) nambah berapa isi?','Satu kali append, satu isi'],''],
+  ['4, lalu [3, 4]',['Yang kedua udah bener','extend([5, 6]) masukin isinya satu satu'],''],
+  ['5, lalu 3',['Jumlahnya udah bener','Isi nomor 2 itu yang dimasukin append. Bentuknya apa?'],''],
+  ['5, lalu [3, 4]',['Dua, tambah satu dari append, tambah dua dari extend','Isi nomor 2 itu list kecil yang utuh'],'']]},
+ susun:[
+  {out:'[8, 5]',lines:['def besar(l):','    hasil = []','    for n in l:','        if n > 4:','            hasil.append(n)','    return hasil','print(besar([3, 8, 5]))'],extra:['            hasil = hasil.append(n)'],hints:['Pola ngumpulin: wadah kosong, ulangi, tambah, kirim balik','Dua potongan mirip. <code>append</code> ngasih balik apa?']},
+  {out:'[2, 9, 7]',lines:['l = [2, 7]','l.insert(1, 9)','print(l)'],extra:['l.insert(9, 1)'],hints:['9 harus nyelip di antara 2 dan 7','Di <code>insert</code>, yang ditulis duluan nomornya atau isinya?']}],
+ ubah:[
+  {task:['Ubah wadahnya dari tuple jadi list, pakai <code>append</code>','Output-nya jadi [8, 14, 20]'],code:'hasil = ()\nfor n in (4, 7, 10):\n    hasil = hasil + (n * 2,)\nprint(hasil)',sol:'hasil = []\nfor n in (4, 7, 10):\n    hasil.append(n * 2)\nprint(hasil)',out:'[8, 14, 20]',must:['for','append'],
+   hints:['Wadah kosongnya list itu apa?','Baris 3: <code>append</code> ngubah langsung, jadi <code>hasil =</code> masih perlu gak?','Contoh: <code>l.append(5)</code>. Yang di dalam kurung cuma isinya, tanpa koma']},
+  {task:['Ganti isi terakhir jadi 99, terus buang isi yang paling depan','Ubah list yang udah ada, jangan nulis list baru. Output-nya [20, 99]'],code:'l = [10, 20, 30]\nprint(l)',sol:'l = [10, 20, 30]\nl[-1] = 99\nl.pop(0)\nprint(l)',out:'[20, 99]',must:['subscript'],
+   hints:['Isi terakhir bisa ditunjuk pakai nomor berapa?','Dua baris baru sebelum <code>print</code>: satu ngganti, satu ngapus','Ngapus pakai nomor: <code>l.pop(...)</code> atau <code>del l[...]</code>']}],
+ benerin:[
+  {task:['<code>kumpul(3)</code> harusnya [1, 4, 9]','Sekarang error, katanya None gak punya append. None-nya dari mana?'],code:'def kumpul(n):\n    hasil = []\n    for i in range(1, n + 1):\n        hasil = hasil.append(i * i)\n    return hasil\n\nprint(kumpul(3))',sol:'def kumpul(n):\n    hasil = []\n    for i in range(1, n + 1):\n        hasil.append(i * i)\n    return hasil\n\nprint(kumpul(3))',out:'[1, 4, 9]',calls:{'kumpul(0)':'[]','kumpul(1)':'[1]'},
+   hints:['<code>append</code> ngasih balik apa?','Di baris 4, hasil <code>append</code> disimpan ke <code>hasil</code>. Putaran berikutnya, <code>hasil</code> isinya apa?','<code>append</code> udah ngubah list-nya. Gak usah disimpan lagi']},
+  {task:['<code>buang(l, batas)</code> harusnya ngasih balik list yang isinya tinggal batas ke atas','buang([1, 2, 8], 5) harusnya [8], tapi 2 masih ikut'],code:'def buang(l, batas):\n    for n in l:\n        if n < batas:\n            l.remove(n)\n    return l\n\nprint(buang([1, 2, 8], 5))',sol:'def buang(l, batas):\n    for n in l.copy():\n        if n < batas:\n            l.remove(n)\n    return l\n\nprint(buang([1, 2, 8], 5))',out:'[8]',calls:{'buang([4, 4, 4], 5)':'[]','buang([6, 1, 7], 5)':'[6, 7]','buang([], 5)':'[]'},
+   hints:['Habis 1 dihapus, 2 pindah ke nomor berapa?','Baris 2 ngulang list yang lagi dihapus isinya, jadi ada yang kelompatan','Ulangi salinannya: <code>l.copy()</code>. Atau kumpulin yang lolos ke list baru']}],
+ bikin:[
+  {task:['Tulis fungsi <code>unik(l)</code> yang ngasih balik list baru tanpa isi kembar','unik([3, 1, 3, 2, 1]) itu [3, 1, 2]. Urutannya ikut kemunculan pertama'],code:'',sol:'def unik(l):\n    hasil = []\n    for x in l:\n        if x not in hasil:\n            hasil.append(x)\n    return hasil',calls:{'unik([3, 1, 3, 2, 1])':'[3, 1, 2]','unik([])':'[]','unik([7, 7, 7])':'[7]','unik(["a", "b", "a"])':"['a', 'b']"},
+   hints:['Pola ngumpulin ke list. Kapan satu isi boleh masuk?','Cek dulu: udah ada di <code>hasil</code> belum? Pakai <code>in</code>','Kebalikannya <code>in</code> itu <code>not in</code>']},
+  {task:['Tulis fungsi <code>jumlahin(teks)</code> yang ngejumlahin angka yang dipisah tanda strip','jumlahin("17-8-45") itu 70. Potong teksnya pakai <code>split</code>'],code:'',sol:'def jumlahin(teks):\n    total = 0\n    for x in teks.split("-"):\n        total = total + int(x)\n    return total',calls:{'jumlahin("17-8-45")':'70','jumlahin("5")':'5','jumlahin("0-10-0")':'10'},must:['split'],
+   hints:['<code>teks.split("-")</code> ngasih list. Isinya angka atau teks?','Tiap potongan diubah dulu pakai <code>int(...)</code>, baru dijumlahin','Pola ngumpulin jumlah dari Unit 11: wadahnya mulai dari 0']},
+  {task:['Tulis fungsi <code>selang(l)</code> yang ngasih balik list isi nomor 0, 2, 4, dan seterusnya','selang([7, 8, 9, 1]) itu [7, 9]. Yang diliat nomornya, bukan angkanya genap atau ganjil'],code:'',sol:'def selang(l):\n    hasil = []\n    for i in range(0, len(l), 2):\n        hasil.append(l[i])\n    return hasil',calls:{'selang([7, 8, 9, 1])':'[7, 9]','selang([5])':'[5]','selang([])':'[]','selang([2, 4, 6, 8, 10])':'[2, 6, 10]'},
+   hints:['Yang dibutuhin nomornya. <code>for x in l</code> ngasih nomor atau isi?','<code>range(0, len(l), 2)</code> ngasih 0, 2, 4, dan seterusnya','Ada juga jalan pintasnya lewat slicing. Langkahnya ditulis di bagian ketiga: <code>l[a:b:langkah]</code>']}],
+ kertas:[
+  {code:'l = [4, 1, 7]\nl.append(l[0])\nprint(l)\nx = l.pop(1)\nprint(x, len(l))\nl.insert(0, x)\nl.remove(4)\nprint(l)\nprint(l.append(9))',hints:['Tulis ulang isi list tiap habis satu baris','<code>pop</code> pakai nomor, <code>remove</code> pakai isi dan cuma yang pertama','Baris terakhir nulis apa yang dikasih balik <code>append</code>, bukan list-nya']},
+  {code:'a = [1, 2]\na.append([3])\na.extend([4, 5])\nprint(a)\nprint(len(a), a[2])\nb = a[1:4]\nb[0] = 9\nprint(b)\nprint(a[1])\nprint(a[5])',hints:['Isi <code>append</code> tetap dalam kurungnya. Isi <code>extend</code> kebongkar','Slicing selalu bikin list baru. <code>b[0]</code> diganti, <code>a</code> ikut berubah gak?','Nomor terakhir <code>a</code> itu berapa?']}]},
+
+{n:23,title:'Aliasing',phase:'Phase E: Data',
+ ver:[
+  {label:'b = a',code:'a = [1, 2]\nb = a\nb.append(3)\nprint(a)\nprint(b)',notes:[
+   ['<code>a</code> nunjuk ke satu list','Satu nama, satu kotak'],
+   ['<code>b</code> nunjuk ke kotak yang sama','Yang disalin itu panahnya. List-nya tetap satu, sekarang punya dua nama'],
+   ['3 masuk ke kotak itu','<code>b.append(3)</code> ngikutin panah <code>b</code>, terus ngubah isi kotaknya'],
+   ['<code>a</code> ikut berubah','Padahal gak ada baris yang nyebut <code>a</code>. Kotaknya kan sama'],
+   ['<code>b</code> isinya sama','Dua nama buat satu list. Ini namanya aliasing']]},
+  {label:'b = a.copy()',code:'a = [1, 2]\nb = a.copy()\nb.append(3)\nprint(a)\nprint(b)',ask:['Sekarang a masih ikut berubah gak?','<code>copy()</code> bikin list baru yang isinya sama'],notes:[
+   ['<code>a</code> nunjuk ke satu list','Sama kayak tadi'],
+   ['<code>b</code> dapet kotak sendiri','Isinya sama, tapi kotaknya dua'],
+   ['3 masuk ke kotak punya <code>b</code>','Kotak punya <code>a</code> gak kesentuh'],
+   ['<code>a</code> tetap','Aman, soalnya kotaknya beda'],
+   ['Cuma <code>b</code> yang nambah','Beda satu <code>copy()</code>, beda hasilnya']]}],
+ sw:{l:2,btn:['Salin list-nya','Balik ke b = a'],pre:['b = ','b = '],old:'a',nw:'a.copy()',post:['','']},
+ ask:{q:'Apa yang muncul?',r:3,opts:[
+  ['[1, 2], lalu [1, 2, 3]',['Ini jawaban yang paling banyak dipilih','b = a bikin list baru, atau nambah nama buat list yang sama?'],'b = a gak nyalin apa apa. List-nya tetap satu, jadi yang berubah lewat b keliatan juga dari a.'],
+  ['[1, 2, 3], lalu [1, 2]',['append dipanggil lewat b','Masa yang berubah cuma a?'],'append jalan ke kotak yang ditunjuk b. Kotak itu juga yang ditunjuk a, jadi dua duanya berubah.'],
+  ['Error',['append boleh dipanggil dari nama mana aja','b itu list gak?'],'b nunjuk ke list, jadi b.append(3) boleh.'],
+  ['[1, 2, 3], lalu [1, 2, 3]',['Dua nama, satu kotak','Lewat nama mana pun, yang berubah kotak itu'],'']]},
+ points:[
+  ['<code>b = a</code> gak pernah nyalin list','Dua nama nunjuk ke satu kotak, namanya <strong>aliasing</strong>. Di tuple ini gak pernah jadi masalah, soalnya isinya gak bisa diubah. Di list, perubahan lewat satu nama keliatan dari nama yang lain.',
+   {c:'a = [1, 2]\nb = a\nb[0] = 9\nprint(a)\nprint(a is b)',l:[2,3],n:{2:'panah baru aja',3:'a ikut berubah'},o:'[9, 2]\nTrue',b:{v:[['a',0],['b',0]],h:[['9','2']],o:[0]}}],
+  ['Mau salinan beneran? <code>a.copy()</code> atau <code>a[:]</code>','Dua duanya bikin kotak baru yang isinya sama. Jadi <code>==</code> jawabnya True, tapi <code>is</code> jawabnya False.',
+   {c:'a = [1, 2]\nb = a.copy()\nc = a[:]\nprint(a == b, a is b)\nb.append(3)\nprint(a, b, c)',l:[2,3],n:{2:'kotak baru',3:'kotak baru juga'},o:'True False\n[1, 2] [1, 2, 3] [1, 2]',b:{v:[['a',0],['b',1],['c',2]],h:[['1','2'],['1','2','3'],['1','2']],o:[0,1,2]}}],
+  ['Tanya: baris ini ngubah kotak, atau mindahin panah?','Ngubah kotak: <code>b[0] = 9</code>, <code>b.append(3)</code>, <code>del b[0]</code>. Semua nama yang nunjuk ke situ ikut ngeliat. Mindahin panah: <code>b = ...</code>. Cuma <code>b</code> yang pindah, yang lain tetap.',
+   {c:'a = [1, 2]\nb = a\nb = b + [3]\nb.append(4)\nprint(a)\nprint(b)',l:[3,4],n:{3:'panah b pindah',4:'kotak baru punya b'},o:'[1, 2]\n[1, 2, 3, 4]',b:{v:[['a',0],['b',1]],h:[['1','2'],['1','2','3','4']],o:[0,1]}}],
+  ['<code>+=</code> di list ngubah kotaknya','Ini jebakan favorit ujian. Di list, <code>a += [2]</code> sama kayak <code>extend</code>: kotak lama yang diubah. Di tuple, <code>t += (2,)</code> bikin kotak baru. Sedangkan <code>a = a + [2]</code> selalu bikin baru, di dua duanya.',
+   {c:'a = [1]\nb = a\na += [2]\nprint(b)\nt = (1,)\nu = t\nt += (2,)\nprint(u)',l:[3,7],n:{3:'kotak lama diubah',7:'kotak baru'},o:'[1, 2]\n(1,)'}],
+  ['Ngirim list ke fungsi itu aliasing juga','Parameter <code>l</code> dapet panah ke kotak yang sama. Jadi <code>l.append</code> di dalam fungsi ngubah list yang di luar, walaupun gak ada <code>return</code>. Angka beda: <code>n = 5</code> cuma mindahin panah punya <code>n</code>.',
+   {c:'def isi(l, n):\n    l.append(n)\n    n = 5\n\na = [1]\nx = 4\nisi(a, x)\nprint(a, x)',l:[2,3],n:{2:'kotaknya a',3:'cuma n di dalam'},o:'[1, 4] 4'}],
+  ['<code>l = []</code> di dalam fungsi gak ngosongin yang di luar','Itu cuma mindahin panah <code>l</code> ke kotak baru. List aslinya gak kesentuh. Buat ngosongin kotaknya, pakai <code>l.clear()</code>.',
+   {c:'def kosongin1(l):\n    l = []\n\ndef kosongin2(l):\n    l.clear()\n\na = [1, 2]\nkosongin1(a)\nprint(a)\nkosongin2(a)\nprint(a)',l:[2,5],n:{2:'panah pindah',5:'kotaknya dikosongin'},o:'[1, 2]\n[]'}],
+  ['Mau ngubah tiap isi? Lewat nomornya','<code>for n in l</code> ngasih panah ke isinya lewat nama <code>n</code>. <code>n = n + 1</code> cuma mindahin panah <code>n</code>. Yang ngubah kotak itu <code>l[i] = ...</code>, jadi butuh nomor.',
+   {c:'l = [1, 2]\nfor n in l:\n    n = n + 1\nprint(l)\nfor i in range(len(l)):\n    l[i] = l[i] + 1\nprint(l)',l:[3,6],n:{3:'list gak berubah',6:'list berubah'},o:'[1, 2]\n[2, 3]'}],
+  ['Pilih satu: ubah yang asli, atau bikin yang baru','Fungsi yang ngubah list asli biasanya gak usah <code>return</code>. Fungsi yang ngasih list baru jangan nyentuh yang asli. Baca soalnya baik baik, soalnya dua duanya sering diminta, dan nilainya beda kalau ketuker.',
+   {c:'def tambah(l, x):\n    l.append(x)\n\ndef tambah_baru(l, x):\n    return l + [x]\n\na = [1]\nb = tambah_baru(a, 7)\nprint(a, b)\ntambah(a, 7)\nprint(a)',l:[2,5],n:{2:'ubah yang asli',5:'bikin baru'},o:'[1] [1, 7]\n[1, 7]'}],
+  ['List di dalam tuple tetap bisa berubah','Tuple-nya gak bisa nunjuk ke kotak lain, tapi kotak yang ditunjuk itu list, dan isinya boleh diubah. Liat gambarnya: yang tertutup cuma kotak luar.',
+   {c:'t = ([1], 2)\nt[0].append(5)\nprint(t)\nt[0] = [9]',l:[2,4],n:{2:'ngubah list-nya, boleh',4:'ngubah tuple, gak boleh'},o:'([1, 5], 2)',e:'TypeError',b:{v:[['t',0]],h:[[1,'2'],['1','5']],o:[1]}}]],
+ quiz:{q:'Apa yang muncul?',code:'a = [1, 2]\nb = a\na = a + [3]\nb.append(4)\nprint(a)\nprint(b)',r:1,opts:[
+  ['[1, 2, 3, 4], lalu [1, 2, 3, 4]',['Habis baris 2 emang satu kotak','Baris 3 ngubah kotak itu, atau bikin yang baru?'],''],
+  ['[1, 2, 3], lalu [1, 2, 4]',['Baris 3 mindahin panah a ke kotak baru','b tetap di kotak lama, dan 4 masuk ke situ'],''],
+  ['[1, 2, 3], lalu [1, 2, 3, 4]',['Yang pertama udah bener','3 masuk ke kotak yang mana? b nunjuk ke situ gak?'],''],
+  ['[1, 2, 4], lalu [1, 2, 4]',['Yang kedua udah bener','Habis baris 3, a nunjuk ke mana?'],'']]},
+ susun:[
+  {out:'[1, 2] [1, 2, 3]',lines:['a = [1, 2]','b = a.copy()','b.append(3)','print(a, b)'],extra:['b = a'],hints:['<code>a</code> harus tetap isi dua, <code>b</code> isi tiga','Dua potongan bikin <code>b</code>. Yang mana yang ngasih kotak sendiri?']},
+  {out:'[5, 6, 0]',lines:['def tambah_nol(l):','    l.append(0)','skor = [5, 6]','tambah_nol(skor)','print(skor)'],extra:['    l = l + [0]'],hints:['Fungsinya gak ngasih balik apa apa, tapi <code>skor</code> harus berubah','Dari dua isi fungsi itu, mana yang ngubah kotak dan mana yang cuma mindahin panah?']}],
+ ubah:[
+  {task:['Yang diubah harusnya cuma <code>kerja</code>. Bikin <code>awal</code> tetap [3, 1]','Output-nya [3, 1], lalu [3, 1, 9]'],code:'awal = [3, 1]\nkerja = awal\nkerja.append(9)\nprint(awal)\nprint(kerja)',sol:'awal = [3, 1]\nkerja = awal.copy()\nkerja.append(9)\nprint(awal)\nprint(kerja)',out:'[3, 1]\n[3, 1, 9]',
+   hints:['Habis baris 2, ada berapa kotak?','Baris 2 cuma nambah nama. Yang dibutuhin kotak kedua','Salinannya dibikin pakai <code>.copy()</code> atau <code>[:]</code>']},
+  {task:['<code>dobel(l)</code> sekarang ngasih list baru. Ubah biar list <strong>aslinya</strong> yang jadi dobel','Tiga baris paling bawah gak usah disentuh. Output-nya [2, 8]'],code:'def dobel(l):\n    hasil = []\n    for n in l:\n        hasil.append(n * 2)\n    return hasil\n\na = [1, 4]\ndobel(a)\nprint(a)',sol:'def dobel(l):\n    for i in range(len(l)):\n        l[i] = l[i] * 2\n\na = [1, 4]\ndobel(a)\nprint(a)',out:'[2, 8]',habis:[['l = [3, 5, 0]\nasli = l','dobel(l)',{l:'[6, 10, 0]','l is asli':'True'}]],
+   hints:['Baris 8 gak nyimpen hasilnya. Jadi yang harus berubah apanya?','Ngubah kotaknya lewat <code>l[i] = ...</code>. Loop-nya butuh nomor','Nomornya dari <code>range(len(l))</code>. Wadah <code>hasil</code> gak kepakai lagi']}],
+ benerin:[
+  {task:['<code>reset(l)</code> harusnya ngosongin list yang dikirim','Habis dipanggil, skor masih penuh'],code:'def reset(l):\n    l = []\n\nskor = [7, 9]\nreset(skor)\nprint(skor)',sol:'def reset(l):\n    l.clear()\n\nskor = [7, 9]\nreset(skor)\nprint(skor)',out:'[]',habis:[['l = [1, 2, 3]\nasli = l','reset(l)',{l:'[]','l is asli':'True'}]],
+   hints:['Baris 2 ngubah kotaknya, atau mindahin panah <code>l</code>?','Panah <code>skor</code> gak ikut pindah, jadi kotak lamanya masih penuh','Ada method buat ngosongin list di tempat: <code>clear</code>']},
+  {task:['<code>tambah(l, x)</code> harusnya ngasih list baru, dan list yang lama gak berubah','Yang keluar harusnya [1, 2], lalu [1, 2, 3]'],code:'def tambah(l, x):\n    hasil = l\n    hasil.append(x)\n    return hasil\n\na = [1, 2]\nb = tambah(a, 3)\nprint(a)\nprint(b)',sol:'def tambah(l, x):\n    hasil = l.copy()\n    hasil.append(x)\n    return hasil\n\na = [1, 2]\nb = tambah(a, 3)\nprint(a)\nprint(b)',out:'[1, 2]\n[1, 2, 3]',habis:[['l = [5]','baru = tambah(l, 8)',{baru:'[5, 8]',l:'[5]'}]],
+   hints:['<code>hasil = l</code> bikin list baru gak?','Di baris 2, <code>hasil</code>, <code>l</code>, dan <code>a</code> nunjuk ke kotak yang sama','Salin dulu sebelum di-<code>append</code>']}],
+ bikin:[
+  {task:['Tulis fungsi <code>geser(l)</code> yang mindahin isi paling depan ke paling belakang','Ubah list aslinya, gak usah <code>return</code>. [1, 2, 3] jadi [2, 3, 1]. List-nya gak pernah kosong'],code:'',sol:'def geser(l):\n    l.append(l.pop(0))',habis:[['l = [1, 2, 3]\nasli = l','geser(l)',{l:'[2, 3, 1]','l is asli':'True'}],['l = [7]','geser(l)',{l:'[7]'}],['l = [4, 4, 5]','geser(l)',{l:'[4, 5, 4]'}]],
+   hints:['Ambil yang depan, terus tempel di belakang. Method apa yang ngambil sekaligus ngapus?','<code>x = l.pop(0)</code> ngasih isi yang paling depan','<code>l = l[1:] + [l[0]]</code> bikin kotak baru, jadi yang di luar gak berubah. Pakai method']},
+  {task:['Tulis fungsi <code>naikin(l, n)</code> yang nambahin n ke semua isi list','Ubah list aslinya, gak usah <code>return</code>. [1, 5] dengan n = 10 jadi [11, 15]'],code:'',sol:'def naikin(l, n):\n    for i in range(len(l)):\n        l[i] = l[i] + n',habis:[['l = [1, 5]\nasli = l','naikin(l, 10)',{l:'[11, 15]','l is asli':'True'}],['l = []','naikin(l, 3)',{l:'[]'}],['l = [2, 2, 2]','naikin(l, -2)',{l:'[0, 0, 0]'}]],
+   hints:['<code>for x in l: x = x + n</code> ngubah list-nya gak?','Yang ngubah kotak itu <code>l[i] = ...</code>. Jadi loop-nya butuh nomor','Nomornya dari <code>range(len(l))</code>']},
+  {task:['Tulis fungsi <code>buang(l, x)</code> yang ngapus <strong>semua</strong> x dari list aslinya','Gak usah <code>return</code>. [1, 2, 1, 1] dengan x = 1 jadi [2]. Kalau x gak ada, list-nya tetap'],code:'',sol:'def buang(l, x):\n    while x in l:\n        l.remove(x)',habis:[['l = [1, 2, 1, 1]\nasli = l','buang(l, 1)',{l:'[2]','l is asli':'True'}],['l = [3, 4]','buang(l, 9)',{l:'[3, 4]'}],['l = [5, 5]','buang(l, 5)',{l:'[]'}]],
+   hints:['<code>remove</code> ngapus semuanya, atau cuma yang pertama?','Ulangi selama x masih ada di list','Ngecek masih ada atau enggak: <code>x in l</code>. Itu bisa jadi syarat <code>while</code>']}],
+ kertas:[
+  {code:'a = [1, 2]\nb = a\nc = a[:]\nb[0] = 9\na = a + [3]\na[1] = 7\nprint(a)\nprint(b)\nprint(c)\nprint(a is b, b == c)',hints:['Gambar kotaknya. Habis baris 3 ada dua kotak: siapa nunjuk ke mana?','Baris 4 ngubah kotak yang dipunyai <code>a</code> dan <code>b</code> bareng. Baris 5 bikin kotak ketiga','Habis baris 5, <code>a</code> sendirian. Baris 6 gak ngaruh ke <code>b</code>']},
+  {code:'def f(l, n):\n    l.append(n)\n    n = n + 1\n    l = [n]\n    l.append(0)\n    return l\n\nx = [5]\nn = 1\ny = f(x, n)\nprint(x)\nprint(y)\nprint(n)\nf(x, 8)\nprint(x)',hints:['Waktu fungsi dipanggil, <code>l</code> dan <code>x</code> nunjuk ke kotak yang sama','Baris 4 mindahin panah <code>l</code>. Habis itu, <code>append</code> masuk ke kotak yang mana?','<code>f(x, 8)</code> hasilnya gak disimpan, tapi baris 2 tetap ngubah <code>x</code>']}]}
 ];

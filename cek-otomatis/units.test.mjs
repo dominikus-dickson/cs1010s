@@ -13,7 +13,7 @@ for(const u of UNITS){
   const c=x.c??u.ver[x.v].code,L=c.split('\n');[...x.l,...Object.keys(x.n)].forEach(l=>assert(L[l-1],w+' baris '+l));
   if(x.loop){assert(/while/.test(c));return}
   const r=run(c,{inp:x.inp||[]});assert.equal(r.error?.type??null,x.e??null,w);assert(x.t||x.o!==undefined,w);if(x.o!==undefined)assert.equal(clean(r.out),x.o,w);
-  if(x.b){const s=r.steps.at(-1);assert.deepEqual([s.frames[0].vars.filter(v=>v[2]!==undefined).map(v=>[v[0],v[2]]),s.heap],[x.b.v,x.b.h],w+': gambar kotak')}
+  if(x.b){const s=r.steps.at(-1);assert.deepEqual([s.frames[0].vars.filter(v=>v[2]!==undefined).map(v=>[v[0],v[2]]),s.heap,s.open||[]],[x.b.v,x.b.h,x.b.o||[]],w+': gambar kotak')}
   /* catatan bentuk "nama = nilai" harus sama dengan isi variabelnya habis baris itu jalan */
   for(const [l,t] of Object.entries(x.n)){const m=t.match(/^(\w+) = ([^,]+)/);if(!m)continue;const s=r.steps.filter(s=>s.l==l).at(-1);assert.equal(s?.frames[0].vars.find(v=>v[0]==m[1])?.[1],m[2],w+': '+t)}}));
  test(`Unit ${u.n}: soal pilihan`,()=>{
@@ -34,7 +34,7 @@ test('kunci soal pilihan cocok sama Python',()=>{
  const q0=U(0).quiz,r=run(q0.code);assert.equal(clean(r.out).split('\n').join(', '),key(q0));assert(r.error);
  assert.equal(lines(U(1).quiz.code)[0],`<class '${key(U(1).quiz)}'>`);
  assert.equal(V(U(2).quiz.code,'b'),key(U(2).quiz));assert.equal(V(U(7).quiz.code,'x'),key(U(7).quiz));assert.equal(V(U(10).quiz.code,'n'),key(U(10).quiz));
- for(const n of [3,4,5,6,8,9,13,18,19,20])assert.equal(all(lines(U(n).quiz.code)),key(U(n).quiz),'Paham unit '+n);
+ for(const n of [3,4,5,6,8,9,13,18,19,20,21,22,23])assert.equal(all(lines(U(n).quiz.code)),key(U(n).quiz),'Paham unit '+n);
  for(const n of [11,12,14,17])assert.equal(lines(U(n).quiz.code).join(', '),key(U(n).quiz));
  /* unit 16: cuma satu rumus yang ngasih deretan yang sama */
  {const q=U(16).quiz,w=lines(q.code).join();q.opts.forEach((o,i)=>assert.equal(lines(`for k in range(1, 5):\n    print(${o[0]})`).join()==w,i==q.r,o[0]))}
@@ -46,7 +46,8 @@ test('isi kunci kertas',()=>assert.deepEqual(Object.fromEntries(UNITS.map(u=>[u.
  10:['8|7','5|5|8|8|9'],11:['1|5|12|7','11|3'],12:['1|4|9|7','4|48|483|0'],
  13:['sem|ang|at|smna|gat','p|ap|iap|ap'],14:['5|3|1|15','4|47|472|3','.|.cba'],15:['4321|1234|2112|False','53|5|5|12'],
  16:['2|5|10|17|16','4|9|20|2'],17:['2|4|6','0|1|3'],18:['6|7|True|7','...#|..###|.#####'],
- 19:['(1, 2)|False|True|2','((5, 6),)|6|False|()|Error'],20:['2|(5, 2)|5 3|False',"0|7|('kopi', 3)|r"]}));
+ 19:['(1, 2)|False|True|2','((5, 6),)|6|False|()|Error'],20:['2|(5, 2)|5 3|False',"0|7|('kopi', 3)|r"],
+ 21:['7|-2|4','(3, 0, 6, -1)|(5, 8)|(3, 6)|0'],22:['[4, 1, 7, 4]|1 3|[1, 7, 4]|None','[1, 2, [3], 4, 5]|5 [3]|[9, [3], 4]|2|Error'],23:['[9, 7, 3]|[9, 2]|[1, 2]|False False','[5, 1]|[2, 0]|1|[5, 1, 8]']}));
 const bad=(n,k,i,code,re)=>test(`salah umum, unit ${n} ${k} ${i}: ${re}`,()=>assert.match(strip((J(U(n)[k][i],code)||['LOLOS']).join(' / ')),re));
 bad(0,'ubah',0,'print("Bangun")\nprint("Sarapan")\nprint("Sikat gigi")',/baris 2 belum pas/);
 bad(0,'ubah',0,'print("Bangun")\nprint(Sikat gigi)\nprint("Sarapan")',/baris 2/);

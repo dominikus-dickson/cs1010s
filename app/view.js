@@ -54,12 +54,13 @@ view()}
 addEventListener('resize',()=>{if(!$('.desk'))return;stop();view()});addEventListener('scroll',e=>{if(e.target==document)stop()},true);
 /* tooltip: yang pertama nunggu, sebelahnya langsung */
 const tip=$('#tip');let tt,warm=0;
-const tipOn=b=>b.matches('.fold')||$('#app').classList.contains('rail');
+/* nama unit dan phase: cuma muncul kalau tulisannya kepotong */
+const tipOn=b=>{const rail=$('#app').classList.contains('rail'),t=b.closest('.units')&&b.querySelector('strong');return t?!rail&&t.scrollWidth>t.clientWidth:b.matches('.fold')||rail};
 function showTip(b,first){tip.textContent=b.dataset.tip;tip.className='show'+(first?' first':'');const r=b.getBoundingClientRect(),side=b.closest('.nav');
- tip.style.left=Math.max(6,Math.min(innerWidth-tip.offsetWidth-6,side?r.right+8:r.left+r.width/2-tip.offsetWidth/2))+'px';tip.style.top=(side?r.top+r.height/2-tip.offsetHeight/2:r.bottom+8)+'px'}
+ tip.style.left=Math.max(6,Math.min(innerWidth-tip.offsetWidth-6,side?side.getBoundingClientRect().right+8:r.left+r.width/2-tip.offsetWidth/2))+'px';tip.style.top=(side?r.top+r.height/2-tip.offsetHeight/2:r.bottom+8)+'px'}
 export function hideTip(){clearTimeout(tt);if(tip.className)warm=Date.now();tip.className=''}
-document.addEventListener('pointerover',e=>{const b=e.target.closest('[data-tip]');if(!b||!tipOn(b)||e.pointerType=='touch'||b.contains(e.relatedTarget))return;clearTimeout(tt);if(Date.now()-warm<300)showTip(b,false);else tt=setTimeout(()=>showTip(b,true),600)});
+document.addEventListener('pointerover',e=>{const b=e.target.closest('[data-tip]');if(!b||e.pointerType=='touch'||b.contains(e.relatedTarget))return;clearTimeout(tt);if(Date.now()-warm<300&&tipOn(b))showTip(b,false);else tt=setTimeout(()=>tipOn(b)&&showTip(b,true),500)});
 document.addEventListener('pointerout',e=>{const b=e.target.closest('[data-tip]');if(b&&!b.contains(e.relatedTarget))hideTip()});
 document.addEventListener('focusin',e=>{const b=e.target.closest('[data-tip]');if(b&&tipOn(b)&&b.matches(':focus-visible'))showTip(b,false)});
-document.addEventListener('focusout',hideTip);document.addEventListener('pointerdown',hideTip);
+document.addEventListener('focusout',hideTip);document.addEventListener('pointerdown',hideTip);document.addEventListener('wheel',hideTip,{passive:true});
 

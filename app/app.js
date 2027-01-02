@@ -77,7 +77,7 @@ const row=(...x)=>{const a=x.flat().filter(Boolean),L=a.filter(h=>h.startsWith('
 const head=(t,r='')=>`<h2 class="at">${t}<span>${r}</span></h2>`;
 /* contoh kode di tiap poin Paham, gaya VS Code: barisnya disorot, catatannya di ujung baris, output-nya di bawah */
 const example=x=>{const c=(x.c??U().ver[x.v].code).split('\n');
- return `<figure class="eg" aria-label="Contoh kode"><div class="eg-t"><span class="py">py</span>contoh.py</div><div class="eg-c">${c.map((t,i)=>`<div class="egl ${x.l.includes(i+1)?'on':''}"><span>${i+1}</span><pre>${hi(t)}</pre>${x.n[i+1]?`<em>${esc(x.n[i+1])}</em>`:''}</div>`).join('')}</div>${x.t?`<table>${x.t.map((r,i)=>`<tr>${r.map(d=>i?`<td>${esc(d)}</td>`:`<th>${esc(d)}</th>`).join('')}</tr>`).join('')}</table>`:x.o!==undefined?`<div class="eg-o"><small>Output</small>${esc(x.o).replace(/\n/g,'<br>')}${x.e?`<br><b>${x.e}</b>`:''}</div>`:''}${x.b?`<div class="eg-b">${gambar(x.b.v.map(v=>[...v,'']),x.b.h)}</div>`:''}</figure>`};
+ return `<figure class="eg" aria-label="Contoh kode"><div class="eg-t"><span class="py">py</span>contoh.py</div><div class="eg-c">${c.map((t,i)=>`<div class="egl ${x.l.includes(i+1)?'on':''}"><span>${i+1}</span><pre>${hi(t)}</pre>${x.n[i+1]?`<em>${esc(x.n[i+1])}</em>`:''}</div>`).join('')}</div>${x.t?`<table>${x.t.map((r,i)=>`<tr>${r.map(d=>i?`<td>${esc(d)}</td>`:`<th>${esc(d)}</th>`).join('')}</tr>`).join('')}</table>`:x.o!==undefined?`<div class="eg-o"><small>Output</small>${esc(x.o).replace(/\n/g,'<br>')}${x.e?`<br><b>${x.e}</b>`:''}</div>`:''}${x.b?`<div class="eg-b">${gambar(x.b.v.map(v=>[...v,'']),x.b.h,x.b.o)}</div>`:''}</figure>`};
 const task=([a,b])=>`<p class="txt short-t">${a}${b?`<small>${b}</small>`:''}</p>`;
 const goal=(t,x)=>`<div class="goal well"><small>${t}</small>${esc(x).replace(/\n/g,'<br>')}</div>`;
 const say=()=>{const m=S.msg;if(!m)return'';return `<p class="hint tight ${S.told?'':S.win?'win':'lose'}" role="status">${m.v?`<b class="verdict">${m.v}</b>`:''}${m.t[0]}<small>${m.t[1]}</small>${m.h?`<small>${m.h}</small>`:''}</p>`};
@@ -147,13 +147,15 @@ function zones(){const r=res(),s=at(),out=[],all=r?.steps||[],c=all[s];
  const mainSt=!c?(r?.error?'err':'idle'):top.id==0?(c.k=='error'?'err':done?'end':'live'):c.k=='error'?'err':'wait';
  const mn=names(f=>f.id==0);
  out.push({key:0,who:['Kode utama','di luar fungsi'],st:mainSt,body:fill(c?.frames[0],mn)||'<span class="empty">Belum ada variabel</span>'});
- for(const [fn] of r?.defs||[]){if(out.some(z=>z.fn==fn))continue;const ns=names(f=>f.fn==fn&&f.id),live=c?c.frames.filter(f=>f.fn==fn&&f.id):[];
+ /* lambda gak punya nama, jadi gak ada di daftar def */
+ const lam=all.some(x=>x.frames.some(f=>f.fn=='<lambda>'))?[['<lambda>']]:[],nama=fn=>fn=='<lambda>'?'Lambda':`Fungsi ${esc(fn)}`;
+ for(const [fn] of [...r?.defs||[],...lam]){if(out.some(z=>z.fn==fn))continue;const ns=names(f=>f.fn==fn&&f.id),live=c?c.frames.filter(f=>f.fn==fn&&f.id):[];
   /* rekursi dalam: mesin cuma ngirim sebagian panggilan, yang di tengah diringkas jadi satu baris */
   if(live.length)live.forEach((f,i)=>{const deep=c.skip&&c.frames.indexOf(f)>3?c.skip:0;
    if(deep&&!out.some(z=>z.key=='skip'))out.push({key:'skip',who:[`${deep} panggilan lagi`,'gak ditampilin'],st:'wait',body:''});
-   out.push({fn,key:f.id,who:[`Fungsi ${esc(fn)}`,live.length>1?`panggilan ke-${i+1+deep}`:'di dalam fungsi'],st:f==top?(c.k=='error'?'err':'live'):'wait',say:f==top&&c.k=='return'&&c.ret.length<13?`Ngirim ${esc(c.ret)}`:'',body:fill(f,ns)+'<span class="exit"></span>'})});
+   out.push({fn,key:f.id,who:[nama(fn),live.length>1?`panggilan ke-${i+1+deep}`:'di dalam fungsi'],st:f==top?(c.k=='error'?'err':'live'):'wait',say:f==top&&c.k=='return'&&c.ret.length<13?`Ngirim ${esc(c.ret)}`:'',body:fill(f,ns)+'<span class="exit"></span>'})});
   else{let last=null;for(let i=s;i>=0&&!last;i--)last=all[i].frames.findLast(f=>f.fn==fn&&f.id);
-   out.push({fn,key:last?last.id:fn,who:[`Fungsi ${esc(fn)}`,'di dalam fungsi'],st:last?'end':s<0?'idle':'ready',body:ns.map(k=>{const v=last?.vars.find(x=>x[0]==k);return cell(k,v?v[1]:'?',v?'gone':'none')}).join('')+'<span class="exit"></span>'})}}
+   out.push({fn,key:last?last.id:fn,who:[nama(fn),'di dalam fungsi'],st:last?'end':s<0?'idle':'ready',body:ns.map(k=>{const v=last?.vars.find(x=>x[0]==k);return cell(k,v?v[1]:'?',v?'gone':'none')}).join('')+'<span class="exit"></span>'})}}
  return out}
 
 /* paling banyak berapa baris yang bakal muncul di panel variabel. dihitung dari seluruh jalannya kode, biar ukurannya gak ganti di tengah */
@@ -163,10 +165,10 @@ const tallest=r=>!r?0:r.tall??=Math.max(0,...r.steps.map(s=>s.frames.length+r.de
 
 /* catatan kecil di ujung baris kode */
 function inline(){const r=S.tr?.res,s=at(),m=new Map();if(!r||s<0)return m;const c=r.steps[s],alive=new Set(c.frames.map(f=>f.id));
- for(let i=0;i<=s;i++){const x=r.steps[i],f=x.frames.at(-1);if(!alive.has(f.id)||!['assign','for','call'].includes(x.k)||!x.set?.length)continue;
+ for(let i=0;i<=s;i++){const x=r.steps[i],f=x.frames.at(-1);if(x.isi&&alive.has(f.id))m.set(x.l,x.isi.join(' = '));if(!alive.has(f.id)||!['assign','for','call'].includes(x.k)||!x.set?.length)continue;
   m.set(x.l,x.set.map(k=>`${k} = ${(f.vars.find(v=>v[0]==k)||[])[1]}`).join(', '))}
  /* rekursi: yang nunggu bisa ada di baris yang sama dengan yang lagi jalan. yang jalan yang menang */
- if(c.k!='call')m.delete(c.frames.slice(0,-1).some(f=>f.line==c.l)?c.l:0);c.frames.slice(0,-1).forEach((f,i)=>f.line&&f.line!=c.l&&m.set(f.line,`nunggu ${c.frames[i+1].fn} selesai`));return m}
+ if(c.k!='call')m.delete(c.frames.slice(0,-1).some(f=>f.line==c.l)?c.l:0);c.frames.slice(0,-1).forEach((f,i)=>f.line&&f.line!=c.l&&m.set(f.line,`nunggu ${c.frames[i+1].fn.replace(/[<>]/g,'')} selesai`));return m}
 
 function term(){const r=res(),s=at(),c=S.tr?cur():null;if(!r)return'<div class="cmd">&gt; python '+(poin()?'coba':'latihan')+'.py</div>';
  const upto=S.tr?c?c.out:0:r.out.length,from=c?(S.tr.s?r.steps[s-1].out:0):0,L=r.out.slice(0,upto).replace(/\n$/,'').split('\n'),has=upto>0;
@@ -186,7 +188,7 @@ function langkah(){const on=pilih>=0&&phone.matches,e=$('.langkah');$('.nav').cl
 const MENU='<path d="M4 7h16M4 12h16M4 17h16"/>';
 function shell(){$('#app').innerHTML=`<nav class="nav card low" lang="en" aria-label="Main menu"><button class="shut" data-a="rail" aria-label="Close menu">${ic(I.x.replace(/pathLength="1" /g,''),22,2.2)}</button><div class="brand">${LOGO}<div class="name"><span role="img" aria-label="CS1010S"><b aria-hidden="true">CS1010S</b></span><p class="made">${CREDIT} · ${APP_VERSION}</p></div></div>
  ${[['learn','Learn','Main'],['play','Visualizer','Practice'],['bank','Patterns',''],['miss','Mistakes',''],['ujian','Exams','']].map(([i,t,h])=>`${h?`<h2>${h}</h2>`:''}<button data-tip="${t}" aria-label="${t}" data-a="page" data-i="${i}">${ic(i=='miss'?I.book:i=='ujian'?I.exam:I[i])}<span>${t}</span>${i=='miss'?'<span class="sisa" hidden></span>':i=='ujian'?'<span class="sisa lama" hidden></span>':''}</button>`).join('')}
- <div class="units">${phases.map((p,k)=>`<button class="ph" data-a="fase" data-i="${k}" aria-controls="ph-${k}">${ic('<path d="M9 5l7 7-7 7"/>',16,2.4)}<strong>${p}</strong><small></small></button><div class="ph-b" id="ph-${k}"><div>${UNITS.map((u,i)=>u.phase==p?`<button data-a="unit" data-i="${i}"><b>${u.n}</b><strong>${u.title}</strong><em hidden aria-label="selesai">${ic(I.ok,13,3.4)}</em></button>`:'').join('')}</div></div>`).join('')}</div>
+ <div class="units">${phases.map((p,k)=>`<button class="ph" data-tip="${p}" data-a="fase" data-i="${k}" aria-controls="ph-${k}">${ic('<path d="M9 5l7 7-7 7"/>',16,2.4)}<strong>${p}</strong><small></small></button><div class="ph-b" id="ph-${k}"><div>${UNITS.map((u,i)=>u.phase==p?`<button data-tip="${u.title}" data-a="unit" data-i="${i}"><b>${u.n}</b><strong>${u.title}</strong><em hidden aria-label="selesai">${ic(I.ok,13,3.4)}</em></button>`:'').join('')}</div></div>`).join('')}</div>
  <div class="foot">${akun.owner()?`<button data-tip="Dashboard" aria-label="Dashboard" data-a="page" data-i="dash">${ic(I.dash)}<span>Dashboard</span></button>`:''}<button data-tip="Settings" aria-label="Settings" data-a="set">${ic(I.set)}<span>Settings</span></button><p id="msg" role="status"></p><button class="fold" data-a="rail">${ic(I.fold)}</button></div></nav>
 <div class="langkah" role="group"></div>
 <div class="scrim" data-a="rail" aria-hidden="true"></div>
@@ -238,9 +240,11 @@ function paint(){const k=kindOf(),c=cur(),act=document.activeElement?.dataset?.a
  zb.classList.toggle('padat',tallest(res())>4||rame(res()));zb.classList.toggle('rame',rame(res())&&tallest(res())<5);
  $$('.zone').forEach((e,i)=>{const z=Z[i],st=$('.st',e);e.dataset.z=z.key;e.classList.toggle('live',z.st=='live');put($('.who',e),`${z.who[0]}<small>${z.who[1]}</small>`);st.className='st '+z.st;put(st,z.say||ST[z.st]);if(put($('.cells',e),z.body))$$('.cell',e).forEach(x=>fadeIn(x))});
  put($('[data-r=kisi]'),c?kisi(S.tr.res,S.tr.s):'');put($('[data-r=panah]'),kotak(c));
+ /* HP: kode yang punya gambar kotak dapet panel lebih tinggi dari awal sampai akhir, biar gak geser di tengah */
+ $('.desk').classList.toggle('bergambar',!!S.tr&&S.tr.res.steps.some(s=>s.heap));
  /* HP: output dan variabel gantian di satu tempat. yang muncul = yang barusan berubah. bisa diganti sendiri */
  if(said)see(!c||$('[data-m=out],.err',$('.term'))?'out':'memo');else if(c&&seenAt!==c)see('memo');seenAt=c;
- const lv=$('.zone.live'),M=$('.memo');if(c&&lv){const a=lv.offsetTop-M.offsetTop,b=a+lv.offsetHeight;if(a<M.scrollTop)M.scrollTop=a-8;else if(b>M.scrollTop+M.clientHeight)M.scrollTop=b-M.clientHeight+12}
+ const lv=$('.zone.live'),M=$('.memo');if(c&&lv){const a=lv.offsetTop-M.offsetTop,g=$('[data-r=panah]'),z=g.offsetTop-M.offsetTop+g.offsetHeight,b=c.heap&&z-a<=M.clientHeight?z:a+lv.offsetHeight;if(a<M.scrollTop)M.scrollTop=a-8;else if(b>M.scrollTop+M.clientHeight)M.scrollTop=b-M.clientHeight+12}
  runs();$('.tutor').classList.toggle('up',!c&&(!writes()||poin()));
  /* sorotan baris */
  const h=$('.hl'),l=c?.l||0;if(h){h.classList.toggle('err',c?.k=='error');if(l){const y=`translateY(${(l-1)*33}px)`;if(!+h.style.opacity){h.style.transition='opacity 160ms ease';h.style.transform=y;void h.offsetWidth;h.style.transition=''}h.style.transform=y;const p=10+(l-1)*33;if(p<L.scrollTop)L.scrollTop=p-10;else if(p+43>L.scrollTop+L.clientHeight)L.scrollTop=p+43-L.clientHeight}h.style.opacity=l?1:0}

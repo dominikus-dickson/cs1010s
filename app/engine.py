@@ -6,6 +6,7 @@ import ast
 import io
 import json
 import linecache
+import re
 import sys
 import traceback
 
@@ -13,8 +14,8 @@ FN = 'latihan.py'
 MAX_STEPS = 1000       # langkah yang disimpan buat ditonton
 MAX_LINES = 60_000     # baris yang boleh jalan sebelum dianggap gak selesai
 MAX_OUT = 20_000
-KOTAK = 24             # tuple yang digambar paling banyak sekaligus
-ISI = 12               # isi satu tuple yang digambar
+KOTAK = 24             # tuple dan list yang digambar paling banyak sekaligus
+ISI = 12               # isi satu kotak yang digambar
 DEEP = 12              # panggilan yang ditampilin sekaligus. sisanya diringkas jadi satu angka
 
 
@@ -38,11 +39,27 @@ class Out(io.TextIOBase):
         return len(t)
 
 
+SRC = None              # kode yang lagi jalan. dipakai buat nampilin lambda persis kayak yang ditulis
+
+
+def lam(c):
+    """Potongan kode asli dari satu lambda. Kalau ada beberapa di satu baris, dicocokin dari posisi isinya."""
+    at = [(a, x) for a, _, x, _ in c.co_positions() if a and x is not None][1:] or [(c.co_firstlineno, 0)]
+    for n in ast.walk(SRC.tree) if SRC else ():
+        b = getattr(n, 'body', None)
+        if isinstance(n, ast.Lambda) and n.lineno == n.end_lineno == at[-1][0] and b.col_offset <= at[-1][1] < b.end_col_offset:
+            deep = [x for x in ast.walk(b) if isinstance(x, ast.Lambda) and x.body.col_offset <= at[-1][1] < x.body.end_col_offset]
+            if not deep:
+                return n
+    return None
+
+
 def show(v):
     try:
         if callable(v) and hasattr(v, '__name__'):
-            return v.__name__
-        r = repr(v)
+            n = lam(v.__code__) if v.__name__ == '<lambda>' else None
+            return SRC.text(SRC.span(n)) if n else v.__name__
+        r = re.sub(r' at 0x[0-9a-fA-F]+>', '>', repr(v))
     except Exception:
         r = '<' + type(v).__name__ + '>'
     return r if len(r) <= 60 else r[:57] + '...'
@@ -119,8 +136,9 @@ def stored(n):
 
 
 def boxes(heap, seen, v):
-    """Nomor kotaknya di heap kalau v itu tuple. Tuple yang sama selalu dapet nomor yang sama."""
-    if type(v) is not tuple or not v:
+    """Nomor kotaknya di heap kalau v itu tuple atau list. Yang sama selalu dapet nomor yang sama.
+    List kosong tetap digambar, soalnya dia masih bisa diisi."""
+    if type(v) not in (tuple, list) or v == ():
         return None
     if id(v) in seen:
         return seen[id(v)]
@@ -145,10 +163,11 @@ class Tracer:
         self.ret = None       # nilai yang baru dibalikin fungsi, belum dipakai pemanggil
         self.crash = None
         self.busy = False
+        self.old = {}         # isi tiap list di langkah sebelumnya
 
     # ---- isi layar pada satu saat
     def snap(self):
-        fr, st, heap, seen = [], self.stack, [], {}
+        fr, st, heap, seen, keep = [], self.stack, [], {}, []
         if len(st) > DEEP:      # rekursi dalam: kode utama, 3 panggilan pertama, sama yang paling baru
             st = st[:4] + st[4 - DEEP:]
         for f in st:
@@ -156,12 +175,34 @@ class Tracer:
             for k, v in list(f['frame'].f_locals.items()):
                 if k.startswith('__') or type(v).__name__ in ('module', 'type'):
                     continue
-                if f['id'] == 0 and callable(v):
-                    continue
+                if f['id'] == 0 and callable(v) and getattr(v, '__name__', k) == k:
+                    continue       # fungsi yang dibikin def gak usah ditampilin. yang dikasih nama lain ditampilin
+                keep.append(v)
                 r = boxes(heap, seen, v)
                 vs.append([k, show(v)] if r is None else [k, show(v), r])
             fr.append({'id': f['id'], 'fn': f['name'], 'line': f['line'], 'vars': vs})
-        return {'frames': fr, 'heap': heap} if heap else {'frames': fr}
+        if not heap:
+            self.old = {}
+            return {'frames': fr}
+        res, lists = {'frames': fr, 'heap': heap}, {}
+
+        def walk(v):
+            if id(v) in seen and id(v) not in lists:
+                lists[id(v)] = list(map(show, v[:ISI])) if type(v) is list else None
+                for x in v[:ISI]:
+                    walk(x)
+        for v in keep:
+            walk(v)
+        op = sorted(seen[i] for i, r in lists.items() if r is not None)
+        if op:
+            res['open'] = op
+            # isi yang beda dari langkah sebelumnya: [nomor kotak, nomor isi]
+            new = [[seen[i], k] for i, r in lists.items() if r is not None and self.old.get(i) is not None
+                   for k, x in enumerate(r) if k >= len(self.old[i]) or self.old[i][k] != x]
+            if new:
+                res['ubah'] = new
+        self.old = lists
+        return res
 
     def skip(self):
         return {'skip': len(self.stack) - DEEP} if len(self.stack) > DEEP else {}
@@ -190,6 +231,15 @@ class Tracer:
         k, kw, fly = kind(n), {}, []
         loc = f['frame'].f_locals
         names = [x for x in stored(n) if x in loc]
+        if f['name'] == '<lambda>':
+            k, names = 'return', []
+        elif k in ('expr', 'assign', 'other') and not names:      # l.append(4), l[0] = 9, del l[0]
+            t = n.value.func if isinstance(n, ast.Expr) and isinstance(n.value, ast.Call) else \
+                n.targets[0] if isinstance(n, (ast.Assign, ast.Delete)) else getattr(n, 'target', None)
+            while isinstance(t, (ast.Attribute, ast.Subscript)):
+                t = t.value
+            if isinstance(t, ast.Name) and type(loc.get(t.id)) is list:
+                kw['isi'] = [t.id, show(loc[t.id])]
         if names:
             kw['set'] = names
         if k in ('def', 'class'):
@@ -232,7 +282,11 @@ class Tracer:
         line, end, a, b = pos
         call = next((x for x in ast.walk(self.src.tree) if isinstance(x, ast.Call)
                      and (x.lineno, x.end_lineno, x.col_offset, x.end_col_offset) == (line, end, a, b)), None)
-        if not call or any(isinstance(x, ast.Starred) for x in call.args):
+        if not call or any(isinstance(x, ast.Starred) for x in call.args) or not isinstance(call.func, ast.Name):
+            return []
+        # yang dipanggil di baris itu bisa jadi map, dan map yang manggil fungsi ini
+        who = caller.f_locals.get(call.func.id, caller.f_globals.get(call.func.id))
+        if getattr(who, '__code__', None) is not rec['frame'].f_code:
             return []
         c = rec['frame'].f_code
         params = c.co_varnames[:c.co_argcount]
@@ -289,6 +343,9 @@ class Tracer:
                 else:
                     n = self.src.at.get(f['line'])
                     sp = self.src.span(n.value) if isinstance(n, ast.Return) and n.value else None
+                    if f['name'] == '<lambda>':
+                        n = lam(frame.f_code)
+                        sp = self.src.span(n.body) if n else None
                     self.finish(f, show(arg))
                     self.ret = {'fn': f['name'], 'id': f['id'], 'span': sp}
             self.stack.remove(f)
@@ -355,6 +412,7 @@ def facts(tree):
     return {
         'consts': [repr(x.value) for x in W if isinstance(x, ast.Constant)],
         'calls': [x.func.id for x in W if isinstance(x, ast.Call) and isinstance(x.func, ast.Name)],
+        'methods': [x.func.attr for x in W if isinstance(x, ast.Call) and isinstance(x.func, ast.Attribute)],
         'defs': [x.name for x in W if isinstance(x, ast.FunctionDef)],
         'syntax': sorted({type(x).__name__.lower() for x in W}),
         # fungsi mana yang manggil dirinya sendiri, dan mana yang isinya pengulangan
@@ -377,13 +435,15 @@ def facts(tree):
 
 
 def run(code, asks='{}'):
+    global SRC
+    SRC = None
     asks = json.loads(asks)
     code = code.replace('\r\n', '\n')
     linecache.cache[FN] = (len(code), None, [x + '\n' for x in code.split('\n')], FN)
     out = Out()
-    res = {'steps': [], 'out': '', 'error': None, 'full': False, 'defs': [], 'calls': {}, 'vars': {}, 'facts': None, 'echo': [], 'tries': [], 'tukar': {}}
+    res = {'steps': [], 'out': '', 'error': None, 'full': False, 'defs': [], 'calls': {}, 'vars': {}, 'facts': None, 'echo': [], 'tries': [], 'tukar': {}, 'habis': []}
     try:
-        src = Source(code)
+        src = SRC = Source(code)
         prog = ast.parse(code, FN)
         for x in ast.walk(prog):      # `except:` kosong gak boleh nelan sinyal berhenti dari Tracer
             if isinstance(x, ast.ExceptHandler) and x.type is None:
@@ -420,6 +480,15 @@ def run(code, asks='{}'):
                 exec(compile(asks['tukar'], '<soal>', 'exec'), ns)
                 for expr in asks.get('calls', []):
                     res['tukar'][expr] = ask(lambda: eval(expr, ns))
+            for ready, do, look in asks.get('habis', []):      # siapin, jalanin, terus liat isi variabelnya
+                room = dict(ns)
+
+                def job():
+                    exec(ready, room)
+                    exec(do, room)
+                r = ask(job)
+                r['look'] = {} if r['error'] else {x: show(eval(x, room)) for x in look}
+                res['habis'].append(r)
             for answers in asks.get('tries', []):      # program yang sama, ketikannya beda
                 res['tries'].append(ask(lambda: exec(prog, space(answers))))
     finally:

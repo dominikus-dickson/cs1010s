@@ -182,7 +182,7 @@ h1 .hp{display:none}
 .tok{position:fixed;left:0;top:0;z-index:20;pointer-events:none;font:600 20px/32px var(--mono);white-space:pre;color:#fff;will-change:transform}
 .tok i{position:absolute;inset:0 -11px;border-radius:9px;background:#1951fc;box-shadow:0 8px 20px -6px #000c}.tok span{position:relative}
 .swap{animation:swap var(--swap) var(--out)}@keyframes swap{from{opacity:0}}
-#tip{position:fixed;z-index:30;background:var(--s4);color:var(--tx);border-radius:8px;padding:6px 11px;font-size:14px;pointer-events:none;visibility:hidden;opacity:0}
+#tip{position:fixed;white-space:nowrap;z-index:30;background:var(--s4);color:var(--tx);border-radius:8px;padding:6px 11px;font-size:14px;pointer-events:none;visibility:hidden;opacity:0}
 #tip.show{visibility:visible;opacity:1}#tip.first{transition:opacity 125ms var(--out)}
 
 @media(max-width:900px){#app{--gut:42px}.g-col{display:none!important}.steps{display:none}.top{padding:12px 18px}.txt{min-height:80px}.opts{grid-template-columns:1fr 1fr}.ln .n{padding-right:12px}.ln .n::before,.hl::before{left:3px!important}.ln .iv{padding-left:16px}}
@@ -385,6 +385,7 @@ button.d-c{background:var(--s4);box-shadow:inset 0 1px 0 #ffffff1c,0 2px 0 #1114
  .out,.memo{flex:1 1 0;min-height:0;border:0}.out>h2,.memo>h2{display:none}.memo{overflow:hidden auto;padding:8px}.term{padding-top:8px}
  .desk:not([data-see=memo]) .memo,.desk[data-see=memo] .out,.desk.idle :is(.panel,.g-code){display:none}.desk.idle .vs{flex-grow:1}
  .tutor{order:4;flex:46 1 0;min-height:236px;overflow:hidden;padding:16px 16px 8px}.desk.idle .tutor{flex-grow:56}.here{display:none}
+ .desk.bergambar:not(.idle) .ide{flex-grow:69}.desk.bergambar:not(.idle) .tutor{flex-grow:37}
  .opts{grid-template-columns:1fr}.body .opts{gap:9px}.body .opts button{min-height:54px;font-size:18px}.body .q{font-size:21px;margin-bottom:14px}.piece{min-height:44px;overflow-x:auto}
  .dock{margin-top:8px;padding-top:6px}.hopb,.links .lnk{min-height:44px}
  .turn{place-items:center}.turn b{width:64px;height:64px;font-size:32px}.turn p{font-size:32px}.turn small{font-size:16px}
@@ -408,7 +409,7 @@ button.d-c{background:var(--s4);box-shadow:inset 0 1px 0 #ffffff1c,0 2px 0 #1114
 /* kotak dan panah: notasi Lecture 6. kotak terbuka = nama, kotak tertutup = tuple */
 [data-r=panah]{overflow-x:auto;padding:4px 10px 0;scrollbar-width:thin;scrollbar-color:#ffffff38 transparent}[data-r=panah]:empty{display:none}.eg-b{overflow-x:auto;padding:10px 14px 12px;border-top:1px solid var(--line);background:#0b0d12}
 .panah{display:block;max-width:none;font:500 14px var(--mono);fill:var(--tx);text-anchor:middle}.panah rect{fill:#ffffff0f;stroke:#c9cfdb;stroke-width:1.5}.panah path{fill:none;stroke:#c9cfdb;stroke-width:1.5}.panah circle{fill:#c9cfdb}.panah .pn-h{fill:#c9cfdb;stroke:none}.panah .pn-n{font-size:11px;fill:var(--mu)}.panah .pn-v{text-anchor:end;fill:#9cdcfe}.panah .pn-f{text-anchor:end;font:400 11px var(--ui);fill:var(--mu)}
-.pn-b path{stroke:var(--run-code)}.pn-b circle,.panah .pn-b .pn-h{fill:var(--run-code);stroke:none}
+.pn-b path{stroke:var(--run-code)}.panah .pn-b>text:not([class]){fill:var(--run-code)}.pn-b circle,.panah .pn-b .pn-h{fill:var(--run-code);stroke:none}
 /* Exams */
 .d-e{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:16px}.d-e li{display:grid;gap:2px;padding:10px 16px;border-radius:12px;background:var(--s2);box-shadow:inset 0 0 0 1px var(--ln2)}.d-e small{font-size:13px;color:var(--mu)}
 .sisa.lama{background:#6bb8ff26;color:#6bb8ff}.ujian h3{margin:22px 0 0;font-size:17px;font-weight:600}.ujian h3:first-child{margin-top:0}.ujian .d-list{margin-top:10px}.ujian .m-p>b{display:grid;place-items:center}.m-p em.u-n{color:var(--mu)}.u-s{font-size:14px;color:var(--mu)}

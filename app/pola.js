@@ -17,7 +17,10 @@ export const POLA=[
  {n:18,name:'Pakai helper',when:'Satu fungsi satu kerjaan, hasilnya dikirim balik',code:'def kuadrat(n):\n    return n * n\ntotal = 0\nfor i in range(1, 4):\n    total = total + kuadrat(i)\nprint(total)',o:'14'},
  {n:19,name:'Ngumpulin ke tuple',when:'Saring atau ubah isi tuple. Jangan lupa koma',code:'hasil = ()\nfor n in (3, 8, 5):\n    if n > 4:\n        hasil = hasil + (n,)\nprint(hasil)',o:'(8, 5)'},
  {n:19,name:'Ganti satu isi',when:'Tuple gak bisa diubah, jadi bikin yang baru',code:'t = (1, 2, 3)\ni = 1\nt = t[:i] + (9,) + t[i + 1:]\nprint(t)',o:'(1, 9, 3)'},
- {n:20,name:'ADT',when:'Constructor bikin, selector ngambil. Yang lain dilarang pakai [ ]',code:'def titik(x, y):\n    return (x, y)\ndef ambil_x(p):\n    return p[0]\ndef geser(p, n):\n    return ambil_x(p) + n\nprint(geser(titik(3, 4), 10))',o:'13'}];
+ {n:20,name:'ADT',when:'Constructor bikin, selector ngambil. Yang lain dilarang pakai [ ]',code:'def titik(x, y):\n    return (x, y)\ndef ambil_x(p):\n    return p[0]\ndef geser(p, n):\n    return ambil_x(p) + n\nprint(geser(titik(3, 4), 10))',o:'13'},
+ {n:21,name:'Saring lalu olah',when:'filter milih, map ngolah. Syarat soal nilai asli, jadi saring dulu',code:'t = (1, 2, 3, 4)\na = filter(lambda n: n > 2, t)\nb = map(lambda n: n * n, a)\nprint(tuple(b))',o:'(9, 16)'},
+ {n:22,name:'Ngumpulin ke list',when:'append ngubah langsung. Jangan tulis hasil = hasil.append(...)',code:'hasil = []\nfor n in (3, 8, 5):\n    if n > 4:\n        hasil.append(n)\nprint(hasil)',o:'[8, 5]'},
+ {n:23,name:'Ubah list asli',when:'Lewat nomornya. Mau yang asli aman? Salin dulu pakai l.copy()',code:'def naikin(l, n):\n    for i in range(len(l)):\n        l[i] = l[i] + n\na = [1, 5]\nnaikin(a, 10)\nprint(a)',o:'[11, 15]'}];
 export const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
 /* lembar cetak: satu halaman A4, hitam putih */
 export const sheet=L=>`<h1>CS1010S: pola kode</h1><div>${L.map(p=>`<section><h2>${p.name}</h2><p>${esc(p.when)}</p><pre>${esc(p.code)}</pre></section>`).join('')}</div>`;
